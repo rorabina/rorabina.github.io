@@ -160,12 +160,10 @@ if ('serviceWorker' in navigator) {
     }
 
     async function warmAppCache() {
-      if (!navigator.onLine || !('caches' in window)) return;
+      if (!navigator.onLine || !('caches' in window) || isWarmingApp) return;
       isWarmingApp = true;
       try {
-        const res = await fetch(APP_TREE_API, {
-          headers: { Accept: 'application/vnd.github+json' }
-        });
+        const res = await fetch(APP_TREE_API, { headers: { Accept: 'application/vnd.github+json' } });
         if (!res.ok) return;
         const data = await res.json();
         const entries = (data?.tree || []).filter(
@@ -182,9 +180,7 @@ if ('serviceWorker' in navigator) {
             const relPath = `/app/${e.path.replace(/^\/+/, '')}`;
             const fullUrl = `${window.location.origin}${relPath}`;
             const treeSize = Number(e.size) || 0;
-            if (treeSize > 0 && !manifestFiles[relPath]) {
-              manifestFiles[relPath] = treeSize;
-            }
+            if (treeSize > 0 && !manifestFiles[relPath]) manifestFiles[relPath] = treeSize;
             try {
               const r = await fetch(fullUrl, { cache: 'reload' });
               if (r.ok) {
@@ -211,9 +207,7 @@ if ('serviceWorker' in navigator) {
       const safeTotal = Math.max(liveTotalBytes, doneBytes);
       const left = Math.max(0, safeTotal - doneBytes);
       c.innerHTML = `<div class="pwa-card"><div class="pwa-row"><b>${label}</b><b>${pct}%</b></div><div class="pwa-track"><div class="pwa-fill" style="width:${pct}%"></div></div><div class="pwa-row pwa-sub"><span>${formatSize(doneBytes)} / ${formatSize(safeTotal)}</span><span>${formatSize(left)} left</span></div>${showRefresh ? '<div class="pwa-row pwa-sub" style="margin-top:4px"><span>Update ready.</span><button id="pwa-refresh-btn" class="pwa-btn" type="button">Refresh</button></div>' : ''}</div>`;
-      document
-        .getElementById('pwa-refresh-btn')
-        ?.addEventListener('click', () => window.location.reload());
+      document.getElementById('pwa-refresh-btn')?.addEventListener('click', () => window.location.reload());
     }
 
     async function computeProgressSnapshot() {
@@ -229,11 +223,8 @@ if ('serviceWorker' in navigator) {
       const knownCount = Math.max(totalCount, doneCount);
 
       let pct = 0;
-      if (liveTotalBytes > 0) {
-        pct = Math.min(Math.round((doneBytes / liveTotalBytes) * 100), 99);
-      } else if (knownCount > 0) {
-        pct = Math.min(Math.round((doneCount / knownCount) * 100), 99);
-      }
+      if (liveTotalBytes > 0) pct = Math.min(Math.round((doneBytes / liveTotalBytes) * 100), 99);
+      else if (knownCount > 0) pct = Math.min(Math.round((doneCount / knownCount) * 100), 99);
 
       return { doneBytes, liveTotalBytes, pct };
     }
@@ -249,7 +240,7 @@ if ('serviceWorker' in navigator) {
         try {
           const { doneBytes, liveTotalBytes, pct } = await computeProgressSnapshot();
           if (swInstalled && !isWarmingApp) {
-            finishMonitor(isUpdate, liveTotalBytes);
+            await finishMonitor(isUpdate, liveTotalBytes);
             return;
           }
           renderProgress(label, doneBytes, liveTotalBytes, pct, false);
@@ -285,9 +276,7 @@ if ('serviceWorker' in navigator) {
           const hadCtrl = Boolean(navigator.serviceWorker.controller);
           const onInstalled = async () => {
             swInstalled = true;
-            if (!isWarmingApp) {
-              await finishMonitor(hadCtrl);
-            }
+            if (!isWarmingApp) await finishMonitor(hadCtrl);
           };
 
           if (reg.installing) {
@@ -337,15 +326,17 @@ if ('serviceWorker' in navigator) {
         localStorage.removeItem(MINIMIZED_KEY);
         registerSW(false);
         await warmAppCache();
-        if (swInstalled) {
-          await finishMonitor(false);
-        }
+        if (swInstalled) await finishMonitor(false);
       });
     }
 
     if (localStorage.getItem(OPT_IN_KEY) === 'true' || localStorage.getItem('pwa_fully_cached') === 'true') {
       registerSW(true);
-      warmAppCache();
+      await warmAppCache();
+      if (swInstalled && checkInterval) {
+        const snap = await computeProgressSnapshot();
+        await finishMonitor(false, snap.liveTotalBytes);
+      }
     } else {
       const reg = await navigator.serviceWorker.getRegistration();
       if (reg) await reg.unregister();
@@ -353,48 +344,3 @@ if ('serviceWorker' in navigator) {
     }
   });
 }
-
-// 3. Scoped Android Install Button Handling
-let deferredPrompt;
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-});
-
-document.addEventListener('DOMContentLoaded', () => {
-  if (window.location.pathname.includes('app.html')) {
-    document
-      .querySelectorAll('a[href*="android"], .btn-android, #android-install-btn, .btn')
-      .forEach((btn) => {
-        if (btn.textContent?.includes('Android')) {
-          btn.style.cursor = 'pointer';
-          btn.addEventListener('click', async (evt) => {
-            evt.preventDefault();
-            evt.stopPropagation();
-            if (deferredPrompt) {
-              deferredPrompt.prompt();
-              await deferredPrompt.userChoice;
-              deferredPrompt = null;
-            } else {
-              alert('PWA install prompt is ready or app is already installed!');
-            }
-          });
-        }
-      });
-  }
-
-  // 4. Live PST Clock Fallback
-  const tickClock = () => {
-    const nowPST = new Date().toLocaleString('en-US', {
-      timeZone: 'Asia/Manila',
-      dateStyle: 'medium',
-      timeStyle: 'medium',
-      hour12: true
-    }) + ' PST';
-    document.querySelectorAll('.pst-live-clock').forEach((el) => {
-      if (!el.querySelector('#live-clock')) el.textContent = nowPST;
-    });
-  };
-  tickClock();
-  setInterval(tickClock, 1000);
-});
