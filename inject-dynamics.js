@@ -11,9 +11,9 @@ module.exports = function injectDynamics() {
     hour12: true
   }) + ' PST';
 
-  // iOS Glassmorphism Navbar Script (targets the inner pill container, not the full-width outer nav)
-  const iosGlassNavScript = `  <script id="ios-glass-nav-script">
-  (function applyIOSGlassNav() {
+  // Frosted Glassmorphism Navbar Script (targets the inner pill container)
+  const glassNavScript = `  <script id="glass-nav-script">
+  (function applyGlassNav() {
     const style = document.createElement('style');
     style.textContent = \`
       /* Keep the outer full-width Mobirise header/nav completely invisible even on hover */
@@ -31,44 +31,46 @@ module.exports = function injectDynamics() {
         -webkit-backdrop-filter: none !important;
       }
 
-      /* Apply the iOS frosted glass strictly to the inner pill container */
-      .ios-glass-pill {
+      /* Apply clear white translucent frosted glass strictly to the inner pill container */
+      .glass-nav-pill {
         border-radius: 999px !important;
-        background: rgba(22, 22, 26, 0.52) !important;
-        background-color: rgba(22, 22, 26, 0.52) !important;
-        backdrop-filter: blur(22px) saturate(185%) !important;
-        -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
-        border: 1px solid rgba(255, 255, 255, 0.22) !important;
+        background: rgba(255, 255, 255, 0.08) !important;
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        backdrop-filter: blur(22px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
         box-shadow:
-          0 8px 28px rgba(0, 0, 0, 0.28),
-          inset 0 1px 0 rgba(255, 255, 255, 0.32),
-          inset 0 -1px 0 rgba(255, 255, 255, 0.08) !important;
+          0 8px 32px rgba(0, 0, 0, 0.24),
+          inset 0 1px 0 rgba(255, 255, 255, 0.45),
+          inset 0 -1px 0 rgba(255, 255, 255, 0.12) !important;
         transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
       }
 
-      .ios-glass-pill:hover {
-        background: rgba(30, 30, 36, 0.62) !important;
-        background-color: rgba(30, 30, 36, 0.62) !important;
-        border-color: rgba(255, 255, 255, 0.34) !important;
+      .glass-nav-pill:hover {
+        background: rgba(255, 255, 255, 0.14) !important;
+        background-color: rgba(255, 255, 255, 0.14) !important;
+        border-color: rgba(255, 255, 255, 0.42) !important;
       }
 
       /* Keep inner link wrappers transparent so there's no double-box inside the pill */
-      .ios-glass-pill .navbar-collapse,
-      .ios-glass-pill .navbar-nav {
+      .glass-nav-pill .navbar-collapse,
+      .glass-nav-pill .navbar-nav {
         background: transparent !important;
         background-color: transparent !important;
         box-shadow: none !important;
       }
 
       /* Frosted glass dropdown menus */
-      .ios-glass-pill .dropdown-menu,
-      .ios-glass-pill ul ul {
-        background: rgba(24, 24, 28, 0.78) !important;
-        backdrop-filter: blur(24px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-        border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      .glass-nav-pill .dropdown-menu,
+      .glass-nav-pill ul ul {
+        background: rgba(255, 255, 255, 0.14) !important;
+        backdrop-filter: blur(24px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
         border-radius: 18px !important;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+        box-shadow:
+          0 12px 32px rgba(0, 0, 0, 0.30),
+          inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
       }
     \`;
     document.head.appendChild(style);
@@ -101,7 +103,7 @@ module.exports = function injectDynamics() {
       }
 
       if (pill) {
-        pill.classList.add('ios-glass-pill');
+        pill.classList.add('glass-nav-pill');
       }
     }
 
@@ -131,9 +133,9 @@ module.exports = function injectDynamics() {
       content = content.replace(/<\/body>/i, '  <script src="animated-header.js"></script>\n</body>');
     }
 
-    // 4. Inject iOS Glassmorphism Navbar script into all HTML pages
-    if (!content.includes('ios-glass-nav-script')) {
-      content = content.replace(/<\/body>/i, iosGlassNavScript);
+    // 4. Inject Glassmorphism Navbar script into all HTML pages
+    if (!content.includes('glass-nav-script')) {
+      content = content.replace(/<\/body>/i, glassNavScript);
     }
 
     // 5. Replace NULL1 / NUL1 with build time
@@ -185,5 +187,5 @@ module.exports = function injectDynamics() {
     fs.writeFileSync(file, content, 'utf8');
   });
 
-  console.log('Dynamics, clock, countdown, iOS glass navbar, and animation script injected successfully.');
+  console.log('Dynamics, clock, countdown, glass navbar, and animation script injected successfully.');
 };
