@@ -31,25 +31,43 @@ module.exports = function injectDynamics() {
         -webkit-backdrop-filter: none !important;
       }
 
-      /* Clear white translucent frosted glass on the inner pill container */
+      /* Pill container: position relative & overflow visible so dropdowns aren't clipped or blocked from blurring */
       .glass-nav-pill {
+        position: relative !important;
+        overflow: visible !important;
         border-radius: 999px !important;
-        background: rgba(255, 255, 255, 0.08) !important;
-        background-color: rgba(255, 255, 255, 0.08) !important;
-        backdrop-filter: blur(22px) saturate(160%) !important;
-        -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+        background: transparent !important;
+        background-color: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
         border: 1px solid rgba(255, 255, 255, 0.28) !important;
         box-shadow:
           0 8px 32px rgba(0, 0, 0, 0.24),
           inset 0 1px 0 rgba(255, 255, 255, 0.45),
           inset 0 -1px 0 rgba(255, 255, 255, 0.12) !important;
-        transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
+        transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
+      }
+
+      /* Render the pill's frosted glass on ::before so child dropdowns can independently blur the page behind them */
+      .glass-nav-pill::before {
+        content: "" !important;
+        position: absolute !important;
+        inset: 0 !important;
+        border-radius: 999px !important;
+        background: rgba(255, 255, 255, 0.08) !important;
+        backdrop-filter: blur(22px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+        z-index: -1 !important;
+        pointer-events: none !important;
+        transition: background-color 0.25s ease !important;
       }
 
       .glass-nav-pill:hover {
-        background: rgba(255, 255, 255, 0.14) !important;
-        background-color: rgba(255, 255, 255, 0.14) !important;
         border-color: rgba(255, 255, 255, 0.42) !important;
+      }
+
+      .glass-nav-pill:hover::before {
+        background: rgba(255, 255, 255, 0.14) !important;
       }
 
       /* Keep inner link wrappers transparent so there's no double-box inside the pill */
@@ -60,32 +78,38 @@ module.exports = function injectDynamics() {
         box-shadow: none !important;
       }
 
-      /* Matching clear white frosted glass for dropdown menus (with multi-layer frost so text behind blurs/softens cleanly) */
+      /* Exact matching clear white frosted glass for dropdown menus (zero gap so hover never breaks) */
       .glass-nav-pill .dropdown-menu,
       .glass-nav-pill .nav-item.dropdown .dropdown-menu,
       .glass-nav-pill ul ul {
-        margin-top: 12px !important;
+        margin-top: 0 !important;
+        top: 100% !important;
         padding: 8px !important;
         border-radius: 20px !important;
-        background: linear-gradient(
-          145deg,
-          rgba(255, 255, 255, 0.24) 0%,
-          rgba(255, 255, 255, 0.14) 50%,
-          rgba(255, 255, 255, 0.20) 100%
-        ) !important;
-        background-color: rgba(35, 38, 45, 0.55) !important;
-        background-blend-mode: screen, normal !important;
-        backdrop-filter: blur(28px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
-        border: 1px solid rgba(255, 255, 255, 0.34) !important;
+        background: rgba(255, 255, 255, 0.10) !important;
+        background-color: rgba(255, 255, 255, 0.10) !important;
+        backdrop-filter: blur(26px) saturate(170%) !important;
+        -webkit-backdrop-filter: blur(26px) saturate(170%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.30) !important;
         box-shadow:
-          0 16px 40px rgba(0, 0, 0, 0.38),
-          inset 0 1px 0 rgba(255, 255, 255, 0.55),
-          inset 0 -1px 0 rgba(255, 255, 255, 0.15) !important;
-        overflow: hidden !important;
+          0 12px 36px rgba(0, 0, 0, 0.28),
+          inset 0 1px 0 rgba(255, 255, 255, 0.48),
+          inset 0 -1px 0 rgba(255, 255, 255, 0.14) !important;
       }
 
-      /* Individual dropdown link hover pill inside the frosted menu */
+      /* Invisible hover bridge above the dropdown so moving the cursor downward never closes the menu */
+      .glass-nav-pill .dropdown-menu::before,
+      .glass-nav-pill ul ul::before {
+        content: "" !important;
+        position: absolute !important;
+        top: -14px !important;
+        left: 0 !important;
+        right: 0 !important;
+        height: 14px !important;
+        background: transparent !important;
+      }
+
+      /* Individual dropdown link hover highlight */
       .glass-nav-pill .dropdown-menu .dropdown-item,
       .glass-nav-pill .dropdown-menu a {
         border-radius: 12px !important;
