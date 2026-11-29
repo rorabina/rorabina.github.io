@@ -1,4 +1,4 @@
-// Standalone Web Setting: Uniform 80% Page Zoom & Consistent .container Edge Alignment
+// Standalone Web Setting: Uniform 80% Page Zoom & Inner-Card Text Alignment
 (function applyZoom80Setting() {
   if (document.getElementById('zoom-80-setting-styles')) return;
 
@@ -38,7 +38,7 @@
       background-color: #000000 !important;
     }
 
-    /* Lock BOTH the hero timestamp wrapper and slider03-hp ("For Heehaw") to standard .container edges */
+    /* Lock outer containers to standard Bootstrap .container widths across all viewports */
     section[class*="header"] .container-fluid,
     section[class*="header"] .container,
     section#slider03-hp .carousel-item .container-fluid,
@@ -48,19 +48,32 @@
       max-width: 1320px !important;
       margin-left: auto !important;
       margin-right: auto !important;
-      padding-left: 12px !important;
-      padding-right: 12px !important;
       box-sizing: border-box !important;
     }
 
+    /* 1. Align Hero "Site Last Updated / Rabina Standard Time" right edge with inner text of "Travelogues..." card */
+    section[class*="header"] .container-fluid,
+    section[class*="header"] .container {
+      padding-left: 12px !important;
+      padding-right: clamp(24px, 2.8vw, 40px) !important;
+    }
+
+    /* 2. Align "For Heehaw" text & button left edge with inner text/button of "Countdown to the First Annual Rocket Launch..." card */
+    section#slider03-hp .carousel-item .container-fluid,
+    section#slider03-hp .carousel-item .container,
+    section#slider03-hp .carousel-caption {
+      padding-left: clamp(28px, 3.6vw, 52px) !important;
+      padding-right: clamp(28px, 3.6vw, 52px) !important;
+    }
+
     section#slider03-hp .carousel-item .row {
-      margin-left: -12px !important;
-      margin-right: -12px !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
     }
 
     section#slider03-hp .carousel-item [class*="col-"] {
-      padding-left: 12px !important;
-      padding-right: 12px !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
       margin-left: 0 !important;
     }
 
@@ -101,6 +114,8 @@
       section#slider03-hp .carousel-item .container,
       section#slider03-hp .carousel-caption {
         max-width: 540px !important;
+        padding-left: 20px !important;
+        padding-right: 20px !important;
       }
     }
 
