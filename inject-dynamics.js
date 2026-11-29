@@ -31,7 +31,7 @@ module.exports = function injectDynamics() {
         -webkit-backdrop-filter: none !important;
       }
 
-      /* Borderless pill container with soft ambient shadow */
+      /* Pill container with subtle white borderline and soft ambient shadow */
       .glass-nav-pill {
         position: relative !important;
         overflow: visible !important;
@@ -40,9 +40,15 @@ module.exports = function injectDynamics() {
         background-color: transparent !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
-        border: none !important;
-        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14) !important;
-        transition: box-shadow 0.25s ease !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
+        box-shadow:
+          0 8px 28px rgba(0, 0, 0, 0.16),
+          inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+        transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
+      }
+
+      .glass-nav-pill:hover {
+        border-color: rgba(255, 255, 255, 0.42) !important;
       }
 
       /* High-transparency frosted glass on ::before so background text shows through in soft blur */
@@ -72,7 +78,7 @@ module.exports = function injectDynamics() {
         border: none !important;
       }
 
-      /* Matching borderless high-transparency frosted glass for dropdown menus */
+      /* Matching high-transparency frosted glass with white borderline for dropdown menus */
       .glass-nav-pill .dropdown-menu,
       .glass-nav-pill .nav-item.dropdown .dropdown-menu,
       .glass-nav-pill ul ul {
@@ -84,8 +90,10 @@ module.exports = function injectDynamics() {
         background-color: rgba(255, 255, 255, 0.04) !important;
         backdrop-filter: blur(16px) saturate(145%) !important;
         -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
-        border: none !important;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18) !important;
+        border: 1px solid rgba(255, 255, 255, 0.24) !important;
+        box-shadow:
+          0 12px 32px rgba(0, 0, 0, 0.20),
+          inset 0 1px 0 rgba(255, 255, 255, 0.30) !important;
       }
 
       /* Invisible hover bridge above the dropdown so moving the cursor downward never closes the menu */
