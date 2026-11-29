@@ -1,24 +1,37 @@
 const fs = require('fs');
+const path = require('path');
 
 module.exports = function injectDynamics() {
   const rootFiles = fs.readdirSync('./');
   const htmlFiles = rootFiles.filter(file => file.endsWith('.html'));
-  // Auto-discover all standalone web setting modules (*-setting.js) in alphabetical order
-  const settingScripts = rootFiles.filter(file => file.endsWith('-setting.js')).sort();
+
+  // Auto-discover standalone web setting modules (*-setting.js) in root and settings/
+  const rootSettingScripts = rootFiles.filter(file => file.endsWith('-setting.js')).sort();
+  const settingsDir = './settings';
+  const folderSettingScripts = fs.existsSync(settingsDir)
+    ? fs
+        .readdirSync(settingsDir)
+        .filter(file => file.endsWith('-setting.js'))
+        .sort()
+        .map(file => `settings/${file}`)
+    : [];
+  const settingScripts = [...rootSettingScripts, ...folderSettingScripts];
 
   const now = new Date();
-  const buildTimeString = now.toLocaleString('en-US', {
-    timeZone: 'Asia/Manila',
-    dateStyle: 'medium',
-    timeStyle: 'medium',
-    hour12: true
-  }) + ' PST';
+  const buildTimeString =
+    now.toLocaleString('en-US', {
+      timeZone: 'Asia/Manila',
+      dateStyle: 'medium',
+      timeStyle: 'medium',
+      hour12: true
+    }) + ' PST';
 
   htmlFiles.forEach(file => {
     let content = fs.readFileSync(file, 'utf8');
 
-    // Clean up legacy animated-header.js script tag if present
+    // Clean up legacy animated-header.js and old root *-setting.js script tags
     content = content.replace(/\s*<script src="animated-header\.js"><\/script>\s*/g, '\n');
+    content = content.replace(/\s*<script src="[^"/]+-setting\.js"><\/script>\s*/g, '\n');
 
     // 1. Inject Web App Manifest link into <head>
     if (!content.includes('rel="manifest"') && !content.includes('href="manifest.json"')) {
@@ -38,10 +51,14 @@ module.exports = function injectDynamics() {
     });
 
     // 4. Replace NULL1 / NUL1 with build time
-    content = content.replace(/NULL1|NUL1/g, `<span class="site-last-updated" style="font:inherit; color:inherit;">${buildTimeString}</span>`);
+    content = content.replace(
+      /NULL1|NUL1/g,
+      `<span class="site-last-updated" style="font:inherit; color:inherit;">${buildTimeString}</span>`
+    );
 
     // 5. Replace NULL2 / NUL2 with live clock
-    const liveClockHtml = '<span class="pst-live-clock" style="font:inherit; color:inherit;"><span id="live-clock">Loading clock...</span></span>' +
+    const liveClockHtml =
+      '<span class="pst-live-clock" style="font:inherit; color:inherit;"><span id="live-clock">Loading clock...</span></span>' +
       '<script>' +
       '(function() {' +
       '  function updateClock() {' +
@@ -58,7 +75,8 @@ module.exports = function injectDynamics() {
 
     // 6. Replace NULL3 / NUL3 with live countdown
     const targetDate = new Date('2028-03-01T10:00:00+08:00').getTime();
-    const countdownHtml = '<span class="target-countdown" style="font:inherit; color:inherit;"><span id="live-countdown">Calculating countdown...</span></span>' +
+    const countdownHtml =
+      '<span class="target-countdown" style="font:inherit; color:inherit;"><span id="live-countdown">Calculating countdown...</span></span>' +
       '<script>' +
       '(function() {' +
       '  const targetTime = ' + targetDate + ';' +
@@ -86,5 +104,7 @@ module.exports = function injectDynamics() {
     fs.writeFileSync(file, content, 'utf8');
   });
 
-  console.log(`Dynamics, clock, countdown, and ${settingScripts.length} setting module(s) [${settingScripts.join(', ')}] injected successfully.`);
+  console.log(
+    `Dynamics, clock, countdown, and ${settingScripts.length} setting module(s) [${settingScripts.join(', ')}] injected successfully.`
+  );
 };
