@@ -134,7 +134,6 @@
         0 8px 28px rgba(0, 0, 0, 0.16),
         inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
       overflow: hidden !important;
-      color: #ffffff !important;
       transition: border-color 0.25s ease, box-shadow 0.25s ease, color 0.2s ease !important;
     }
 
@@ -173,108 +172,25 @@
     .scrollToTop a::after {
       z-index: 1 !important;
     }
-
-    /* Dark arrow over light/white content while keeping subtle white circle border */
-    #scrollToTop a.rorabina-arrow-dark,
-    .scrollToTop a.rorabina-arrow-dark {
-      color: #111827 !important;
-      border-color: rgba(255, 255, 255, 0.28) !important;
-    }
-
-    #scrollToTop a.rorabina-arrow-dark:hover,
-    .scrollToTop a.rorabina-arrow-dark:hover {
-      border-color: rgba(255, 255, 255, 0.42) !important;
-    }
-
-    #scrollToTop a.rorabina-arrow-dark > *,
-    .scrollToTop a.rorabina-arrow-dark > *,
-    #scrollToTop a.rorabina-arrow-dark > *::before,
-    .scrollToTop a.rorabina-arrow-dark > *::before,
-    #scrollToTop a.rorabina-arrow-dark > *::after,
-    .scrollToTop a.rorabina-arrow-dark > *::after,
-    #scrollToTop a.rorabina-arrow-dark::after,
-    .scrollToTop a.rorabina-arrow-dark::after {
-      color: #111827 !important;
-      fill: #111827 !important;
-      stroke: #111827 !important;
-    }
-
-    /* Light arrow over dark content while keeping subtle white circle border */
-    #scrollToTop a.rorabina-arrow-light,
-    .scrollToTop a.rorabina-arrow-light {
-      color: #ffffff !important;
-      border-color: rgba(255, 255, 255, 0.28) !important;
-    }
-
-    #scrollToTop a.rorabina-arrow-light:hover,
-    .scrollToTop a.rorabina-arrow-light:hover {
-      border-color: rgba(255, 255, 255, 0.42) !important;
-    }
-
-    #scrollToTop a.rorabina-arrow-light > *,
-    .scrollToTop a.rorabina-arrow-light > *,
-    #scrollToTop a.rorabina-arrow-light > *::before,
-    .scrollToTop a.rorabina-arrow-light > *::before,
-    #scrollToTop a.rorabina-arrow-light > *::after,
-    .scrollToTop a.rorabina-arrow-light > *::after,
-    #scrollToTop a.rorabina-arrow-light::after,
-    .scrollToTop a.rorabina-arrow-light::after {
-      color: #ffffff !important;
-      fill: #ffffff !important;
-      stroke: #ffffff !important;
-    }
   `;
   document.head.appendChild(style);
 
-  function parseRgba(colorStr) {
-    if (!colorStr || colorStr === 'transparent') return null;
-    const match = colorStr.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
-    if (!match) return null;
-    const r = Number(match[1]);
-    const g = Number(match[2]);
-    const b = Number(match[3]);
-    const a = match[4] !== undefined ? Number(match[4]) : 1;
-    if (a <= 0.05) return null;
-    return { r, g, b, a };
+  function getNavFontColor() {
+    const pill = document.querySelector('.glass-nav-pill');
+    const sample =
+      pill?.querySelector('.nav-link, .navbar-brand, a, span') ||
+      pill ||
+      document.querySelector('nav.navbar .nav-link, nav.navbar a, nav.navbar');
+    if (!sample) return null;
+    const color = window.getComputedStyle(sample).color;
+    return color && color !== 'transparent' ? color : null;
   }
 
-  function isLightColor({ r, g, b }) {
-    const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-    return luminance > 0.48;
-  }
+  function applyColorToArrow(btn, targetColor) {
+    if (!targetColor) return;
+    btn.style.setProperty('color', targetColor, 'important');
 
-  function getBackgroundBehindElement(el) {
-    const rect = el.getBoundingClientRect();
-    if (!rect.width || !rect.height) return null;
-
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    if (cx < 0 || cy < 0 || cx > window.innerWidth || cy > window.innerHeight) return null;
-
-    const hostContainer = el.closest('#scrollToTop, .scrollToTop') || el;
-    const prevVisibility = hostContainer.style.visibility;
-    const prevPointerEvents = hostContainer.style.pointerEvents;
-
-    hostContainer.style.pointerEvents = 'none';
-    hostContainer.style.visibility = 'hidden';
-    const hit = document.elementFromPoint(cx, cy);
-    hostContainer.style.visibility = prevVisibility;
-    hostContainer.style.pointerEvents = prevPointerEvents;
-
-    let current = hit;
-    while (current && current !== document.documentElement) {
-      const bg = parseRgba(window.getComputedStyle(current).backgroundColor);
-      if (bg) return bg;
-      current = current.parentElement;
-    }
-
-    return parseRgba(window.getComputedStyle(document.body).backgroundColor) || { r: 0, g: 0, b: 0, a: 1 };
-  }
-
-  function applyArrowColorToGlyphs(btn, isLightBg) {
-    const targetColor = isLightBg ? '#111827' : '#ffffff';
     const candidates = [btn, ...btn.querySelectorAll('*')];
-
     candidates.forEach((node) => {
       node.style.setProperty('color', targetColor, 'important');
       if (node.tagName && ['svg', 'path', 'polygon', 'polyline', 'circle', 'rect', 'line', 'g'].includes(node.tagName.toLowerCase())) {
@@ -294,20 +210,11 @@
     });
   }
 
-  function updateArrowContrast() {
-    const buttons = document.querySelectorAll('#scrollToTop a, .scrollToTop a');
-    buttons.forEach((btn) => {
-      const bg = getBackgroundBehindElement(btn);
-      if (!bg) return;
-      const lightBg = isLightColor(bg);
-      if (lightBg) {
-        btn.classList.add('rorabina-arrow-dark');
-        btn.classList.remove('rorabina-arrow-light');
-      } else {
-        btn.classList.add('rorabina-arrow-light');
-        btn.classList.remove('rorabina-arrow-dark');
-      }
-      applyArrowColorToGlyphs(btn, lightBg);
+  function syncArrowToNavFontColor() {
+    const navColor = getNavFontColor();
+    if (!navColor) return;
+    document.querySelectorAll('#scrollToTop a, .scrollToTop a').forEach((btn) => {
+      applyColorToArrow(btn, navColor);
     });
   }
 
@@ -342,18 +249,18 @@
   }
 
   let rafPending = false;
-  function scheduleArrowUpdate() {
+  function scheduleSync() {
     if (rafPending) return;
     rafPending = true;
     window.requestAnimationFrame(() => {
       rafPending = false;
-      updateArrowContrast();
+      syncArrowToNavFontColor();
     });
   }
 
   function init() {
     styleNavbarPill();
-    updateArrowContrast();
+    syncArrowToNavFontColor();
   }
 
   if (document.readyState === 'loading') {
@@ -362,7 +269,7 @@
     init();
   }
 
-  window.addEventListener('load', updateArrowContrast);
-  window.addEventListener('scroll', scheduleArrowUpdate, { passive: true });
-  window.addEventListener('resize', scheduleArrowUpdate, { passive: true });
+  window.addEventListener('load', syncArrowToNavFontColor);
+  window.addEventListener('scroll', scheduleSync, { passive: true });
+  window.addEventListener('resize', scheduleSync, { passive: true });
 })();
