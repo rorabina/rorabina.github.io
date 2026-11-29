@@ -15,20 +15,25 @@
       --btn-bg: rgba(229, 57, 53, 0.06);
       --btn-hover: rgba(229, 57, 53, 0.18);
       --btn-shadow: rgba(229, 57, 53, 0.35);
-      --swatch-ring: rgba(255, 255, 255, 0.45);
-      --swatch-hover-ring: #ffffff;
     }
 
     body.light-mode {
       --bg: #ffffff;
-      --swatch-ring: rgba(0, 0, 0, 0.45);
-      --swatch-hover-ring: #000000;
       --glow-strong: rgba(0, 0, 0, 0.35);
       --glow-soft: rgba(0, 0, 0, 0.12);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { min-height: 100%; width: 100%; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      width: 100%;
+    }
 
     body {
       background: var(--bg);
@@ -40,10 +45,7 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: max(clamp(0.75rem, 3dvh, 2rem), env(safe-area-inset-top))
-               max(clamp(0.75rem, 3vw, 2.5rem), env(safe-area-inset-right))
-               max(clamp(0.75rem, 3dvh, 2rem), env(safe-area-inset-bottom))
-               max(clamp(0.75rem, 3vw, 2.5rem), env(safe-area-inset-left));
+      padding: max(clamp(0.75rem, 3dvh, 2rem), env(safe-area-inset-top)) max(clamp(0.75rem, 3vw, 2.5rem), env(safe-area-inset-right)) max(clamp(0.75rem, 3dvh, 2rem), env(safe-area-inset-bottom)) max(clamp(0.75rem, 3vw, 2.5rem), env(safe-area-inset-left));
       overflow-x: hidden;
       user-select: none;
       -webkit-font-smoothing: antialiased;
@@ -103,7 +105,9 @@
       text-align: center;
     }
 
-    #ampm.is-hidden { visibility: hidden; }
+    #ampm.is-hidden {
+      visibility: hidden;
+    }
 
     .time-sub .seg-num {
       font-family: 'DSEG7-Classic', 'Courier New', monospace;
@@ -138,8 +142,14 @@
       transition: background-color 0.2s, border-color 0.2s, transform 0.15s;
     }
 
-    .control-btn:hover { background: var(--btn-hover); border-color: var(--c); }
-    .control-btn:active { transform: scale(0.93); }
+    .control-btn:hover {
+      background: var(--btn-hover);
+      border-color: var(--c);
+    }
+
+    .control-btn:active {
+      transform: scale(0.93);
+    }
 
     .control-btn svg {
       width: clamp(20px, 5vw, 24px);
@@ -151,18 +161,22 @@
       stroke-linejoin: round;
     }
 
-    .color-toggle-btn {
+    .color-toggle-btn,
+    .color-toggle-btn:hover,
+    .color-toggle-btn:active {
       background: var(--c);
-      border: 1.5px solid var(--swatch-ring);
-    }
-
-    .color-toggle-btn:hover {
-      border-color: var(--swatch-hover-ring);
+      border: 1.5px solid var(--c);
+      transform: none;
     }
 
     @media (orientation: landscape) {
-      .time-main { font-size: clamp(3.5rem, min(17vw, 38dvh), 13.5rem); }
-      .time-sub { font-size: clamp(1.35rem, min(5.8vw, 13dvh), 4.2rem); }
+      .time-main {
+        font-size: clamp(3.5rem, min(17vw, 38dvh), 13.5rem);
+      }
+
+      .time-sub {
+        font-size: clamp(1.35rem, min(5.8vw, 13dvh), 4.2rem);
+      }
     }
 
     @media (hover: none) and (pointer: coarse) {
@@ -170,19 +184,53 @@
         padding-left: max(clamp(2.25rem, 5.5vw, 4rem), env(safe-area-inset-left));
         padding-right: max(clamp(2.25rem, 5.5vw, 4rem), env(safe-area-inset-right));
       }
-      :root:fullscreen .clock-container { gap: clamp(0.3rem, 1.4dvh, 0.9rem); }
-      :root:fullscreen .time-main { font-size: clamp(2.6rem, min(14vw, 31dvh), 11rem); }
-      :root:fullscreen .time-sub { font-size: clamp(1.15rem, min(5vw, 11dvh), 3.6rem); }
-      :root:fullscreen .controls { gap: clamp(0.75rem, 3vw, 1.25rem); margin-top: clamp(0.35rem, 1.4dvh, 0.85rem); }
-      :root:fullscreen .control-btn { width: clamp(40px, 9.5vw, 48px); height: clamp(40px, 9.5vw, 48px); }
-      :root:fullscreen .control-btn svg { width: clamp(18px, 4.4vw, 21px); height: clamp(18px, 4.4vw, 21px); }
+
+      :root:fullscreen .clock-container {
+        gap: clamp(0.3rem, 1.4dvh, 0.9rem);
+      }
+
+      :root:fullscreen .time-main {
+        font-size: clamp(2.6rem, min(14vw, 31dvh), 11rem);
+      }
+
+      :root:fullscreen .time-sub {
+        font-size: clamp(1.15rem, min(5vw, 11dvh), 3.6rem);
+      }
+
+      :root:fullscreen .controls {
+        gap: clamp(0.75rem, 3vw, 1.25rem);
+        margin-top: clamp(0.35rem, 1.4dvh, 0.85rem);
+      }
+
+      :root:fullscreen .control-btn {
+        width: clamp(40px, 9.5vw, 48px);
+        height: clamp(40px, 9.5vw, 48px);
+      }
+
+      :root:fullscreen .control-btn svg {
+        width: clamp(18px, 4.4vw, 21px);
+        height: clamp(18px, 4.4vw, 21px);
+      }
     }
 
     @media (hover: hover) and (pointer: fine) {
-      .time-main { font-size: clamp(3rem, min(14.5vw, 32dvh), 11.25rem); }
-      .time-sub { font-size: clamp(1.25rem, min(5.2vw, 11.5dvh), 3.75rem); }
-      .control-btn { width: clamp(40px, 10vw, 48px); height: clamp(40px, 10vw, 48px); }
-      .control-btn svg { width: clamp(18px, 4.4vw, 21px); height: clamp(18px, 4.4vw, 21px); }
+      .time-main {
+        font-size: clamp(3rem, min(14.5vw, 32dvh), 11.25rem);
+      }
+
+      .time-sub {
+        font-size: clamp(1.25rem, min(5.2vw, 11.5dvh), 3.75rem);
+      }
+
+      .control-btn {
+        width: clamp(40px, 10vw, 48px);
+        height: clamp(40px, 10vw, 48px);
+      }
+
+      .control-btn svg {
+        width: clamp(18px, 4.4vw, 21px);
+        height: clamp(18px, 4.4vw, 21px);
+      }
     }
   </style>
 </head>
@@ -195,7 +243,6 @@
       <span id="timezone">GMT+<span class="seg-num">8</span></span>
       <span id="date-display" class="seg-num">11-23-26</span>
     </div>
-
     <nav class="controls" aria-label="Clock Controls">
       <a href="https://rorabina.github.io/" class="control-btn" title="Rorabina Home" aria-label="Rorabina Home">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z" /></svg>
@@ -230,8 +277,8 @@
       const m = String(now.getMinutes()).padStart(2, '0');
       const s = String(now.getSeconds()).padStart(2, '0');
       const ampmEl = document.getElementById('ampm');
-
       let hStr;
+
       if (is24Hour) {
         hStr = String(rawH).padStart(2, '0');
         ampmEl.classList.add('is-hidden');
@@ -261,6 +308,7 @@
       try { localStorage.setItem('clockIs24Hour', String(is24Hour)); } catch (_) {}
       updateClock();
     };
+
     hourBtn.addEventListener('click', () => applyHourFormat(!is24Hour));
 
     const BASE_COLORS = {
@@ -280,6 +328,7 @@
 
     let isLightMode = false;
     let currentColorKey = 'red';
+
     const getCycleOrder = () => ['red', 'blue', 'green', 'yellow', isLightMode ? 'black' : 'white'];
 
     const applyTheme = (key) => {
@@ -289,6 +338,7 @@
       const st = document.documentElement.style;
       const strongAlpha = isLightMode ? 0.35 : 0.75;
       const softAlpha = isLightMode ? 0.12 : 0.25;
+
       st.setProperty('--c', hex);
       st.setProperty('--glow-strong', `rgba(${rgb}, ${strongAlpha})`);
       st.setProperty('--glow-soft', `rgba(${rgb}, ${softAlpha})`);
@@ -314,6 +364,7 @@
       const order = getCycleOrder();
       applyTheme(order[(order.indexOf(currentColorKey) + 1) % order.length]);
     });
+
     themeModeBtn.addEventListener('click', () => applyLightMode(!isLightMode));
 
     try {
@@ -346,9 +397,11 @@
           try { screen.orientation?.unlock?.(); } catch (_) {}
           await document.exitFullscreen?.();
         }
-      } catch (_) {}
-      finally { syncFs(); }
+      } catch (_) {} finally {
+        syncFs();
+      }
     });
+
     document.addEventListener('fullscreenchange', syncFs);
   </script>
 </body>
