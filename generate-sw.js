@@ -60,7 +60,7 @@ module.exports = async function generateServiceWorker() {
     maximumFileSizeToCacheInBytes: 25 * 1024 * 1024
   };
 
-  const { count, size, manifestEntries } = await workboxBuild.getManifest(globConfig);
+  const { manifestEntries } = await workboxBuild.getManifest(globConfig);
 
   await workboxBuild.generateSW({
     ...globConfig,
@@ -108,8 +108,6 @@ module.exports = async function generateServiceWorker() {
   });
 
   const files = {};
-  let calculatedBytes = 0;
-  let totalCount = Number(count) || 0;
 
   for (const entry of manifestEntries || []) {
     const normalizedUrl = entry.url.startsWith('/') ? entry.url : '/' + entry.url;
@@ -123,21 +121,18 @@ module.exports = async function generateServiceWorker() {
         }
       } catch (_) {}
     }
-    files[normalizedUrl] = entrySize;
-    calculatedBytes += entrySize;
+    files[normalizedUrl] = Math.max(Number(files[normalizedUrl]) || 0, entrySize);
   }
 
   const remoteAppFiles = await fetchRemoteAppFiles();
   for (const appFile of remoteAppFiles) {
     if (!(appFile.path in files)) {
-      files[appFile.path] = appFile.size;
-      calculatedBytes += appFile.size;
-      totalCount += 1;
+      files[appFile.path] = Number(appFile.size) || 0;
     }
   }
 
-  const totalBytes = Math.max(calculatedBytes, (Number(size) || 0) + calculatedBytes);
-  const finalTotalBytes = Object.keys(files).length > remoteAppFiles.length ? calculatedBytes : totalBytes;
+  const finalTotalBytes = Object.values(files).reduce((sum, bytes) => sum + (Number(bytes) || 0), 0);
+  const totalCount = Object.keys(files).length;
 
   const manifestPayload = {
     totalBytes: finalTotalBytes,
@@ -155,7 +150,7 @@ module.exports = async function generateServiceWorker() {
   if (fs.existsSync(swRegisterPath)) {
     const existing = fs
       .readFileSync(swRegisterPath, 'utf8')
-      .replace(/^window\.__PWA_BUNDLE_BYTES__\s*=\s*\d+;\n/, '');
+      .replace(/^window\.__PWA_BUNDLE_BYTES__\s*=\s*\d+\s*;?\s*\r?\n?/gm, '');
     fs.writeFileSync(swRegisterPath, `window.__PWA_BUNDLE_BYTES__ = ${finalTotalBytes};\n` + existing, 'utf8');
   }
 
