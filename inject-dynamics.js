@@ -31,7 +31,7 @@ module.exports = function injectDynamics() {
         -webkit-backdrop-filter: none !important;
       }
 
-      /* Pill container: position relative & overflow visible so dropdowns aren't clipped or blocked from blurring */
+      /* Borderless pill container with soft ambient shadow */
       .glass-nav-pill {
         position: relative !important;
         overflow: visible !important;
@@ -40,34 +40,27 @@ module.exports = function injectDynamics() {
         background-color: transparent !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
-        border: 1px solid rgba(255, 255, 255, 0.28) !important;
-        box-shadow:
-          0 8px 32px rgba(0, 0, 0, 0.24),
-          inset 0 1px 0 rgba(255, 255, 255, 0.45),
-          inset 0 -1px 0 rgba(255, 255, 255, 0.12) !important;
-        transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
+        border: none !important;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14) !important;
+        transition: box-shadow 0.25s ease !important;
       }
 
-      /* Render the pill's frosted glass on ::before so child dropdowns can independently blur the page behind them */
+      /* High-transparency frosted glass on ::before so background text shows through in soft blur */
       .glass-nav-pill::before {
         content: "" !important;
         position: absolute !important;
         inset: 0 !important;
         border-radius: 999px !important;
-        background: rgba(255, 255, 255, 0.08) !important;
-        backdrop-filter: blur(22px) saturate(160%) !important;
-        -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+        background: rgba(255, 255, 255, 0.025) !important;
+        backdrop-filter: blur(14px) saturate(140%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
         z-index: -1 !important;
         pointer-events: none !important;
         transition: background-color 0.25s ease !important;
       }
 
-      .glass-nav-pill:hover {
-        border-color: rgba(255, 255, 255, 0.42) !important;
-      }
-
       .glass-nav-pill:hover::before {
-        background: rgba(255, 255, 255, 0.14) !important;
+        background: rgba(255, 255, 255, 0.05) !important;
       }
 
       /* Keep inner link wrappers transparent so there's no double-box inside the pill */
@@ -76,9 +69,10 @@ module.exports = function injectDynamics() {
         background: transparent !important;
         background-color: transparent !important;
         box-shadow: none !important;
+        border: none !important;
       }
 
-      /* Exact matching clear white frosted glass for dropdown menus (zero gap so hover never breaks) */
+      /* Matching borderless high-transparency frosted glass for dropdown menus */
       .glass-nav-pill .dropdown-menu,
       .glass-nav-pill .nav-item.dropdown .dropdown-menu,
       .glass-nav-pill ul ul {
@@ -86,15 +80,12 @@ module.exports = function injectDynamics() {
         top: 100% !important;
         padding: 8px !important;
         border-radius: 20px !important;
-        background: rgba(255, 255, 255, 0.10) !important;
-        background-color: rgba(255, 255, 255, 0.10) !important;
-        backdrop-filter: blur(26px) saturate(170%) !important;
-        -webkit-backdrop-filter: blur(26px) saturate(170%) !important;
-        border: 1px solid rgba(255, 255, 255, 0.30) !important;
-        box-shadow:
-          0 12px 36px rgba(0, 0, 0, 0.28),
-          inset 0 1px 0 rgba(255, 255, 255, 0.48),
-          inset 0 -1px 0 rgba(255, 255, 255, 0.14) !important;
+        background: rgba(255, 255, 255, 0.04) !important;
+        background-color: rgba(255, 255, 255, 0.04) !important;
+        backdrop-filter: blur(16px) saturate(145%) !important;
+        -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
+        border: none !important;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18) !important;
       }
 
       /* Invisible hover bridge above the dropdown so moving the cursor downward never closes the menu */
@@ -120,7 +111,7 @@ module.exports = function injectDynamics() {
 
       .glass-nav-pill .dropdown-menu .dropdown-item:hover,
       .glass-nav-pill .dropdown-menu a:hover {
-        background: rgba(255, 255, 255, 0.18) !important;
+        background: rgba(255, 255, 255, 0.12) !important;
       }
     \`;
     document.head.appendChild(style);
