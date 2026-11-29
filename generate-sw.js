@@ -3,42 +3,49 @@ const path = require('path');
 const workboxBuild = require('workbox-build');
 
 const APP_ORIGIN = 'https://rorabina.github.io';
-const APP_TREE_API_URL = 'https://api.github.com/repos/rorabina/app/git/trees/gh-pages?recursive=1';
+const SETTINGS_DIR = 'settings';
 
-async function fetchRemoteAppFiles() {
-  try {
-    const res = await fetch(APP_TREE_API_URL, {
-      headers: {
-        Accept: 'application/vnd.github+json',
-        'User-Agent': 'rorabina-pwa-builder'
-      }
-    });
-    if (!res.ok) return [];
-    const data = await res.json();
-    const tree = Array.isArray(data?.tree) ? data.tree : [];
-    return tree
-      .filter((item) => {
-        if (!item || item.type !== 'blob' || !item.path) return false;
-        const lower = item.path.toLowerCase();
-        return lower !== 'readme.md' && !lower.startsWith('.github/');
-      })
-      .map((item) => ({
-        path: `/app/${item.path.replace(/^\/+/, '')}`,
-        size: Number(item.size) || 0
-      }));
-  } catch (err) {
-    console.warn('Could not fetch rorabina/app gh-pages tree:', err.message);
-    return [];
+function collectLocalFiles(baseDir, urlPrefix) {
+  const results = [];
+  if (!fs.existsSync(baseDir) || !fs.statSync(baseDir).isDirectory()) {
+    return results;
   }
+
+  function walk(currentDir) {
+    for (const entry of fs.readdirSync(currentDir, { withFileTypes: true })) {
+      if (entry.name.startsWith('.')) continue;
+      const fullPath = path.join(currentDir, entry.name);
+      if (entry.isDirectory()) {
+        walk(fullPath);
+      } else if (entry.isFile()) {
+        const lower = entry.name.toLowerCase();
+        if (lower === 'readme.md') continue;
+        const rel = path.relative(baseDir, fullPath).split(path.sep).join('/');
+        const cleanPrefix = urlPrefix.replace(/^\/+|\/+$/g, '');
+        const webPath = `/${cleanPrefix}/${rel}`;
+        results.push({
+          path: webPath,
+          size: fs.statSync(fullPath).size
+        });
+      }
+    }
+  }
+
+  walk(baseDir);
+  return results;
 }
 
 module.exports = async function generateServiceWorker() {
   const rootDir = process.cwd();
+  const cleanSettingsDir = SETTINGS_DIR.replace(/^\/+|\/+$/g, '');
+  const settingsGlob = `${cleanSettingsDir}/**/*.js`;
+
   const globConfig = {
     globDirectory: rootDir,
     globPatterns: [
       '**/*.html',
       '*-setting.js',
+      settingsGlob,
       'assets/**/*.css',
       'assets/**/*.js',
       'assets/**/*.{png,jpg,jpeg,svg,gif,woff,woff2,ttf,eot}',
@@ -46,6 +53,7 @@ module.exports = async function generateServiceWorker() {
     ],
     globIgnores: [
       'node_modules/**/*',
+      'app/**/*',
       'layout-protections.js',
       'inject-dynamics.js',
       'inject-sw.js',
@@ -96,7 +104,8 @@ module.exports = async function generateServiceWorker() {
           request.destination === 'script' ||
           request.destination === 'image' ||
           request.destination === 'font' ||
-          url.pathname.includes('/assets/'),
+          url.pathname.includes('/assets/') ||
+          url.pathname.startsWith(`/${cleanSettingsDir}/`),
         handler: 'StaleWhileRevalidate',
         options: {
           cacheName: 'rorabina-assets',
@@ -124,11 +133,9 @@ module.exports = async function generateServiceWorker() {
     files[normalizedUrl] = Math.max(Number(files[normalizedUrl]) || 0, entrySize);
   }
 
-  const remoteAppFiles = await fetchRemoteAppFiles();
-  for (const appFile of remoteAppFiles) {
-    if (!(appFile.path in files)) {
-      files[appFile.path] = Number(appFile.size) || 0;
-    }
+  const localAppFiles = collectLocalFiles(path.join(rootDir, 'app'), '/app');
+  for (const appFile of localAppFiles) {
+    files[appFile.path] = Math.max(Number(files[appFile.path]) || 0, Number(appFile.size) || 0);
   }
 
   const finalTotalBytes = Object.values(files).reduce((sum, bytes) => sum + (Number(bytes) || 0), 0);
@@ -154,5 +161,7 @@ module.exports = async function generateServiceWorker() {
     fs.writeFileSync(swRegisterPath, `window.__PWA_BUNDLE_BYTES__ = ${finalTotalBytes};\n` + existing, 'utf8');
   }
 
-  console.log(`Successfully generated sw.js: ${totalCount} files (${finalTotalBytes} bytes) including ${remoteAppFiles.length} live /app/ files.`);
+  console.log(
+    `Successfully generated sw.js: ${totalCount} files (${finalTotalBytes} bytes) including ${localAppFiles.length} local /app/ files.`
+  );
 };
