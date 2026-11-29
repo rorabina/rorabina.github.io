@@ -103,18 +103,81 @@ if ('serviceWorker' in navigator) {
         s.id = 'pwa-cache-styles';
         s.textContent = `
           #pwa-cache-status{position:fixed;bottom:20px;right:20px;z-index:99999;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:13px;transition:opacity .3s,transform .3s}
-          .pwa-card{background:rgba(18,18,18,.94);color:#fff;padding:14px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.38);backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:9px;min-width:270px;max-width:340px;border:1px solid rgba(255,255,255,.12)}
-          .pwa-track{width:100%;height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
-          .pwa-fill{height:100%;width:0%;background:#3b82f6;transition:width .2s ease-out}
+          .pwa-card{
+            position:relative;
+            overflow:hidden;
+            background:transparent;
+            color:#fff;
+            padding:14px 16px;
+            border-radius:20px;
+            border:1px solid rgba(255,255,255,.28);
+            box-shadow:0 8px 28px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.35);
+            display:flex;
+            flex-direction:column;
+            gap:9px;
+            min-width:270px;
+            max-width:340px;
+            text-shadow:0 1px 2px rgba(0,0,0,.45);
+            transition:border-color .25s ease,box-shadow .25s ease;
+          }
+          .pwa-card:hover{border-color:rgba(255,255,255,.42)}
+          .pwa-card::before{
+            content:"";
+            position:absolute;
+            inset:0;
+            border-radius:20px;
+            background:rgba(255,255,255,.025);
+            backdrop-filter:blur(14px) saturate(140%);
+            -webkit-backdrop-filter:blur(14px) saturate(140%);
+            z-index:-1;
+            pointer-events:none;
+            transition:background-color .25s ease;
+          }
+          .pwa-card:hover::before{background:rgba(255,255,255,.05)}
+          .pwa-track{width:100%;height:6px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden}
+          .pwa-fill{height:100%;width:0%;background:#3b82f6;border-radius:999px;transition:width .2s ease-out}
           .pwa-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-          .pwa-sub{font-size:11.5px;color:#cbd5e1;font-variant-numeric:tabular-nums}
-          .pwa-desc{font-size:12.5px;color:#cbd5e1;line-height:1.4}
-          .pwa-pill{background:rgba(255,255,255,.12);color:#fff;padding:1px 6px;border-radius:5px;font-weight:600}
+          .pwa-sub{font-size:11.5px;color:rgba(255,255,255,.88);font-variant-numeric:tabular-nums}
+          .pwa-desc{font-size:12.5px;color:rgba(255,255,255,.9);line-height:1.4}
+          .pwa-pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;padding:1px 6px;border-radius:6px;font-weight:600}
           .pwa-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:2px}
-          .pwa-btn{border:none;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer}
-          .pwa-no{background:rgba(255,255,255,.12);color:#e2e8f0}
+          .pwa-btn{border:none;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;transition:background-color .2s ease,border-color .2s ease}
+          .pwa-no{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.24);color:#fff}
+          .pwa-no:hover{background:rgba(255,255,255,.18)}
           .pwa-yes,#pwa-refresh-btn{background:#3b82f6;color:#fff}
-          .pwa-mini{background:rgba(18,18,18,.92);color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+          .pwa-yes:hover,#pwa-refresh-btn:hover{background:#2563eb}
+          .pwa-mini{
+            position:relative;
+            overflow:hidden;
+            background:transparent;
+            color:#fff;
+            border:1px solid rgba(255,255,255,.28);
+            box-shadow:0 8px 28px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.35);
+            border-radius:999px;
+            padding:8px 14px;
+            font-size:12px;
+            font-weight:600;
+            cursor:pointer;
+            display:inline-flex;
+            align-items:center;
+            gap:7px;
+            text-shadow:0 1px 2px rgba(0,0,0,.45);
+            transition:border-color .25s ease,box-shadow .25s ease;
+          }
+          .pwa-mini:hover{border-color:rgba(255,255,255,.42)}
+          .pwa-mini::before{
+            content:"";
+            position:absolute;
+            inset:0;
+            border-radius:999px;
+            background:rgba(255,255,255,.025);
+            backdrop-filter:blur(14px) saturate(140%);
+            -webkit-backdrop-filter:blur(14px) saturate(140%);
+            z-index:-1;
+            pointer-events:none;
+            transition:background-color .25s ease;
+          }
+          .pwa-mini:hover::before{background:rgba(255,255,255,.05)}
           .pwa-dot{width:7px;height:7px;border-radius:50%;background:#3b82f6}
         `;
         document.head.appendChild(s);
