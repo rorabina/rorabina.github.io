@@ -11,7 +11,7 @@ module.exports = function injectDynamics() {
     hour12: true
   }) + ' PST';
 
-  // Frosted Glassmorphism Navbar & Dropdown Script
+  // Frosted Glassmorphism Navbar, Dropdown & Back-to-Top Button Script
   const glassNavScript = `  <script id="glass-nav-script">
   (function applyGlassNav() {
     const style = document.createElement('style');
@@ -121,6 +121,34 @@ module.exports = function injectDynamics() {
       .glass-nav-pill .dropdown-menu a:hover {
         background: rgba(255, 255, 255, 0.12) !important;
       }
+
+      /* Matching Frosted Glass Effect on Back-to-Top Arrow Button */
+      #scrollToTop,
+      .scrollToTop,
+      #scrollToTop a,
+      .scrollToTop a {
+        border-radius: 50% !important;
+      }
+
+      #scrollToTop a,
+      .scrollToTop a {
+        background: rgba(255, 255, 255, 0.025) !important;
+        background-color: rgba(255, 255, 255, 0.025) !important;
+        backdrop-filter: blur(14px) saturate(140%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
+        box-shadow:
+          0 8px 28px rgba(0, 0, 0, 0.16),
+          inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+        transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease !important;
+      }
+
+      #scrollToTop a:hover,
+      .scrollToTop a:hover {
+        background: rgba(255, 255, 255, 0.05) !important;
+        background-color: rgba(255, 255, 255, 0.05) !important;
+        border-color: rgba(255, 255, 255, 0.42) !important;
+      }
     \`;
     document.head.appendChild(style);
 
@@ -180,7 +208,7 @@ module.exports = function injectDynamics() {
       content = content.replace(/<\/body>/i, '  <script src="animated-header.js"></script>\n</body>');
     }
 
-    // 4. Inject Glassmorphism Navbar script into all HTML pages
+    // 4. Inject Glassmorphism Navbar & Back-to-Top script into all HTML pages
     if (!content.includes('glass-nav-script')) {
       content = content.replace(/<\/body>/i, glassNavScript);
     }
