@@ -11,50 +11,58 @@ module.exports = function injectDynamics() {
     hour12: true
   }) + ' PST';
 
-  // iOS Glassmorphism Navbar Script (tailored for Mobirise Sticky Navbar)
+  // iOS Glassmorphism Navbar Script (targets the inner pill container, not the full-width outer nav)
   const iosGlassNavScript = `  <script id="ios-glass-nav-script">
   (function applyIOSGlassNav() {
     const style = document.createElement('style');
     style.textContent = \`
-      /* Keep outer Mobirise header wrapper transparent so background shows through */
+      /* Keep the outer full-width Mobirise header/nav completely invisible even on hover */
       section[class*="menu"],
-      header {
+      header,
+      nav.navbar,
+      nav.navbar:hover,
+      nav.navbar.scrolled,
+      nav.navbar.opened {
         background: transparent !important;
+        background-color: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
       }
 
-      .ios-glass-navbar {
+      /* Apply the iOS frosted glass strictly to the inner pill container */
+      .ios-glass-pill {
         border-radius: 999px !important;
-
-        /* Authentic iOS Frosted Dark Glass */
-        background: rgba(22, 22, 24, 0.52) !important;
-        backdrop-filter: blur(24px) saturate(190%) !important;
-        -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
+        background: rgba(22, 22, 26, 0.52) !important;
+        background-color: rgba(22, 22, 26, 0.52) !important;
+        backdrop-filter: blur(22px) saturate(185%) !important;
+        -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
         border: 1px solid rgba(255, 255, 255, 0.22) !important;
         box-shadow:
-          0 10px 30px rgba(0, 0, 0, 0.25),
-          inset 0 1px 0 rgba(255, 255, 255, 0.35),
+          0 8px 28px rgba(0, 0, 0, 0.28),
+          inset 0 1px 0 rgba(255, 255, 255, 0.32),
           inset 0 -1px 0 rgba(255, 255, 255, 0.08) !important;
-        transition: background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease !important;
+        transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
       }
 
-      .ios-glass-navbar:hover {
-        background: rgba(28, 28, 32, 0.62) !important;
-        border-color: rgba(255, 255, 255, 0.32) !important;
+      .ios-glass-pill:hover {
+        background: rgba(30, 30, 36, 0.62) !important;
+        background-color: rgba(30, 30, 36, 0.62) !important;
+        border-color: rgba(255, 255, 255, 0.34) !important;
       }
 
-      /* Strip opaque Mobirise inner backgrounds so only one unified glass pill renders */
-      .ios-glass-navbar .container,
-      .ios-glass-navbar .container-fluid,
-      .ios-glass-navbar .navbar-collapse,
-      .ios-glass-navbar .navbar-nav {
+      /* Keep inner link wrappers transparent so there's no double-box inside the pill */
+      .ios-glass-pill .navbar-collapse,
+      .ios-glass-pill .navbar-nav {
         background: transparent !important;
         background-color: transparent !important;
         box-shadow: none !important;
       }
 
       /* Frosted glass dropdown menus */
-      .ios-glass-navbar .dropdown-menu,
-      .ios-glass-navbar ul ul {
+      .ios-glass-pill .dropdown-menu,
+      .ios-glass-pill ul ul {
         background: rgba(24, 24, 28, 0.78) !important;
         backdrop-filter: blur(24px) saturate(180%) !important;
         -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
@@ -65,26 +73,26 @@ module.exports = function injectDynamics() {
     \`;
     document.head.appendChild(style);
 
-    function styleNavbar() {
-      let nav = document.querySelector('nav.navbar');
+    function styleNavbarPill() {
+      // Look inside nav.navbar for Mobirise's inner pill container (.container or .container-fluid)
+      let pill = document.querySelector('nav.navbar > .container, nav.navbar > .container-fluid');
 
-      if (!nav) {
+      // Fallback: walk up from the 'Merch' link to find the capsule container narrower than the full viewport
+      if (!pill) {
         const links = Array.from(document.querySelectorAll('a'));
         const merchLink = links.find(a => a.textContent.trim() === 'Merch');
         if (merchLink) {
           let parent = merchLink.parentElement;
           while (parent && parent !== document.body) {
             const rect = parent.getBoundingClientRect();
-            const bg = window.getComputedStyle(parent).backgroundColor;
             if (
-              rect.width > 500 &&
-              rect.height >= 45 &&
-              rect.height <= 120 &&
-              rect.top < 120 &&
-              bg !== 'rgba(0, 0, 0, 0)' &&
-              bg !== 'transparent'
+              rect.width >= 480 &&
+              rect.width < window.innerWidth - 24 &&
+              rect.height >= 44 &&
+              rect.height <= 110 &&
+              rect.top < 120
             ) {
-              nav = parent;
+              pill = parent;
               break;
             }
             parent = parent.parentElement;
@@ -92,15 +100,15 @@ module.exports = function injectDynamics() {
         }
       }
 
-      if (nav) {
-        nav.classList.add('ios-glass-navbar');
+      if (pill) {
+        pill.classList.add('ios-glass-pill');
       }
     }
 
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', styleNavbar);
+      document.addEventListener('DOMContentLoaded', styleNavbarPill);
     } else {
-      styleNavbar();
+      styleNavbarPill();
     }
   })();
   </script>\n</body>`;
