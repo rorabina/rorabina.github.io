@@ -11,50 +11,79 @@ module.exports = function injectDynamics() {
     hour12: true
   }) + ' PST';
 
-  // iOS Glassmorphism Navbar Script (injected across all HTML pages)
+  // iOS Glassmorphism Navbar Script (tailored for Mobirise Sticky Navbar)
   const iosGlassNavScript = `  <script id="ios-glass-nav-script">
   (function applyIOSGlassNav() {
     const style = document.createElement('style');
     style.textContent = \`
+      /* Keep outer Mobirise header wrapper transparent so background shows through */
+      section[class*="menu"],
+      header {
+        background: transparent !important;
+      }
+
       .ios-glass-navbar {
-        background: rgba(28, 28, 30, 0.45) !important;
-        backdrop-filter: blur(20px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        border-radius: 999px !important;
+
+        /* Authentic iOS Frosted Dark Glass */
+        background: rgba(22, 22, 24, 0.52) !important;
+        backdrop-filter: blur(24px) saturate(190%) !important;
+        -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.22) !important;
         box-shadow:
-          0 8px 32px rgba(0, 0, 0, 0.37),
-          inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
-        transition: background 0.3s ease, backdrop-filter 0.3s ease, border-color 0.3s ease !important;
+          0 10px 30px rgba(0, 0, 0, 0.25),
+          inset 0 1px 0 rgba(255, 255, 255, 0.35),
+          inset 0 -1px 0 rgba(255, 255, 255, 0.08) !important;
+        transition: background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease !important;
       }
 
       .ios-glass-navbar:hover {
-        background: rgba(38, 38, 42, 0.55) !important;
-        border-color: rgba(255, 255, 255, 0.24) !important;
+        background: rgba(28, 28, 32, 0.62) !important;
+        border-color: rgba(255, 255, 255, 0.32) !important;
       }
 
-      .ios-glass-navbar ul ul,
-      .ios-glass-navbar [class*="dropdown"],
-      .ios-glass-navbar [class*="menu"] {
-        background: rgba(28, 28, 30, 0.72) !important;
+      /* Strip opaque Mobirise inner backgrounds so only one unified glass pill renders */
+      .ios-glass-navbar .container,
+      .ios-glass-navbar .container-fluid,
+      .ios-glass-navbar .navbar-collapse,
+      .ios-glass-navbar .navbar-nav {
+        background: transparent !important;
+        background-color: transparent !important;
+        box-shadow: none !important;
+      }
+
+      /* Frosted glass dropdown menus */
+      .ios-glass-navbar .dropdown-menu,
+      .ios-glass-navbar ul ul {
+        background: rgba(24, 24, 28, 0.78) !important;
         backdrop-filter: blur(24px) saturate(180%) !important;
         -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-        border: 1px solid rgba(255, 255, 255, 0.14) !important;
-        border-radius: 16px !important;
+        border: 1px solid rgba(255, 255, 255, 0.18) !important;
+        border-radius: 18px !important;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
       }
     \`;
     document.head.appendChild(style);
 
     function styleNavbar() {
-      let nav = document.querySelector('header nav, nav.navbar, nav, header');
+      let nav = document.querySelector('nav.navbar');
 
-      if (!nav || nav.offsetHeight > 140) {
+      if (!nav) {
         const links = Array.from(document.querySelectorAll('a'));
         const merchLink = links.find(a => a.textContent.trim() === 'Merch');
         if (merchLink) {
           let parent = merchLink.parentElement;
           while (parent && parent !== document.body) {
             const rect = parent.getBoundingClientRect();
-            if (rect.width > 500 && rect.height >= 45 && rect.height <= 120 && rect.top < 100) {
+            const bg = window.getComputedStyle(parent).backgroundColor;
+            if (
+              rect.width > 500 &&
+              rect.height >= 45 &&
+              rect.height <= 120 &&
+              rect.top < 120 &&
+              bg !== 'rgba(0, 0, 0, 0)' &&
+              bg !== 'transparent'
+            ) {
               nav = parent;
               break;
             }
