@@ -11,7 +11,7 @@ module.exports = function injectDynamics() {
     hour12: true
   }) + ' PST';
 
-  // Frosted Glassmorphism Navbar Script (targets the inner pill container)
+  // Frosted Glassmorphism Navbar & Dropdown Script
   const glassNavScript = `  <script id="glass-nav-script">
   (function applyGlassNav() {
     const style = document.createElement('style');
@@ -31,7 +31,7 @@ module.exports = function injectDynamics() {
         -webkit-backdrop-filter: none !important;
       }
 
-      /* Apply clear white translucent frosted glass strictly to the inner pill container */
+      /* Clear white translucent frosted glass on the inner pill container */
       .glass-nav-pill {
         border-radius: 999px !important;
         background: rgba(255, 255, 255, 0.08) !important;
@@ -60,26 +60,50 @@ module.exports = function injectDynamics() {
         box-shadow: none !important;
       }
 
-      /* Frosted glass dropdown menus */
+      /* Matching clear white frosted glass for dropdown menus (with multi-layer frost so text behind blurs/softens cleanly) */
       .glass-nav-pill .dropdown-menu,
+      .glass-nav-pill .nav-item.dropdown .dropdown-menu,
       .glass-nav-pill ul ul {
-        background: rgba(255, 255, 255, 0.14) !important;
-        backdrop-filter: blur(24px) saturate(160%) !important;
-        -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
-        border: 1px solid rgba(255, 255, 255, 0.28) !important;
-        border-radius: 18px !important;
+        margin-top: 12px !important;
+        padding: 8px !important;
+        border-radius: 20px !important;
+        background: linear-gradient(
+          145deg,
+          rgba(255, 255, 255, 0.24) 0%,
+          rgba(255, 255, 255, 0.14) 50%,
+          rgba(255, 255, 255, 0.20) 100%
+        ) !important;
+        background-color: rgba(35, 38, 45, 0.55) !important;
+        background-blend-mode: screen, normal !important;
+        backdrop-filter: blur(28px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.34) !important;
         box-shadow:
-          0 12px 32px rgba(0, 0, 0, 0.30),
-          inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+          0 16px 40px rgba(0, 0, 0, 0.38),
+          inset 0 1px 0 rgba(255, 255, 255, 0.55),
+          inset 0 -1px 0 rgba(255, 255, 255, 0.15) !important;
+        overflow: hidden !important;
+      }
+
+      /* Individual dropdown link hover pill inside the frosted menu */
+      .glass-nav-pill .dropdown-menu .dropdown-item,
+      .glass-nav-pill .dropdown-menu a {
+        border-radius: 12px !important;
+        padding: 8px 14px !important;
+        background: transparent !important;
+        transition: background-color 0.2s ease, color 0.2s ease !important;
+      }
+
+      .glass-nav-pill .dropdown-menu .dropdown-item:hover,
+      .glass-nav-pill .dropdown-menu a:hover {
+        background: rgba(255, 255, 255, 0.18) !important;
       }
     \`;
     document.head.appendChild(style);
 
     function styleNavbarPill() {
-      // Look inside nav.navbar for Mobirise's inner pill container (.container or .container-fluid)
       let pill = document.querySelector('nav.navbar > .container, nav.navbar > .container-fluid');
 
-      // Fallback: walk up from the 'Merch' link to find the capsule container narrower than the full viewport
       if (!pill) {
         const links = Array.from(document.querySelectorAll('a'));
         const merchLink = links.find(a => a.textContent.trim() === 'Merch');
