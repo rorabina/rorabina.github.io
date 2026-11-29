@@ -111,7 +111,7 @@
       background: rgba(255, 255, 255, 0.12) !important;
     }
 
-    /* Matching Frosted Glass Effect on Back-to-Top Arrow Button (preserves Mobirise alignment & arrow) */
+    /* Matching Frosted Glass Effect on Back-to-Top Arrow Button (centered arrow + subtle white glass border) */
     #scrollToTop,
     .scrollToTop {
       background: transparent !important;
@@ -123,6 +123,9 @@
     #scrollToTop a,
     .scrollToTop a {
       position: relative !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
       border-radius: 50% !important;
       background: transparent !important;
       background-color: transparent !important;
@@ -159,12 +162,15 @@
       background: rgba(255, 255, 255, 0.05) !important;
     }
 
-    /* Keep Mobirise's arrow icon/pseudo-element above the glass ::before layer without altering its positioning */
+    /* Keep Mobirise's arrow icon/pseudo-element centered above the glass ::before layer */
     #scrollToTop a > *,
     .scrollToTop a > *,
     #scrollToTop a::after,
     .scrollToTop a::after {
+      position: relative !important;
       z-index: 1 !important;
+      margin: 0 !important;
+      line-height: 1 !important;
       color: inherit !important;
       fill: currentColor !important;
       stroke: currentColor !important;
@@ -184,8 +190,6 @@
 
     #scrollToTop a.rorabina-arrow-dark > *,
     .scrollToTop a.rorabina-arrow-dark > *,
-    #scrollToTop a.rorabina-arrow-dark > * > *,
-    .scrollToTop a.rorabina-arrow-dark > * > *,
     #scrollToTop a.rorabina-arrow-dark::after,
     .scrollToTop a.rorabina-arrow-dark::after {
       color: #111827 !important;
@@ -210,8 +214,6 @@
 
     #scrollToTop a.rorabina-arrow-light > *,
     .scrollToTop a.rorabina-arrow-light > *,
-    #scrollToTop a.rorabina-arrow-light > * > *,
-    .scrollToTop a.rorabina-arrow-light > * > *,
     #scrollToTop a.rorabina-arrow-light::after,
     .scrollToTop a.rorabina-arrow-light::after {
       color: #ffffff !important;
