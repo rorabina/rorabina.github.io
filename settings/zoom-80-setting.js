@@ -1,4 +1,4 @@
-// Standalone Web Setting: Uniform 80% Page Zoom & Inner-Card Text Alignment
+// Standalone Web Setting: Uniform 80% Page Zoom & Desktop/Android Responsive Alignment
 (function applyZoom80Setting() {
   if (document.getElementById('zoom-80-setting-styles')) return;
 
@@ -38,48 +38,33 @@
       background-color: #000000 !important;
     }
 
-    /* Lock outer containers to standard Bootstrap .container widths across all viewports */
-    section[class*="header"] .container-fluid,
-    section[class*="header"] .container,
-    section#slider03-hp .carousel-item .container-fluid,
-    section#slider03-hp .carousel-item .container,
-    section#slider03-hp .carousel-caption {
-      width: 100% !important;
-      max-width: 1320px !important;
-      margin-left: auto !important;
-      margin-right: auto !important;
-      box-sizing: border-box !important;
+    /* Desktop (>= 992px): Align "For Heehaw" text & button with inner text/button of Countdown card */
+    @media (min-width: 992px) {
+      section#slider03-hp .carousel-item .container-fluid,
+      section#slider03-hp .carousel-item .container,
+      section#slider03-hp .carousel-caption {
+        width: 100% !important;
+        max-width: 1320px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        padding-left: clamp(28px, 3.6vw, 52px) !important;
+        padding-right: clamp(28px, 3.6vw, 52px) !important;
+        box-sizing: border-box !important;
+      }
+
+      section#slider03-hp .carousel-item .row {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+      }
+
+      section#slider03-hp .carousel-item [class*="col-"] {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        margin-left: 0 !important;
+      }
     }
 
-    /* 1. Align Hero "Site Last Updated / Rabina Standard Time" right edge with inner text of "Travelogues..." card */
-    section[class*="header"] .container-fluid,
-    section[class*="header"] .container {
-      padding-left: 12px !important;
-      padding-right: clamp(24px, 2.8vw, 40px) !important;
-    }
-
-    /* 2. Align "For Heehaw" text & button left edge with inner text/button of "Countdown to the First Annual Rocket Launch..." card */
-    section#slider03-hp .carousel-item .container-fluid,
-    section#slider03-hp .carousel-item .container,
-    section#slider03-hp .carousel-caption {
-      padding-left: clamp(28px, 3.6vw, 52px) !important;
-      padding-right: clamp(28px, 3.6vw, 52px) !important;
-    }
-
-    section#slider03-hp .carousel-item .row {
-      margin-left: 0 !important;
-      margin-right: 0 !important;
-    }
-
-    section#slider03-hp .carousel-item [class*="col-"] {
-      padding-left: 0 !important;
-      padding-right: 0 !important;
-      margin-left: 0 !important;
-    }
-
-    @media (max-width: 1399.98px) {
-      section[class*="header"] .container-fluid,
-      section[class*="header"] .container,
+    @media (min-width: 992px) and (max-width: 1399.98px) {
       section#slider03-hp .carousel-item .container-fluid,
       section#slider03-hp .carousel-item .container,
       section#slider03-hp .carousel-caption {
@@ -87,35 +72,11 @@
       }
     }
 
-    @media (max-width: 1199.98px) {
-      section[class*="header"] .container-fluid,
-      section[class*="header"] .container,
+    @media (min-width: 992px) and (max-width: 1199.98px) {
       section#slider03-hp .carousel-item .container-fluid,
       section#slider03-hp .carousel-item .container,
       section#slider03-hp .carousel-caption {
         max-width: 960px !important;
-      }
-    }
-
-    @media (max-width: 991.98px) {
-      section[class*="header"] .container-fluid,
-      section[class*="header"] .container,
-      section#slider03-hp .carousel-item .container-fluid,
-      section#slider03-hp .carousel-item .container,
-      section#slider03-hp .carousel-caption {
-        max-width: 720px !important;
-      }
-    }
-
-    @media (max-width: 767.98px) {
-      section[class*="header"] .container-fluid,
-      section[class*="header"] .container,
-      section#slider03-hp .carousel-item .container-fluid,
-      section#slider03-hp .carousel-item .container,
-      section#slider03-hp .carousel-caption {
-        max-width: 540px !important;
-        padding-left: 20px !important;
-        padding-right: 20px !important;
       }
     }
 
