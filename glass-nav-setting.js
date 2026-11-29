@@ -162,7 +162,7 @@
       background: rgba(255, 255, 255, 0.05) !important;
     }
 
-    /* Keep Mobirise's arrow icon/pseudo-element above the glass ::before layer without altering its glyph */
+    /* Keep Mobirise's arrow above the glass ::before layer */
     #scrollToTop a > *,
     .scrollToTop a > *,
     #scrollToTop a > *::before,
@@ -174,7 +174,7 @@
       z-index: 1 !important;
     }
 
-    /* Keep subtle white glass borderline over light/white content, while switching ONLY the arrow to dark */
+    /* Dark arrow over light/white content while keeping subtle white circle border */
     #scrollToTop a.rorabina-arrow-dark,
     .scrollToTop a.rorabina-arrow-dark {
       color: #111827 !important;
@@ -199,7 +199,7 @@
       stroke: #111827 !important;
     }
 
-    /* Keep arrow white over dark content */
+    /* Light arrow over dark content while keeping subtle white circle border */
     #scrollToTop a.rorabina-arrow-light,
     .scrollToTop a.rorabina-arrow-light {
       color: #ffffff !important;
@@ -271,18 +271,43 @@
     return parseRgba(window.getComputedStyle(document.body).backgroundColor) || { r: 0, g: 0, b: 0, a: 1 };
   }
 
+  function applyArrowColorToGlyphs(btn, isLightBg) {
+    const targetColor = isLightBg ? '#111827' : '#ffffff';
+    const candidates = [btn, ...btn.querySelectorAll('*')];
+
+    candidates.forEach((node) => {
+      node.style.setProperty('color', targetColor, 'important');
+      if (node.tagName && ['svg', 'path', 'polygon', 'polyline', 'circle', 'rect', 'line', 'g'].includes(node.tagName.toLowerCase())) {
+        node.style.setProperty('fill', targetColor, 'important');
+        node.style.setProperty('stroke', targetColor, 'important');
+      }
+      ['::before', '::after'].forEach((pseudo) => {
+        const cs = window.getComputedStyle(node, pseudo);
+        if (cs && cs.content && cs.content !== 'none' && cs.content !== '""') {
+          node.style.setProperty('color', targetColor, 'important');
+          if (parseFloat(cs.borderTopWidth) > 0) node.style.setProperty('border-top-color', targetColor, 'important');
+          if (parseFloat(cs.borderRightWidth) > 0) node.style.setProperty('border-right-color', targetColor, 'important');
+          if (parseFloat(cs.borderBottomWidth) > 0) node.style.setProperty('border-bottom-color', targetColor, 'important');
+          if (parseFloat(cs.borderLeftWidth) > 0) node.style.setProperty('border-left-color', targetColor, 'important');
+        }
+      });
+    });
+  }
+
   function updateArrowContrast() {
     const buttons = document.querySelectorAll('#scrollToTop a, .scrollToTop a');
     buttons.forEach((btn) => {
       const bg = getBackgroundBehindElement(btn);
       if (!bg) return;
-      if (isLightColor(bg)) {
+      const lightBg = isLightColor(bg);
+      if (lightBg) {
         btn.classList.add('rorabina-arrow-dark');
         btn.classList.remove('rorabina-arrow-light');
       } else {
         btn.classList.add('rorabina-arrow-light');
         btn.classList.remove('rorabina-arrow-dark');
       }
+      applyArrowColorToGlyphs(btn, lightBg);
     });
   }
 
