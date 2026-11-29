@@ -131,7 +131,8 @@
         0 8px 28px rgba(0, 0, 0, 0.16),
         inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
       overflow: hidden !important;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
+      color: #ffffff !important;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, color 0.2s ease !important;
     }
 
     #scrollToTop a::before,
@@ -164,9 +165,103 @@
     #scrollToTop a::after,
     .scrollToTop a::after {
       z-index: 1 !important;
+      color: inherit !important;
+      fill: currentColor !important;
+      stroke: currentColor !important;
+    }
+
+    /* Auto-contrast arrow when sitting over light/white content */
+    #scrollToTop a.rorabina-arrow-dark,
+    .scrollToTop a.rorabina-arrow-dark {
+      color: #111827 !important;
+      border-color: rgba(17, 24, 39, 0.22) !important;
+    }
+
+    #scrollToTop a.rorabina-arrow-dark > *,
+    .scrollToTop a.rorabina-arrow-dark > *,
+    #scrollToTop a.rorabina-arrow-dark::after,
+    .scrollToTop a.rorabina-arrow-dark::after {
+      color: #111827 !important;
+      fill: #111827 !important;
+      stroke: #111827 !important;
+    }
+
+    /* Auto-contrast arrow when sitting over dark content */
+    #scrollToTop a.rorabina-arrow-light,
+    .scrollToTop a.rorabina-arrow-light {
+      color: #ffffff !important;
+    }
+
+    #scrollToTop a.rorabina-arrow-light > *,
+    .scrollToTop a.rorabina-arrow-light > *,
+    #scrollToTop a.rorabina-arrow-light::after,
+    .scrollToTop a.rorabina-arrow-light::after {
+      color: #ffffff !important;
+      fill: #ffffff !important;
+      stroke: #ffffff !important;
     }
   `;
   document.head.appendChild(style);
+
+  function parseRgba(colorStr) {
+    if (!colorStr || colorStr === 'transparent') return null;
+    const match = colorStr.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+    if (!match) return null;
+    const r = Number(match[1]);
+    const g = Number(match[2]);
+    const b = Number(match[3]);
+    const a = match[4] !== undefined ? Number(match[4]) : 1;
+    if (a <= 0.05) return null;
+    return { r, g, b, a };
+  }
+
+  function isLightColor({ r, g, b }) {
+    // Relative luminance approximation (0 = dark, 1 = light)
+    const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    return luminance > 0.55;
+  }
+
+  function getBackgroundBehindElement(el) {
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    if (cx < 0 || cy < 0 || cx > window.innerWidth || cy > window.innerHeight) return null;
+
+    const hostContainer = el.closest('#scrollToTop, .scrollToTop') || el;
+    const prevDisplay = hostContainer.style.display;
+    const prevVisibility = hostContainer.style.visibility;
+
+    hostContainer.style.visibility = 'hidden';
+    const hit = document.elementFromPoint(cx, cy);
+    hostContainer.style.visibility = prevVisibility;
+    hostContainer.style.display = prevDisplay;
+
+    let current = hit;
+    while (current && current !== document.documentElement) {
+      const bg = parseRgba(window.getComputedStyle(current).backgroundColor);
+      if (bg) return bg;
+      current = current.parentElement;
+    }
+
+    return parseRgba(window.getComputedStyle(document.body).backgroundColor) || { r: 0, g: 0, b: 0, a: 1 };
+  }
+
+  function updateArrowContrast() {
+    const buttons = document.querySelectorAll('#scrollToTop a, .scrollToTop a');
+    buttons.forEach((btn) => {
+      const bg = getBackgroundBehindElement(btn);
+      if (!bg) return;
+      if (isLightColor(bg)) {
+        btn.classList.add('rorabina-arrow-dark');
+        btn.classList.remove('rorabina-arrow-light');
+      } else {
+        btn.classList.add('rorabina-arrow-light');
+        btn.classList.remove('rorabina-arrow-dark');
+      }
+    });
+  }
 
   function styleNavbarPill() {
     let pill = document.querySelector('nav.navbar > .container, nav.navbar > .container-fluid');
@@ -198,9 +293,28 @@
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', styleNavbarPill);
-  } else {
-    styleNavbarPill();
+  let rafPending = false;
+  function scheduleArrowUpdate() {
+    if (rafPending) return;
+    rafPending = true;
+    window.requestAnimationFrame(() => {
+      rafPending = false;
+      updateArrowContrast();
+    });
   }
+
+  function init() {
+    styleNavbarPill();
+    updateArrowContrast();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  window.addEventListener('load', updateArrowContrast);
+  window.addEventListener('scroll', scheduleArrowUpdate, { passive: true });
+  window.addEventListener('resize', scheduleArrowUpdate, { passive: true });
 })();
