@@ -1,4 +1,4 @@
-// Standalone Web Setting: Uniform 80% Page Zoom (Restores Fullscreen Blocks, Slider Alignment & Footer)
+// Standalone Web Setting: Uniform 80% Page Zoom & Consistent .container Edge Alignment
 (function applyZoom80Setting() {
   if (document.getElementById('zoom-80-setting-styles')) return;
 
@@ -38,48 +38,68 @@
       background-color: #000000 !important;
     }
 
-    /* Align "For Heehaw" slider caption edges with standard Mobirise .container blocks (e.g. Countdown section) */
-    section#slider03-hp .carousel-caption,
-    section#slider03-hp .container-fluid,
-    section#slider03-hp .container {
-      left: 0 !important;
-      right: 0 !important;
+    /* Lock BOTH the hero timestamp wrapper and slider03-hp ("For Heehaw") to standard .container edges */
+    section[class*="header"] .container-fluid,
+    section[class*="header"] .container,
+    section#slider03-hp .carousel-item .container-fluid,
+    section#slider03-hp .carousel-item .container,
+    section#slider03-hp .carousel-caption {
       width: 100% !important;
       max-width: 1320px !important;
       margin-left: auto !important;
       margin-right: auto !important;
-      padding-left: calc(var(--bs-gutter-x, 1.5rem) * 0.5) !important;
-      padding-right: calc(var(--bs-gutter-x, 1.5rem) * 0.5) !important;
+      padding-left: 12px !important;
+      padding-right: 12px !important;
+      box-sizing: border-box !important;
+    }
+
+    section#slider03-hp .carousel-item .row {
+      margin-left: -12px !important;
+      margin-right: -12px !important;
+    }
+
+    section#slider03-hp .carousel-item [class*="col-"] {
+      padding-left: 12px !important;
+      padding-right: 12px !important;
+      margin-left: 0 !important;
     }
 
     @media (max-width: 1399.98px) {
-      section#slider03-hp .carousel-caption,
-      section#slider03-hp .container-fluid,
-      section#slider03-hp .container {
+      section[class*="header"] .container-fluid,
+      section[class*="header"] .container,
+      section#slider03-hp .carousel-item .container-fluid,
+      section#slider03-hp .carousel-item .container,
+      section#slider03-hp .carousel-caption {
         max-width: 1140px !important;
       }
     }
 
     @media (max-width: 1199.98px) {
-      section#slider03-hp .carousel-caption,
-      section#slider03-hp .container-fluid,
-      section#slider03-hp .container {
+      section[class*="header"] .container-fluid,
+      section[class*="header"] .container,
+      section#slider03-hp .carousel-item .container-fluid,
+      section#slider03-hp .carousel-item .container,
+      section#slider03-hp .carousel-caption {
         max-width: 960px !important;
       }
     }
 
     @media (max-width: 991.98px) {
-      section#slider03-hp .carousel-caption,
-      section#slider03-hp .container-fluid,
-      section#slider03-hp .container {
+      section[class*="header"] .container-fluid,
+      section[class*="header"] .container,
+      section#slider03-hp .carousel-item .container-fluid,
+      section#slider03-hp .carousel-item .container,
+      section#slider03-hp .carousel-caption {
         max-width: 720px !important;
       }
     }
 
     @media (max-width: 767.98px) {
-      section#slider03-hp .carousel-caption,
-      section#slider03-hp .container-fluid,
-      section#slider03-hp .container {
+      section[class*="header"] .container-fluid,
+      section[class*="header"] .container,
+      section#slider03-hp .carousel-item .container-fluid,
+      section#slider03-hp .carousel-item .container,
+      section#slider03-hp .carousel-caption {
         max-width: 540px !important;
       }
     }
