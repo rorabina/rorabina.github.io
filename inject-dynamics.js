@@ -122,7 +122,7 @@ module.exports = function injectDynamics() {
         background: rgba(255, 255, 255, 0.12) !important;
       }
 
-      /* Matching Frosted Glass Effect on Back-to-Top Arrow Button */
+      /* Matching Frosted Glass Effect on Back-to-Top Arrow Button (preserves Mobirise alignment & arrow) */
       #scrollToTop,
       .scrollToTop {
         background: transparent !important;
@@ -134,9 +134,6 @@ module.exports = function injectDynamics() {
       #scrollToTop a,
       .scrollToTop a {
         position: relative !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
         border-radius: 50% !important;
         background: transparent !important;
         background-color: transparent !important;
@@ -172,11 +169,11 @@ module.exports = function injectDynamics() {
         background: rgba(255, 255, 255, 0.05) !important;
       }
 
+      /* Keep Mobirise's arrow icon/pseudo-element above the glass ::before layer without altering its positioning */
       #scrollToTop a > *,
       .scrollToTop a > *,
       #scrollToTop a::after,
       .scrollToTop a::after {
-        position: relative !important;
         z-index: 1 !important;
       }
     \`;
