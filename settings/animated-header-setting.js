@@ -2,7 +2,8 @@
  * Rorabina Precision Animated Header Setting
  * - Leaves Title 2 completely untouched at its Mobirise-configured position and default font size.
  * - Moves the timestamp subtitle to the bottom of the hero box while keeping its right-side alignment
- *   aligned with the inner right text edge of the rightmost feature card ("Travelogues...").
+ *   aligned with the inner right text edge of the rightmost visible feature card ("Travelogues...").
+ * - Accounts for CSS zoom (e.g. zoom: 0.8) and horizontal carousel card offsets so alignment stays exact.
  * - Isolates the timestamp block from dynamic height/line changes in the animated hero title.
  * - Preserves dynamic date/time content managed by external scripts.
  * - Granular word fade animation with full crossfade between sentence loops.
@@ -42,28 +43,47 @@ document.addEventListener("DOMContentLoaded", function () {
     document.head.appendChild(style);
   }
 
-  // Measure the right edge of the inner text inside the "Travelogues..." card (or rightmost feature card)
+  // Measure the right edge of the inner text inside the "Travelogues..." card in unzoomed CSS px
   function computeAlignedRightOffset(heroRect) {
+    const zoomScale = parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1;
     const featuresSection = document.getElementById('features036-fq') || document.querySelector('section[class*="features036"]');
+
     if (featuresSection) {
       const paragraphs = Array.from(featuresSection.querySelectorAll('p, .mbr-text'));
       const travelogueP = paragraphs.find(p => p.textContent && p.textContent.includes('Travelogues uncovering hidden local'));
       if (travelogueP) {
         const pRect = travelogueP.getBoundingClientRect();
-        if (pRect.width > 0) {
-          return Math.max(20, Math.round(heroRect.right - pRect.right));
+        // Only use travelogueP if its card is currently within the visible viewport bounds
+        if (pRect.width > 0 && pRect.right <= heroRect.right + 4 && pRect.left >= heroRect.left - 4) {
+          const cssDelta = (heroRect.right - pRect.right) / zoomScale;
+          return Math.max(24, Math.round(cssDelta));
         }
+      }
+
+      // If the carousel is scrolled or on mobile, align to the rightmost visible card's inner text
+      const visibleCards = Array.from(featuresSection.querySelectorAll('.item-wrapper, .card-wrapper, .card-box'))
+        .map(card => card.querySelector('p, .mbr-text') || card)
+        .filter(el => {
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.right <= heroRect.right + 4 && r.left >= heroRect.left - 4;
+        });
+
+      if (visibleCards.length > 0) {
+        const rightmostRight = Math.max(...visibleCards.map(el => el.getBoundingClientRect().right));
+        const cssDelta = (heroRect.right - rightmostRight) / zoomScale;
+        return Math.max(24, Math.round(cssDelta));
       }
     }
 
-    // Fallback: match standard .container right edge + inner card padding (32px)
-    const refContainer = heroSection.querySelector('.container, .container-fluid');
+    // Fallback: match standard .container right edge + inner card padding (36px)
+    const refContainer = (featuresSection && featuresSection.querySelector('.container')) || heroSection.querySelector('.container, .container-fluid');
     if (refContainer) {
       const cRect = refContainer.getBoundingClientRect();
-      return Math.max(20, Math.round((heroRect.right - cRect.right) + 32));
+      const cssDelta = (heroRect.right - cRect.right) / zoomScale;
+      return Math.max(24, Math.round(cssDelta + 36));
     }
 
-    return 36;
+    return 48;
   }
 
   // Anchor subtitle at the bottom of the hero box while keeping right-side alignment
