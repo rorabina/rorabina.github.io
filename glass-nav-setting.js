@@ -111,7 +111,7 @@
       background: rgba(255, 255, 255, 0.12) !important;
     }
 
-    /* Matching Frosted Glass Effect on Back-to-Top Arrow Button (centered arrow + subtle white glass border) */
+    /* Matching Frosted Glass Effect on Back-to-Top Arrow Button */
     #scrollToTop,
     .scrollToTop {
       background: transparent !important;
@@ -162,18 +162,16 @@
       background: rgba(255, 255, 255, 0.05) !important;
     }
 
-    /* Keep Mobirise's arrow icon/pseudo-element centered above the glass ::before layer */
+    /* Keep Mobirise's arrow icon/pseudo-element above the glass ::before layer without altering its glyph */
     #scrollToTop a > *,
     .scrollToTop a > *,
+    #scrollToTop a > *::before,
+    .scrollToTop a > *::before,
+    #scrollToTop a > *::after,
+    .scrollToTop a > *::after,
     #scrollToTop a::after,
     .scrollToTop a::after {
-      position: relative !important;
       z-index: 1 !important;
-      margin: 0 !important;
-      line-height: 1 !important;
-      color: inherit !important;
-      fill: currentColor !important;
-      stroke: currentColor !important;
     }
 
     /* Keep subtle white glass borderline over light/white content, while switching ONLY the arrow to dark */
@@ -190,14 +188,15 @@
 
     #scrollToTop a.rorabina-arrow-dark > *,
     .scrollToTop a.rorabina-arrow-dark > *,
+    #scrollToTop a.rorabina-arrow-dark > *::before,
+    .scrollToTop a.rorabina-arrow-dark > *::before,
+    #scrollToTop a.rorabina-arrow-dark > *::after,
+    .scrollToTop a.rorabina-arrow-dark > *::after,
     #scrollToTop a.rorabina-arrow-dark::after,
     .scrollToTop a.rorabina-arrow-dark::after {
       color: #111827 !important;
       fill: #111827 !important;
       stroke: #111827 !important;
-      border-bottom-color: #111827 !important;
-      border-left-color: #111827 !important;
-      filter: brightness(0) saturate(100%) !important;
     }
 
     /* Keep arrow white over dark content */
@@ -214,12 +213,15 @@
 
     #scrollToTop a.rorabina-arrow-light > *,
     .scrollToTop a.rorabina-arrow-light > *,
+    #scrollToTop a.rorabina-arrow-light > *::before,
+    .scrollToTop a.rorabina-arrow-light > *::before,
+    #scrollToTop a.rorabina-arrow-light > *::after,
+    .scrollToTop a.rorabina-arrow-light > *::after,
     #scrollToTop a.rorabina-arrow-light::after,
     .scrollToTop a.rorabina-arrow-light::after {
       color: #ffffff !important;
       fill: #ffffff !important;
       stroke: #ffffff !important;
-      filter: none !important;
     }
   `;
   document.head.appendChild(style);
