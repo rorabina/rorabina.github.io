@@ -170,35 +170,54 @@
       stroke: currentColor !important;
     }
 
-    /* Auto-contrast arrow when sitting over light/white content */
+    /* Keep subtle white glass borderline over light/white content, while switching ONLY the arrow to dark */
     #scrollToTop a.rorabina-arrow-dark,
     .scrollToTop a.rorabina-arrow-dark {
       color: #111827 !important;
-      border-color: rgba(17, 24, 39, 0.22) !important;
+      border-color: rgba(255, 255, 255, 0.28) !important;
+    }
+
+    #scrollToTop a.rorabina-arrow-dark:hover,
+    .scrollToTop a.rorabina-arrow-dark:hover {
+      border-color: rgba(255, 255, 255, 0.42) !important;
     }
 
     #scrollToTop a.rorabina-arrow-dark > *,
     .scrollToTop a.rorabina-arrow-dark > *,
+    #scrollToTop a.rorabina-arrow-dark > * > *,
+    .scrollToTop a.rorabina-arrow-dark > * > *,
     #scrollToTop a.rorabina-arrow-dark::after,
     .scrollToTop a.rorabina-arrow-dark::after {
       color: #111827 !important;
       fill: #111827 !important;
       stroke: #111827 !important;
+      border-bottom-color: #111827 !important;
+      border-left-color: #111827 !important;
+      filter: brightness(0) saturate(100%) !important;
     }
 
-    /* Auto-contrast arrow when sitting over dark content */
+    /* Keep arrow white over dark content */
     #scrollToTop a.rorabina-arrow-light,
     .scrollToTop a.rorabina-arrow-light {
       color: #ffffff !important;
+      border-color: rgba(255, 255, 255, 0.28) !important;
+    }
+
+    #scrollToTop a.rorabina-arrow-light:hover,
+    .scrollToTop a.rorabina-arrow-light:hover {
+      border-color: rgba(255, 255, 255, 0.42) !important;
     }
 
     #scrollToTop a.rorabina-arrow-light > *,
     .scrollToTop a.rorabina-arrow-light > *,
+    #scrollToTop a.rorabina-arrow-light > * > *,
+    .scrollToTop a.rorabina-arrow-light > * > *,
     #scrollToTop a.rorabina-arrow-light::after,
     .scrollToTop a.rorabina-arrow-light::after {
       color: #ffffff !important;
       fill: #ffffff !important;
       stroke: #ffffff !important;
+      filter: none !important;
     }
   `;
   document.head.appendChild(style);
@@ -216,9 +235,8 @@
   }
 
   function isLightColor({ r, g, b }) {
-    // Relative luminance approximation (0 = dark, 1 = light)
     const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-    return luminance > 0.55;
+    return luminance > 0.48;
   }
 
   function getBackgroundBehindElement(el) {
@@ -230,13 +248,14 @@
     if (cx < 0 || cy < 0 || cx > window.innerWidth || cy > window.innerHeight) return null;
 
     const hostContainer = el.closest('#scrollToTop, .scrollToTop') || el;
-    const prevDisplay = hostContainer.style.display;
     const prevVisibility = hostContainer.style.visibility;
+    const prevPointerEvents = hostContainer.style.pointerEvents;
 
+    hostContainer.style.pointerEvents = 'none';
     hostContainer.style.visibility = 'hidden';
     const hit = document.elementFromPoint(cx, cy);
     hostContainer.style.visibility = prevVisibility;
-    hostContainer.style.display = prevDisplay;
+    hostContainer.style.pointerEvents = prevPointerEvents;
 
     let current = hit;
     while (current && current !== document.documentElement) {
