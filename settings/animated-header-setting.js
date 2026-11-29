@@ -1,11 +1,13 @@
 /**
  * Rorabina Precision Animated Header Setting
  * - Leaves Title 2 completely untouched at its Mobirise-configured position and default font size.
- * - Moves the timestamp subtitle to the bottom of the hero box while keeping its right-side alignment.
+ * - Moves the timestamp subtitle to the bottom of the hero box while keeping its right-side alignment
+ *   aligned with the inner right text edge of the rightmost feature card ("Travelogues...").
  * - Isolates the timestamp block from dynamic height/line changes in the animated hero title.
  * - Preserves dynamic date/time content managed by external scripts.
  * - Granular word fade animation with full crossfade between sentence loops.
  */
+
 document.addEventListener("DOMContentLoaded", function () {
   // Strict homepage check
   const path = window.location.pathname;
@@ -40,29 +42,45 @@ document.addEventListener("DOMContentLoaded", function () {
     document.head.appendChild(style);
   }
 
+  // Measure the right edge of the inner text inside the "Travelogues..." card (or rightmost feature card)
+  function computeAlignedRightOffset(heroRect) {
+    const featuresSection = document.getElementById('features036-fq') || document.querySelector('section[class*="features036"]');
+    if (featuresSection) {
+      const paragraphs = Array.from(featuresSection.querySelectorAll('p, .mbr-text'));
+      const travelogueP = paragraphs.find(p => p.textContent && p.textContent.includes('Travelogues uncovering hidden local'));
+      if (travelogueP) {
+        const pRect = travelogueP.getBoundingClientRect();
+        if (pRect.width > 0) {
+          return Math.max(20, Math.round(heroRect.right - pRect.right));
+        }
+      }
+    }
+
+    // Fallback: match standard .container right edge + inner card padding (32px)
+    const refContainer = heroSection.querySelector('.container, .container-fluid');
+    if (refContainer) {
+      const cRect = refContainer.getBoundingClientRect();
+      return Math.max(20, Math.round((heroRect.right - cRect.right) + 32));
+    }
+
+    return 36;
+  }
+
   // Anchor subtitle at the bottom of the hero box while keeping right-side alignment
   function placeSubtitleAtBottom() {
+    const heroRect = heroSection.getBoundingClientRect();
+    const rightOffset = computeAlignedRightOffset(heroRect);
     const allElements = heroSection.querySelectorAll('*');
+
     allElements.forEach(el => {
       if (el.textContent && (el.textContent.includes('Site Last Updated') || el.textContent.includes('Rabina Standard Time'))) {
         if (!el.classList.contains('mbr-section-title') && !el.contains(headerElement) && !headerElement.contains(el)) {
           let targetBlock = el.closest('p') || el.closest('div') || el;
           if (!targetBlock.contains(headerElement)) {
-            const heroRect = heroSection.getBoundingClientRect();
-            const currentRect = targetBlock.getBoundingClientRect();
-
-            // Capture initial right offset once before moving to heroSection
-            if (!targetBlock.dataset.rorabinaRightOffset) {
-              const rightGap = Math.max(24, Math.round(heroRect.right - currentRect.right));
-              targetBlock.dataset.rorabinaRightOffset = String(rightGap);
-            }
-
-            // Detach from inner column/wrapper so bottom offset anchors to heroSection, not a mid-box wrapper
             if (targetBlock.parentNode !== heroSection) {
               heroSection.appendChild(targetBlock);
             }
 
-            const rightOffset = targetBlock.dataset.rorabinaRightOffset;
             targetBlock.style.setProperty('position', 'absolute', 'important');
             targetBlock.style.setProperty('right', `${rightOffset}px`, 'important');
             targetBlock.style.setProperty('left', 'auto', 'important');
@@ -103,7 +121,7 @@ document.addEventListener("DOMContentLoaded", function () {
     for (let i = 0; i <= chunkIndex; i++) {
       let chunk = activeSentence[i];
       let textContent = chunk.bold ? `<span style="font-weight: bold;">${chunk.text}</span>` : chunk.text;
-      // Apply fade animation ONLY to the newly added word/chunk; previous words stay solid
+
       if (i === chunkIndex && chunkIndex > 0) {
         html += `<span class="rorabina-new-word">${textContent}</span>`;
       } else {
@@ -122,13 +140,16 @@ document.addEventListener("DOMContentLoaded", function () {
       setTimeout(runAnimation, 1400);
     } else {
       setTimeout(() => {
-        headerElement.style.opacity = "0"; // Full block fade out
+        headerElement.style.opacity = "0";
+
         setTimeout(() => {
           currentChunkIndex = 0;
           currentSentenceIndex = currentSentenceIndex === 0 ? 1 : 0;
           const nextSentence = currentSentenceIndex === 0 ? sentence1 : sentence2;
+
           headerElement.innerHTML = nextSentence[0].bold ? `<span style="font-weight: bold;">${nextSentence[0].text}</span>` : nextSentence[0].text;
-          headerElement.style.opacity = "1"; // Full block fade in
+          headerElement.style.opacity = "1";
+
           currentChunkIndex = 1;
           setTimeout(runAnimation, 1400);
         }, 500);
