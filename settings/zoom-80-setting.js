@@ -1,4 +1,4 @@
-// Standalone Web Setting: Adaptive 80% Page Zoom with Fullscreen & Footer Protection
+// Standalone Web Setting: Uniform 80% Page Zoom (Includes Navbar, Back-to-Top & Footer)
 (function applyZoom80Setting() {
   if (document.getElementById('zoom-80-setting-styles')) return;
 
@@ -9,7 +9,7 @@
   style.id = 'zoom-80-setting-styles';
   style.textContent = `
     html {
-      zoom: 1 !important;
+      zoom: 0.8 !important;
       height: auto !important;
       min-height: 100% !important;
       overflow-x: clip !important;
@@ -17,40 +17,29 @@
     }
 
     body {
-      zoom: 0.8 !important;
-      position: relative !important;
+      display: block !important;
       height: auto !important;
-      min-height: 125vh !important;
-      display: flex !important;
-      flex-direction: column !important;
+      min-height: 100% !important;
       overflow: visible !important;
     }
 
-    /* Compensate Mobirise full-screen sections so 100vh fills the 80%-zoomed viewport (100 / 0.8 = 125vh) */
-    section.mbr-fullscreen,
-    .mbr-fullscreen {
-      min-height: 125vh !important;
+    /* Prevent slider letterboxing bars on section#slider03-hp.slider3 */
+    section#slider03-hp,
+    section#slider03-hp.slider3 {
+      min-height: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      background-color: #000000 !important;
     }
 
-    /* Ensure the footer never collapses, clips, or gets pushed out of flow */
+    /* Keep footer visible in normal block flow */
     section[class*="footer"],
     footer {
-      position: relative !important;
       display: block !important;
       visibility: visible !important;
       opacity: 1 !important;
-      margin-top: auto !important;
+      position: relative !important;
       width: 100% !important;
-      z-index: 2 !important;
-      overflow: visible !important;
-    }
-
-    /* Keep fixed floating controls anchored cleanly to viewport corners */
-    nav.navbar,
-    #scrollToTop,
-    .scrollToTop,
-    #pwa-cache-status {
-      zoom: 1.25 !important;
     }
   `;
   document.head.appendChild(style);
