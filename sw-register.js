@@ -34,24 +34,49 @@
   window.addEventListener('pageshow', restorePage);
 })();
 
-// 2. Service Worker Opt-In Registration, Exact Byte Progress & Minimizable Prompt
+// 2. Service Worker Opt-In Registration, Live Byte Progress & Minimizable Prompt
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     const OPT_IN_KEY = 'pwa_offline_opt_in';
     const MINIMIZED_KEY = 'pwa_offline_minimized';
+    const APP_CACHE_NAME = 'rorabina-web-utilities-app';
     const APP_TREE_API = 'https://api.github.com/repos/rorabina/app/git/trees/gh-pages?recursive=1';
+
     let barContainer = document.getElementById('pwa-cache-status');
     let checkInterval = null;
     let manifestFiles = {};
-    let totalBytes = Number(window.__PWA_BUNDLE_BYTES__) || 0;
+    let measuredSizes = {};
+    let initialBundleBytes = Number(window.__PWA_BUNDLE_BYTES__) || 0;
     let totalCount = 0;
+    let isWarmingApp = false;
+    let swInstalled = false;
 
-    const normalizePath = (p) => !p || p === '/' ? '/index.html' : p.startsWith('/') ? p : '/' + p;
+    const normalizePath = (p) => {
+      if (!p || p === '/') return '/index.html';
+      try {
+        const pathname = p.startsWith('http') ? new URL(p).pathname : p;
+        return pathname.startsWith('/') ? pathname : '/' + pathname;
+      } catch (_) {
+        return p.startsWith('/') ? p : '/' + p;
+      }
+    };
+
     const formatSize = (b) => {
       if (!b || b <= 0) return '0.00 MB';
       const mb = b / (1024 * 1024);
       return mb >= 1 ? `${mb.toFixed(2)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
     };
+
+    function getKnownTotalBytes() {
+      const allKeys = new Set([...Object.keys(manifestFiles), ...Object.keys(measuredSizes)]);
+      let sumKnown = 0;
+      for (const k of allKeys) {
+        const mSize = Number(manifestFiles[k]) || 0;
+        const rSize = Number(measuredSizes[k]) || 0;
+        sumKnown += Math.max(mSize, rSize);
+      }
+      return Math.max(initialBundleBytes, sumKnown);
+    }
 
     try {
       const res = await fetch('/precache-manifest.json', { cache: 'no-store' });
@@ -63,7 +88,7 @@ if ('serviceWorker' in navigator) {
           }
           totalCount = Object.keys(manifestFiles).length;
           const sum = Object.values(manifestFiles).reduce((a, b) => a + b, 0);
-          totalBytes = Math.max(Number(data?.totalBytes) || 0, sum, totalBytes);
+          initialBundleBytes = Math.max(Number(data?.totalBytes) || 0, sum, initialBundleBytes);
         }
       }
     } catch (_) {}
@@ -98,32 +123,92 @@ if ('serviceWorker' in navigator) {
       return barContainer;
     }
 
+    async function measureCacheBytes(cacheName) {
+      let bytes = 0;
+      let count = 0;
+      if (!('caches' in window)) return { bytes, count };
+      try {
+        const cache = await caches.open(cacheName);
+        const reqs = await cache.keys();
+        count = reqs.length;
+        for (const req of reqs) {
+          const norm = normalizePath(req.url);
+          if (measuredSizes[norm]) {
+            bytes += measuredSizes[norm];
+            continue;
+          }
+          let itemSize = Number(manifestFiles[norm]) || 0;
+          if (!itemSize) {
+            const resp = await cache.match(req);
+            if (resp) {
+              const headerLen = Number(resp.headers.get('content-length')) || 0;
+              if (headerLen > 0) {
+                itemSize = headerLen;
+              } else {
+                try {
+                  const blob = await resp.clone().blob();
+                  itemSize = blob.size || 0;
+                } catch (_) {}
+              }
+            }
+          }
+          if (itemSize > 0) measuredSizes[norm] = itemSize;
+          bytes += itemSize;
+        }
+      } catch (_) {}
+      return { bytes, count };
+    }
+
     async function warmAppCache() {
       if (!navigator.onLine || !('caches' in window)) return;
+      isWarmingApp = true;
       try {
         const res = await fetch(APP_TREE_API, {
           headers: { Accept: 'application/vnd.github+json' }
         });
         if (!res.ok) return;
         const data = await res.json();
-        const urls = (data?.tree || [])
-          .filter((e) => e?.type === 'blob' && e.path && e.path.toLowerCase() !== 'readme.md' && !e.path.toLowerCase().startsWith('.github/'))
-          .map((e) => `${window.location.origin}/app/${e.path.replace(/^\/+/, '')}`);
-        const cache = await caches.open('rorabina-web-utilities-app');
-        await Promise.all(
-          urls.map((u) =>
-            fetch(u, { cache: 'reload' })
-              .then((r) => r.ok && cache.put(u, r))
-              .catch(() => {})
-          )
+        const entries = (data?.tree || []).filter(
+          (e) =>
+            e?.type === 'blob' &&
+            e.path &&
+            e.path.toLowerCase() !== 'readme.md' &&
+            !e.path.toLowerCase().startsWith('.github/')
         );
-      } catch (_) {}
+        const cache = await caches.open(APP_CACHE_NAME);
+
+        await Promise.all(
+          entries.map(async (e) => {
+            const relPath = `/app/${e.path.replace(/^\/+/, '')}`;
+            const fullUrl = `${window.location.origin}${relPath}`;
+            const treeSize = Number(e.size) || 0;
+            if (treeSize > 0 && !manifestFiles[relPath]) {
+              manifestFiles[relPath] = treeSize;
+            }
+            try {
+              const r = await fetch(fullUrl, { cache: 'reload' });
+              if (r.ok) {
+                const buf = await r.clone().arrayBuffer();
+                const realBytes = buf.byteLength || treeSize;
+                if (realBytes > 0) {
+                  measuredSizes[relPath] = realBytes;
+                  manifestFiles[relPath] = Math.max(manifestFiles[relPath] || 0, realBytes);
+                }
+                await cache.put(fullUrl, r);
+              }
+            } catch (_) {}
+          })
+        );
+      } catch (_) {
+      } finally {
+        isWarmingApp = false;
+      }
     }
 
-    function renderProgress(label, doneBytes, pct, showRefresh) {
+    function renderProgress(label, doneBytes, liveTotalBytes, pct, showRefresh) {
       if (!navigator.onLine) return;
       const c = ensureWidget();
-      const safeTotal = Math.max(totalBytes, doneBytes);
+      const safeTotal = Math.max(liveTotalBytes, doneBytes);
       const left = Math.max(0, safeTotal - doneBytes);
       c.innerHTML = `<div class="pwa-card"><div class="pwa-row"><b>${label}</b><b>${pct}%</b></div><div class="pwa-track"><div class="pwa-fill" style="width:${pct}%"></div></div><div class="pwa-row pwa-sub"><span>${formatSize(doneBytes)} / ${formatSize(safeTotal)}</span><span>${formatSize(left)} left</span></div>${showRefresh ? '<div class="pwa-row pwa-sub" style="margin-top:4px"><span>Update ready.</span><button id="pwa-refresh-btn" class="pwa-btn" type="button">Refresh</button></div>' : ''}</div>`;
       document
@@ -131,46 +216,61 @@ if ('serviceWorker' in navigator) {
         ?.addEventListener('click', () => window.location.reload());
     }
 
-    function startMonitor(isUpdate) {
-      if (!navigator.onLine) return;
-      const label = isUpdate ? 'Downloading update...' : 'Saving for offline use...';
-      renderProgress(label, 0, 0, false);
-      clearInterval(checkInterval);
-      checkInterval = setInterval(async () => {
-        try {
-          const keys = await caches.keys();
-          const precacheKey = keys.find((k) => k.includes('workbox-precache'));
-          let doneBytes = 0;
-          let cachedCount = 0;
-          if (precacheKey) {
-            const cache = await caches.open(precacheKey);
-            const reqs = await cache.keys();
-            cachedCount = reqs.length;
-            for (const req of reqs) {
-              const norm = normalizePath(new URL(req.url).pathname);
-              if (manifestFiles[norm]) {
-                doneBytes += manifestFiles[norm];
-              } else {
-                const resp = await cache.match(req);
-                const len = Number(resp?.headers?.get('content-length')) || 0;
-                doneBytes += len;
-              }
-            }
-          }
-          const effectiveTotal = Math.max(totalBytes, doneBytes);
-          const pct = effectiveTotal > 0
-            ? Math.min(Math.round((doneBytes / effectiveTotal) * 100), 99)
-            : totalCount > 0
-            ? Math.min(Math.round((cachedCount / totalCount) * 100), 99)
-            : 0;
-          renderProgress(label, doneBytes, pct, false);
-        } catch (_) {}
-      }, 400);
+    async function computeProgressSnapshot() {
+      const keys = 'caches' in window ? await caches.keys() : [];
+      const precacheKey = keys.find((k) => k.includes('workbox-precache'));
+      const precacheStats = precacheKey ? await measureCacheBytes(precacheKey) : { bytes: 0, count: 0 };
+      const appStats = keys.includes(APP_CACHE_NAME) ? await measureCacheBytes(APP_CACHE_NAME) : { bytes: 0, count: 0 };
+
+      const doneBytes = precacheStats.bytes + appStats.bytes;
+      const doneCount = precacheStats.count + appStats.count;
+      const knownTotal = getKnownTotalBytes();
+      const liveTotalBytes = Math.max(knownTotal, doneBytes);
+      const knownCount = Math.max(totalCount, doneCount);
+
+      let pct = 0;
+      if (liveTotalBytes > 0) {
+        pct = Math.min(Math.round((doneBytes / liveTotalBytes) * 100), 99);
+      } else if (knownCount > 0) {
+        pct = Math.min(Math.round((doneCount / knownCount) * 100), 99);
+      }
+
+      return { doneBytes, liveTotalBytes, pct };
     }
 
-    function finishMonitor(isUpdate) {
+    function startMonitor(isUpdate) {
+      if (!navigator.onLine) return;
+      swInstalled = false;
+      const label = isUpdate ? 'Downloading update...' : 'Saving for offline use...';
+      renderProgress(label, 0, Math.max(getKnownTotalBytes(), 1), 0, false);
       clearInterval(checkInterval);
-      renderProgress(isUpdate ? 'Update cached!' : 'Ready for offline use!', totalBytes, 100, isUpdate);
+
+      const tick = async () => {
+        try {
+          const { doneBytes, liveTotalBytes, pct } = await computeProgressSnapshot();
+          if (swInstalled && !isWarmingApp) {
+            finishMonitor(isUpdate, liveTotalBytes);
+            return;
+          }
+          renderProgress(label, doneBytes, liveTotalBytes, pct, false);
+        } catch (_) {}
+      };
+
+      tick();
+      checkInterval = setInterval(tick, 400);
+    }
+
+    async function finishMonitor(isUpdate, explicitTotal) {
+      clearInterval(checkInterval);
+      const snap = await computeProgressSnapshot();
+      const finalBytes = Math.max(explicitTotal || 0, snap.liveTotalBytes, snap.doneBytes);
+      renderProgress(
+        isUpdate ? 'Update cached!' : 'Ready for offline use!',
+        finalBytes,
+        finalBytes,
+        100,
+        isUpdate
+      );
       if (!isUpdate) {
         localStorage.setItem('pwa_fully_cached', 'true');
         setTimeout(() => document.getElementById('pwa-cache-status')?.remove(), 2400);
@@ -183,15 +283,30 @@ if ('serviceWorker' in navigator) {
         .register('/sw.js', { updateViaCache: 'none' })
         .then((reg) => {
           const hadCtrl = Boolean(navigator.serviceWorker.controller);
+          const onInstalled = async () => {
+            swInstalled = true;
+            if (!isWarmingApp) {
+              await finishMonitor(hadCtrl);
+            }
+          };
+
           if (reg.installing) {
-            reg.installing.addEventListener('statechange', (e) => e.target.state === 'installed' && finishMonitor(hadCtrl));
+            reg.installing.addEventListener('statechange', (e) => {
+              if (e.target.state === 'installed') onInstalled();
+            });
+          } else if (reg.active) {
+            onInstalled();
           }
+
           reg.addEventListener('updatefound', () => {
             const nw = reg.installing;
             if (!nw) return;
             if (hadCtrl) startMonitor(true);
-            nw.addEventListener('statechange', () => nw.state === 'installed' && finishMonitor(hadCtrl));
+            nw.addEventListener('statechange', () => {
+              if (nw.state === 'installed') onInstalled();
+            });
           });
+
           if (existingOptIn && navigator.onLine) reg.update().catch(() => {});
         })
         .catch((err) => console.error('SW Registration Failed:', err));
@@ -199,8 +314,9 @@ if ('serviceWorker' in navigator) {
 
     function renderMini() {
       if (!navigator.onLine) return;
+      const approxTotal = getKnownTotalBytes();
       const c = ensureWidget();
-      c.innerHTML = `<button type="button" class="pwa-mini"><span class="pwa-dot"></span><span>Offline Download${totalBytes > 0 ? ` (${formatSize(totalBytes)})` : ''}</span></button>`;
+      c.innerHTML = `<button type="button" class="pwa-mini"><span class="pwa-dot"></span><span>Offline Download${approxTotal > 0 ? ` (${formatSize(approxTotal)})` : ''}</span></button>`;
       c.querySelector('.pwa-mini').addEventListener('click', () => {
         localStorage.removeItem(MINIMIZED_KEY);
         renderPrompt();
@@ -209,17 +325,21 @@ if ('serviceWorker' in navigator) {
 
     function renderPrompt() {
       if (!navigator.onLine) return;
+      const approxTotal = getKnownTotalBytes();
       const c = ensureWidget();
-      c.innerHTML = `<div class="pwa-card"><div class="pwa-row"><b>Download for Offline Use?</b></div><div class="pwa-desc">Download offline bundle (<span class="pwa-pill">${totalBytes > 0 ? formatSize(totalBytes) : 'Unknown size'}</span> initial; grows slightly as you visit more pages).</div><div class="pwa-btns"><button type="button" class="pwa-btn pwa-no">No</button><button type="button" class="pwa-btn pwa-yes">Yes</button></div></div>`;
+      c.innerHTML = `<div class="pwa-card"><div class="pwa-row"><b>Download for Offline Use?</b></div><div class="pwa-desc">Download offline bundle (<span class="pwa-pill">${approxTotal > 0 ? formatSize(approxTotal) : 'Unknown size'}</span> initial; updates dynamically as files are tallied).</div><div class="pwa-btns"><button type="button" class="pwa-btn pwa-no">No</button><button type="button" class="pwa-btn pwa-yes">Yes</button></div></div>`;
       c.querySelector('.pwa-no').addEventListener('click', () => {
         localStorage.setItem(MINIMIZED_KEY, 'true');
         renderMini();
       });
-      c.querySelector('.pwa-yes').addEventListener('click', () => {
+      c.querySelector('.pwa-yes').addEventListener('click', async () => {
         localStorage.setItem(OPT_IN_KEY, 'true');
         localStorage.removeItem(MINIMIZED_KEY);
         registerSW(false);
-        warmAppCache();
+        await warmAppCache();
+        if (swInstalled) {
+          await finishMonitor(false);
+        }
       });
     }
 
