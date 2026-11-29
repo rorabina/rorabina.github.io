@@ -2,6 +2,8 @@
 (function applyGlassNavSetting() {
   if (document.getElementById('glass-nav-setting-styles')) return;
 
+  const ARROW_COLOR = '#ff7d19';
+
   const style = document.createElement('style');
   style.id = 'glass-nav-setting-styles';
   style.textContent = `
@@ -134,6 +136,7 @@
         0 8px 28px rgba(0, 0, 0, 0.16),
         inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
       overflow: hidden !important;
+      color: ${ARROW_COLOR} !important;
       transition: border-color 0.25s ease, box-shadow 0.25s ease, color 0.2s ease !important;
     }
 
@@ -161,7 +164,7 @@
       background: rgba(255, 255, 255, 0.05) !important;
     }
 
-    /* Keep Mobirise's arrow above the glass ::before layer */
+    /* Keep Mobirise's arrow above the glass ::before layer and match the #ff7d19 nav font color */
     #scrollToTop a > *,
     .scrollToTop a > *,
     #scrollToTop a > *::before,
@@ -171,50 +174,23 @@
     #scrollToTop a::after,
     .scrollToTop a::after {
       z-index: 1 !important;
+      color: ${ARROW_COLOR} !important;
+      fill: ${ARROW_COLOR} !important;
+      stroke: ${ARROW_COLOR} !important;
     }
   `;
   document.head.appendChild(style);
 
-  function getNavFontColor() {
-    const pill = document.querySelector('.glass-nav-pill');
-    const sample =
-      pill?.querySelector('.nav-link, .navbar-brand, a, span') ||
-      pill ||
-      document.querySelector('nav.navbar .nav-link, nav.navbar a, nav.navbar');
-    if (!sample) return null;
-    const color = window.getComputedStyle(sample).color;
-    return color && color !== 'transparent' ? color : null;
-  }
-
-  function applyColorToArrow(btn, targetColor) {
-    if (!targetColor) return;
-    btn.style.setProperty('color', targetColor, 'important');
-
-    const candidates = [btn, ...btn.querySelectorAll('*')];
-    candidates.forEach((node) => {
-      node.style.setProperty('color', targetColor, 'important');
-      if (node.tagName && ['svg', 'path', 'polygon', 'polyline', 'circle', 'rect', 'line', 'g'].includes(node.tagName.toLowerCase())) {
-        node.style.setProperty('fill', targetColor, 'important');
-        node.style.setProperty('stroke', targetColor, 'important');
-      }
-      ['::before', '::after'].forEach((pseudo) => {
-        const cs = window.getComputedStyle(node, pseudo);
-        if (cs && cs.content && cs.content !== 'none' && cs.content !== '""') {
-          node.style.setProperty('color', targetColor, 'important');
-          if (parseFloat(cs.borderTopWidth) > 0) node.style.setProperty('border-top-color', targetColor, 'important');
-          if (parseFloat(cs.borderRightWidth) > 0) node.style.setProperty('border-right-color', targetColor, 'important');
-          if (parseFloat(cs.borderBottomWidth) > 0) node.style.setProperty('border-bottom-color', targetColor, 'important');
-          if (parseFloat(cs.borderLeftWidth) > 0) node.style.setProperty('border-left-color', targetColor, 'important');
+  function applyArrowNavColor() {
+    document.querySelectorAll('#scrollToTop a, .scrollToTop a').forEach((btn) => {
+      btn.style.setProperty('color', ARROW_COLOR, 'important');
+      [btn, ...btn.querySelectorAll('*')].forEach((node) => {
+        node.style.setProperty('color', ARROW_COLOR, 'important');
+        if (node.tagName && ['svg', 'path', 'polygon', 'polyline', 'circle', 'rect', 'line', 'g'].includes(node.tagName.toLowerCase())) {
+          node.style.setProperty('fill', ARROW_COLOR, 'important');
+          node.style.setProperty('stroke', ARROW_COLOR, 'important');
         }
       });
-    });
-  }
-
-  function syncArrowToNavFontColor() {
-    const navColor = getNavFontColor();
-    if (!navColor) return;
-    document.querySelectorAll('#scrollToTop a, .scrollToTop a').forEach((btn) => {
-      applyColorToArrow(btn, navColor);
     });
   }
 
@@ -248,19 +224,9 @@
     }
   }
 
-  let rafPending = false;
-  function scheduleSync() {
-    if (rafPending) return;
-    rafPending = true;
-    window.requestAnimationFrame(() => {
-      rafPending = false;
-      syncArrowToNavFontColor();
-    });
-  }
-
   function init() {
     styleNavbarPill();
-    syncArrowToNavFontColor();
+    applyArrowNavColor();
   }
 
   if (document.readyState === 'loading') {
@@ -269,7 +235,10 @@
     init();
   }
 
-  window.addEventListener('load', syncArrowToNavFontColor);
-  window.addEventListener('scroll', scheduleSync, { passive: true });
-  window.addEventListener('resize', scheduleSync, { passive: true });
+  window.addEventListener('load', applyArrowNavColor);
+  window.addEventListener('scroll', applyArrowNavColor, { passive: true });
+  window.addEventListener('resize', applyArrowNavColor, { passive: true });
+
+  const observer = new MutationObserver(applyArrowNavColor);
+  observer.observe(document.documentElement, { childList: true, subtree: true });
 })();
