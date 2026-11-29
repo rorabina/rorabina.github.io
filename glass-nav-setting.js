@@ -2,8 +2,6 @@
 (function applyGlassNavSetting() {
   if (document.getElementById('glass-nav-setting-styles')) return;
 
-  const ARROW_COLOR = '#ff7d19';
-
   const style = document.createElement('style');
   style.id = 'glass-nav-setting-styles';
   style.textContent = `
@@ -113,7 +111,7 @@
       background: rgba(255, 255, 255, 0.12) !important;
     }
 
-    /* Matching Frosted Glass Effect on Back-to-Top Arrow Button */
+    /* Matching Frosted Glass Effect on Back-to-Top Arrow Button (preserves Mobirise alignment & arrow) */
     #scrollToTop,
     .scrollToTop {
       background: transparent !important;
@@ -125,9 +123,6 @@
     #scrollToTop a,
     .scrollToTop a {
       position: relative !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
       border-radius: 50% !important;
       background: transparent !important;
       background-color: transparent !important;
@@ -136,8 +131,7 @@
         0 8px 28px rgba(0, 0, 0, 0.16),
         inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
       overflow: hidden !important;
-      color: ${ARROW_COLOR} !important;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease, color 0.2s ease !important;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
     }
 
     #scrollToTop a::before,
@@ -164,35 +158,15 @@
       background: rgba(255, 255, 255, 0.05) !important;
     }
 
-    /* Keep Mobirise's arrow above the glass ::before layer and match the #ff7d19 nav font color */
+    /* Keep Mobirise's arrow icon/pseudo-element above the glass ::before layer without altering its positioning */
     #scrollToTop a > *,
     .scrollToTop a > *,
-    #scrollToTop a > *::before,
-    .scrollToTop a > *::before,
-    #scrollToTop a > *::after,
-    .scrollToTop a > *::after,
     #scrollToTop a::after,
     .scrollToTop a::after {
       z-index: 1 !important;
-      color: ${ARROW_COLOR} !important;
-      fill: ${ARROW_COLOR} !important;
-      stroke: ${ARROW_COLOR} !important;
     }
   `;
   document.head.appendChild(style);
-
-  function applyArrowNavColor() {
-    document.querySelectorAll('#scrollToTop a, .scrollToTop a').forEach((btn) => {
-      btn.style.setProperty('color', ARROW_COLOR, 'important');
-      [btn, ...btn.querySelectorAll('*')].forEach((node) => {
-        node.style.setProperty('color', ARROW_COLOR, 'important');
-        if (node.tagName && ['svg', 'path', 'polygon', 'polyline', 'circle', 'rect', 'line', 'g'].includes(node.tagName.toLowerCase())) {
-          node.style.setProperty('fill', ARROW_COLOR, 'important');
-          node.style.setProperty('stroke', ARROW_COLOR, 'important');
-        }
-      });
-    });
-  }
 
   function styleNavbarPill() {
     let pill = document.querySelector('nav.navbar > .container, nav.navbar > .container-fluid');
@@ -224,21 +198,9 @@
     }
   }
 
-  function init() {
-    styleNavbarPill();
-    applyArrowNavColor();
-  }
-
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', styleNavbarPill);
   } else {
-    init();
+    styleNavbarPill();
   }
-
-  window.addEventListener('load', applyArrowNavColor);
-  window.addEventListener('scroll', applyArrowNavColor, { passive: true });
-  window.addEventListener('resize', applyArrowNavColor, { passive: true });
-
-  const observer = new MutationObserver(applyArrowNavColor);
-  observer.observe(document.documentElement, { childList: true, subtree: true });
 })();
