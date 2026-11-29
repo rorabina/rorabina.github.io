@@ -1,4 +1,4 @@
-// Standalone Web Setting: Uniform 80% Page Zoom (Includes Navbar, Back-to-Top, Features & Footer)
+// Standalone Web Setting: Uniform 80% Page Zoom (Restores Fullscreen Blocks, Slider & Footer)
 (function applyZoom80Setting() {
   if (document.getElementById('zoom-80-setting-styles')) return;
 
@@ -23,7 +23,13 @@
       overflow: visible !important;
     }
 
-    /* Prevent slider letterboxing bars on section#slider03-hp.slider3 */
+    /* Restore full-screen height for Mobirise .mbr-fullscreen blocks (100vh / 0.8 = 125vh), excluding slider3 */
+    section.mbr-fullscreen:not(#slider03-hp):not(.slider3),
+    .mbr-fullscreen:not(#slider03-hp):not(.slider3) {
+      min-height: 125vh !important;
+    }
+
+    /* Keep slider03-hp sized cleanly without grey letterboxing bars */
     section#slider03-hp,
     section#slider03-hp.slider3 {
       min-height: 0 !important;
