@@ -1,34 +1,33 @@
 // 1. Preserve & Restore Last Visited Page in PWA Standalone Mode
 (function managePwaState() {
-  const isStandalone =
-    window.matchMedia('(display-mode: standalone)').matches ||
-    window.navigator.standalone;
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
   if (!isStandalone) return;
-  const isIndex = (p) =>
-    !p || p === '/' || p.endsWith('/index.html') || p.endsWith('index.html');
+
+  const isIndex = (p) => !p || p === '/' || p.endsWith('/index.html') || p.endsWith('index.html');
+
   const savePage = () => {
     const p = window.location.pathname;
     if (isIndex(p)) localStorage.removeItem('pwa_last_page');
     else if (p) localStorage.setItem('pwa_last_page', p);
   };
+
   const restorePage = () => {
     const cur = window.location.pathname;
     const last = localStorage.getItem('pwa_last_page');
     if (isIndex(cur) && last && !isIndex(last)) window.location.replace(last);
   };
+
   savePage();
   restorePage();
+
   document.addEventListener('DOMContentLoaded', () => {
     document
-      .querySelectorAll(
-        'a[href="/"], a[href$="index.html"], .navbar-brand, a.nav-link[href*="index"]'
-      )
+      .querySelectorAll('a[href="/"], a[href$="index.html"], .navbar-brand, a.nav-link[href*="index"]')
       .forEach((el) => {
-        el.addEventListener('click', () =>
-          localStorage.removeItem('pwa_last_page')
-        );
+        el.addEventListener('click', () => localStorage.removeItem('pwa_last_page'));
       });
   });
+
   document.addEventListener('visibilitychange', () =>
     document.visibilityState === 'visible' ? restorePage() : savePage()
   );
@@ -40,23 +39,18 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     const OPT_IN_KEY = 'pwa_offline_opt_in';
     const MINIMIZED_KEY = 'pwa_offline_minimized';
-    const APP_TREE_API =
-      'https://api.github.com/repos/rorabina/app/git/trees/gh-pages?recursive=1';
+    const APP_TREE_API = 'https://api.github.com/repos/rorabina/app/git/trees/gh-pages?recursive=1';
     let barContainer = document.getElementById('pwa-cache-status');
     let checkInterval = null;
     let manifestFiles = {};
     let totalBytes = Number(window.__PWA_BUNDLE_BYTES__) || 0;
     let totalCount = 0;
 
-    const normalizePath = (p) =>
-      !p || p === '/' ? '/index.html' : p.startsWith('/') ? p : '/' + p;
-
+    const normalizePath = (p) => !p || p === '/' ? '/index.html' : p.startsWith('/') ? p : '/' + p;
     const formatSize = (b) => {
       if (!b || b <= 0) return '0.00 MB';
       const mb = b / (1024 * 1024);
-      return mb >= 1
-        ? `${mb.toFixed(2)} MB`
-        : `${Math.max(1, Math.round(b / 1024))} KB`;
+      return mb >= 1 ? `${mb.toFixed(2)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
     };
 
     try {
@@ -113,16 +107,8 @@ if ('serviceWorker' in navigator) {
         if (!res.ok) return;
         const data = await res.json();
         const urls = (data?.tree || [])
-          .filter(
-            (e) =>
-              e?.type === 'blob' &&
-              e.path &&
-              e.path.toLowerCase() !== 'readme.md' &&
-              !e.path.toLowerCase().startsWith('.github/')
-          )
-          .map(
-            (e) => `${window.location.origin}/app/${e.path.replace(/^\/+/, '')}`
-          );
+          .filter((e) => e?.type === 'blob' && e.path && e.path.toLowerCase() !== 'readme.md' && !e.path.toLowerCase().startsWith('.github/'))
+          .map((e) => `${window.location.origin}/app/${e.path.replace(/^\/+/, '')}`);
         const cache = await caches.open('rorabina-web-utilities-app');
         await Promise.all(
           urls.map((u) =>
@@ -147,9 +133,7 @@ if ('serviceWorker' in navigator) {
 
     function startMonitor(isUpdate) {
       if (!navigator.onLine) return;
-      const label = isUpdate
-        ? 'Downloading update...'
-        : 'Saving for offline use...';
+      const label = isUpdate ? 'Downloading update...' : 'Saving for offline use...';
       renderProgress(label, 0, 0, false);
       clearInterval(checkInterval);
       checkInterval = setInterval(async () => {
@@ -174,12 +158,11 @@ if ('serviceWorker' in navigator) {
             }
           }
           const effectiveTotal = Math.max(totalBytes, doneBytes);
-          const pct =
-            effectiveTotal > 0
-              ? Math.min(Math.round((doneBytes / effectiveTotal) * 100), 99)
-              : totalCount > 0
-              ? Math.min(Math.round((cachedCount / totalCount) * 100), 99)
-              : 0;
+          const pct = effectiveTotal > 0
+            ? Math.min(Math.round((doneBytes / effectiveTotal) * 100), 99)
+            : totalCount > 0
+            ? Math.min(Math.round((cachedCount / totalCount) * 100), 99)
+            : 0;
           renderProgress(label, doneBytes, pct, false);
         } catch (_) {}
       }, 400);
@@ -187,18 +170,10 @@ if ('serviceWorker' in navigator) {
 
     function finishMonitor(isUpdate) {
       clearInterval(checkInterval);
-      renderProgress(
-        isUpdate ? 'Update cached!' : 'Ready for offline use!',
-        totalBytes,
-        100,
-        isUpdate
-      );
+      renderProgress(isUpdate ? 'Update cached!' : 'Ready for offline use!', totalBytes, 100, isUpdate);
       if (!isUpdate) {
         localStorage.setItem('pwa_fully_cached', 'true');
-        setTimeout(
-          () => document.getElementById('pwa-cache-status')?.remove(),
-          2400
-        );
+        setTimeout(() => document.getElementById('pwa-cache-status')?.remove(), 2400);
       }
     }
 
@@ -209,19 +184,13 @@ if ('serviceWorker' in navigator) {
         .then((reg) => {
           const hadCtrl = Boolean(navigator.serviceWorker.controller);
           if (reg.installing) {
-            reg.installing.addEventListener(
-              'statechange',
-              (e) => e.target.state === 'installed' && finishMonitor(hadCtrl)
-            );
+            reg.installing.addEventListener('statechange', (e) => e.target.state === 'installed' && finishMonitor(hadCtrl));
           }
           reg.addEventListener('updatefound', () => {
             const nw = reg.installing;
             if (!nw) return;
             if (hadCtrl) startMonitor(true);
-            nw.addEventListener(
-              'statechange',
-              () => nw.state === 'installed' && finishMonitor(hadCtrl)
-            );
+            nw.addEventListener('statechange', () => nw.state === 'installed' && finishMonitor(hadCtrl));
           });
           if (existingOptIn && navigator.onLine) reg.update().catch(() => {});
         })
@@ -254,18 +223,13 @@ if ('serviceWorker' in navigator) {
       });
     }
 
-    if (
-      localStorage.getItem(OPT_IN_KEY) === 'true' ||
-      localStorage.getItem('pwa_fully_cached') === 'true'
-    ) {
+    if (localStorage.getItem(OPT_IN_KEY) === 'true' || localStorage.getItem('pwa_fully_cached') === 'true') {
       registerSW(true);
       warmAppCache();
     } else {
       const reg = await navigator.serviceWorker.getRegistration();
       if (reg) await reg.unregister();
-      localStorage.getItem(MINIMIZED_KEY) === 'true'
-        ? renderMini()
-        : renderPrompt();
+      localStorage.getItem(MINIMIZED_KEY) === 'true' ? renderMini() : renderPrompt();
     }
   });
 }
@@ -276,12 +240,11 @@ window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
 });
+
 document.addEventListener('DOMContentLoaded', () => {
   if (window.location.pathname.includes('app.html')) {
     document
-      .querySelectorAll(
-        'a[href*="android"], .btn-android, #android-install-btn, .btn'
-      )
+      .querySelectorAll('a[href*="android"], .btn-android, #android-install-btn, .btn')
       .forEach((btn) => {
         if (btn.textContent?.includes('Android')) {
           btn.style.cursor = 'pointer';
@@ -302,13 +265,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 4. Live PST Clock Fallback
   const tickClock = () => {
-    const nowPST =
-      new Date().toLocaleString('en-US', {
-        timeZone: 'Asia/Manila',
-        dateStyle: 'medium',
-        timeStyle: 'medium',
-        hour12: true
-      }) + ' PST';
+    const nowPST = new Date().toLocaleString('en-US', {
+      timeZone: 'Asia/Manila',
+      dateStyle: 'medium',
+      timeStyle: 'medium',
+      hour12: true
+    }) + ' PST';
     document.querySelectorAll('.pst-live-clock').forEach((el) => {
       if (!el.querySelector('#live-clock')) el.textContent = nowPST;
     });
@@ -316,18 +278,72 @@ document.addEventListener('DOMContentLoaded', () => {
   tickClock();
   setInterval(tickClock, 1000);
 
-  // 5. Match section.display-7 background & font size to footer
+  // 5. Adapt footer & section.display-7 background to the section above it, while preserving font size & visibility
   const fixDisplay7 = () => {
-    const footerEl = document.querySelector('section#footer, footer, .footer');
+    const display7 = document.querySelector('section.display-7');
+    const footerEl = document.querySelector('section#footer, footer, .footer, section[class*="footer"]') ||
+      (display7 ? display7.previousElementSibling : null);
+
+    const isTransparent = (bg) => {
+      if (!bg || bg === 'transparent') return true;
+      const m = bg.match(/rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*(?:,\s*([\d.]+)\s*)?\)/i);
+      return m && m[1] !== undefined && parseFloat(m[1]) === 0;
+    };
+
+    // Walk upwards from the footer to detect the background color of the preceding visible block
+    let prev = footerEl ? footerEl.previousElementSibling : display7?.previousElementSibling;
+    let targetBg = '';
+
+    while (prev) {
+      const tag = prev.tagName.toLowerCase();
+      const skip = tag === 'script' || tag === 'style' ||
+        prev.id === 'scrollToTop' || prev.classList.contains('scrollToTop') ||
+        prev.classList.contains('display-7');
+
+      if (!skip && prev.offsetHeight > 0) {
+        const bg = window.getComputedStyle(prev).backgroundColor;
+        if (!isTransparent(bg)) {
+          targetBg = bg;
+          break;
+        }
+      }
+      prev = prev.previousElementSibling;
+    }
+
+    if (!targetBg) {
+      const bodyBg = window.getComputedStyle(document.body).backgroundColor;
+      targetBg = !isTransparent(bodyBg) ? bodyBg : '#000';
+    }
+
     const probe = footerEl?.querySelector('p, span, a, li, div') || footerEl;
     const fs = probe ? window.getComputedStyle(probe).fontSize : '';
+
     let tag = document.getElementById('rorabina-display7-fix');
     if (!tag) {
       tag = document.createElement('style');
       tag.id = 'rorabina-display7-fix';
       document.head.appendChild(tag);
     }
-    tag.textContent = `section.display-7,section.display-7>div,section.display-7 .container,section.display-7 .row{background:#000!important}section.display-7,section.display-7 *{opacity:1!important;visibility:visible!important;pointer-events:auto!important}section.display-7 a,section.display-7 a *{${fs ? `font-size:${fs}!important;` : ''}opacity:1!important;visibility:visible!important;display:inline-block!important}`;
+
+    tag.textContent = `
+      section#footer, footer, .footer, section[class*="footer"],
+      section#footer > div, footer > div, .footer > div, section[class*="footer"] > div,
+      section.display-7, section.display-7 > div, section.display-7 .container, section.display-7 .row {
+        background: ${targetBg} !important;
+        background-color: ${targetBg} !important;
+      }
+      section.display-7, section.display-7 * {
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+      }
+      section.display-7 a, section.display-7 a * {
+        ${fs ? `font-size: ${fs} !important;` : ''}
+        opacity: 1 !important;
+        visibility: visible !important;
+        display: inline-block !important;
+      }
+    `;
   };
   fixDisplay7();
   window.addEventListener('load', fixDisplay7);
