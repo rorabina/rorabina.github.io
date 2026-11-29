@@ -1,4 +1,4 @@
-// Standalone Web Setting: Uniform 80% Page Zoom (Includes Navbar, Back-to-Top & Footer)
+// Standalone Web Setting: Uniform 80% Page Zoom (Includes Navbar, Back-to-Top, Features & Footer)
 (function applyZoom80Setting() {
   if (document.getElementById('zoom-80-setting-styles')) return;
 
@@ -32,14 +32,46 @@
       background-color: #000000 !important;
     }
 
-    /* Keep footer visible in normal block flow */
+    /* Prevent Mobirise scroll-reveal / parallax under zoom: 0.8 from hiding lower section & footer contents */
+    section,
+    section .container,
+    section .container-fluid,
+    section .row,
+    section [class*="col-"],
+    section .card,
+    section .card-wrapper,
+    section .item,
+    section .item-wrapper,
+    section .content-wrap,
+    section#features036-fq,
+    section#features036-fq *,
+    section#footer02-hr,
+    section#footer02-hr *,
+    section[class*="footer"],
+    section[class*="footer"] *,
+    footer,
+    footer * {
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+
+    section#features036-fq,
+    section#footer02-hr,
     section[class*="footer"],
     footer {
       display: block !important;
-      visibility: visible !important;
-      opacity: 1 !important;
       position: relative !important;
       width: 100% !important;
+      height: auto !important;
+      overflow: visible !important;
+      background-attachment: scroll !important;
+    }
+
+    /* Keep Mobirise scroll-reveal hidden class from blanking elements under CSS zoom */
+    .hidden.animated,
+    .mbr-section .hidden {
+      opacity: 1 !important;
+      visibility: visible !important;
     }
   `;
   document.head.appendChild(style);
