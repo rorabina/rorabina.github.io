@@ -17,6 +17,9 @@ module.exports = function injectDynamics() {
   htmlFiles.forEach(file => {
     let content = fs.readFileSync(file, 'utf8');
 
+    // Clean up legacy animated-header.js script tag if present
+    content = content.replace(/\s*<script src="animated-header\.js"><\/script>\s*/g, '\n');
+
     // 1. Inject Web App Manifest link into <head>
     if (!content.includes('rel="manifest"') && !content.includes('href="manifest.json"')) {
       content = content.replace(/<\/head>/i, '  <link rel="manifest" href="manifest.json">\n</head>');
@@ -27,22 +30,17 @@ module.exports = function injectDynamics() {
       content = content.replace(/<\/body>/i, '  <script src="sw-register.js"></script>\n</body>');
     }
 
-    // 3. Inject animated-header.js ONLY into index.html homepage
-    if (file === 'index.html' && !content.includes('animated-header.js')) {
-      content = content.replace(/<\/body>/i, '  <script src="animated-header.js"></script>\n</body>');
-    }
-
-    // 4. Auto-inject all standalone *-setting.js modules into every HTML page
+    // 3. Auto-inject all standalone *-setting.js modules into every HTML page
     settingScripts.forEach(scriptFile => {
       if (!content.includes(`src="${scriptFile}"`)) {
         content = content.replace(/<\/body>/i, `  <script src="${scriptFile}"></script>\n</body>`);
       }
     });
 
-    // 5. Replace NULL1 / NUL1 with build time
+    // 4. Replace NULL1 / NUL1 with build time
     content = content.replace(/NULL1|NUL1/g, `<span class="site-last-updated" style="font:inherit; color:inherit;">${buildTimeString}</span>`);
 
-    // 6. Replace NULL2 / NUL2 with live clock
+    // 5. Replace NULL2 / NUL2 with live clock
     const liveClockHtml = '<span class="pst-live-clock" style="font:inherit; color:inherit;"><span id="live-clock">Loading clock...</span></span>' +
       '<script>' +
       '(function() {' +
@@ -58,7 +56,7 @@ module.exports = function injectDynamics() {
       '</script>';
     content = content.replace(/NULL2|NUL2/g, liveClockHtml);
 
-    // 7. Replace NULL3 / NUL3 with live countdown
+    // 6. Replace NULL3 / NUL3 with live countdown
     const targetDate = new Date('2028-03-01T10:00:00+08:00').getTime();
     const countdownHtml = '<span class="target-countdown" style="font:inherit; color:inherit;"><span id="live-countdown">Calculating countdown...</span></span>' +
       '<script>' +
@@ -88,5 +86,5 @@ module.exports = function injectDynamics() {
     fs.writeFileSync(file, content, 'utf8');
   });
 
-  console.log(`Dynamics, clock, countdown, animation script, and ${settingScripts.length} setting module(s) [${settingScripts.join(', ')}] injected successfully.`);
+  console.log(`Dynamics, clock, countdown, and ${settingScripts.length} setting module(s) [${settingScripts.join(', ')}] injected successfully.`);
 };
