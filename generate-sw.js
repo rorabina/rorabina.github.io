@@ -3,8 +3,7 @@ const path = require('path');
 const workboxBuild = require('workbox-build');
 
 const APP_ORIGIN = 'https://rorabina.github.io';
-const APP_TREE_API_URL =
-  'https://api.github.com/repos/rorabina/app/git/trees/gh-pages?recursive=1';
+const APP_TREE_API_URL = 'https://api.github.com/repos/rorabina/app/git/trees/gh-pages?recursive=1';
 
 async function fetchRemoteAppFiles() {
   try {
@@ -17,7 +16,6 @@ async function fetchRemoteAppFiles() {
     if (!res.ok) return [];
     const data = await res.json();
     const tree = Array.isArray(data?.tree) ? data.tree : [];
-
     return tree
       .filter((item) => {
         if (!item || item.type !== 'blob' || !item.path) return false;
@@ -40,6 +38,7 @@ module.exports = async function generateServiceWorker() {
     globDirectory: rootDir,
     globPatterns: [
       '**/*.html',
+      '*-setting.js',
       'assets/**/*.css',
       'assets/**/*.js',
       'assets/**/*.{png,jpg,jpeg,svg,gif,woff,woff2,ttf,eot}',
@@ -61,9 +60,7 @@ module.exports = async function generateServiceWorker() {
     maximumFileSizeToCacheInBytes: 25 * 1024 * 1024
   };
 
-  const { count, size, manifestEntries } = await workboxBuild.getManifest(
-    globConfig
-  );
+  const { count, size, manifestEntries } = await workboxBuild.getManifest(globConfig);
 
   await workboxBuild.generateSW({
     ...globConfig,
@@ -75,8 +72,7 @@ module.exports = async function generateServiceWorker() {
     cleanupOutdatedCaches: true,
     runtimeCaching: [
       {
-        urlPattern: ({ url }) =>
-          url.origin === APP_ORIGIN && url.pathname.startsWith('/app/'),
+        urlPattern: ({ url }) => url.origin === APP_ORIGIN && url.pathname.startsWith('/app/'),
         handler: 'StaleWhileRevalidate',
         options: {
           cacheName: 'rorabina-web-utilities-app',
@@ -141,10 +137,7 @@ module.exports = async function generateServiceWorker() {
   }
 
   const totalBytes = Math.max(calculatedBytes, (Number(size) || 0) + calculatedBytes);
-  const finalTotalBytes =
-    Object.keys(files).length > remoteAppFiles.length
-      ? calculatedBytes
-      : (Number(size) || 0) + calculatedBytes;
+  const finalTotalBytes = Object.keys(files).length > remoteAppFiles.length ? calculatedBytes : totalBytes;
 
   const manifestPayload = {
     totalBytes: finalTotalBytes,
@@ -163,14 +156,8 @@ module.exports = async function generateServiceWorker() {
     const existing = fs
       .readFileSync(swRegisterPath, 'utf8')
       .replace(/^window\.__PWA_BUNDLE_BYTES__\s*=\s*\d+;\n/, '');
-    fs.writeFileSync(
-      swRegisterPath,
-      `window.__PWA_BUNDLE_BYTES__ = ${finalTotalBytes};\n` + existing,
-      'utf8'
-    );
+    fs.writeFileSync(swRegisterPath, `window.__PWA_BUNDLE_BYTES__ = ${finalTotalBytes};\n` + existing, 'utf8');
   }
 
-  console.log(
-    `Successfully generated sw.js: ${totalCount} files (${finalTotalBytes} bytes) including ${remoteAppFiles.length} live /app/ files.`
-  );
+  console.log(`Successfully generated sw.js: ${totalCount} files (${finalTotalBytes} bytes) including ${remoteAppFiles.length} live /app/ files.`);
 };
