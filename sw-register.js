@@ -40,7 +40,6 @@ if ('serviceWorker' in navigator) {
     const OPT_IN_KEY = 'pwa_offline_opt_in';
     const MINIMIZED_KEY = 'pwa_offline_minimized';
     const APP_CACHE_NAME = 'rorabina-web-utilities-app';
-    const APP_TREE_API = 'https://api.github.com/repos/rorabina/app/git/trees/gh-pages?recursive=1';
 
     let barContainer = document.getElementById('pwa-cache-status');
     let checkInterval = null;
@@ -159,33 +158,31 @@ if ('serviceWorker' in navigator) {
       return { bytes, count };
     }
 
+    function getManifestAppTargets() {
+      return Object.keys(manifestFiles)
+        .filter((p) => p.startsWith('/app/'))
+        .map((relPath) => ({
+          relPath,
+          size: Number(manifestFiles[relPath]) || 0
+        }));
+    }
+
     async function warmAppCache() {
       if (!navigator.onLine || !('caches' in window) || isWarmingApp) return;
       isWarmingApp = true;
       try {
-        const res = await fetch(APP_TREE_API, { headers: { Accept: 'application/vnd.github+json' } });
-        if (!res.ok) return;
-        const data = await res.json();
-        const entries = (data?.tree || []).filter(
-          (e) =>
-            e?.type === 'blob' &&
-            e.path &&
-            e.path.toLowerCase() !== 'readme.md' &&
-            !e.path.toLowerCase().startsWith('.github/')
-        );
+        const targets = getManifestAppTargets();
+        if (!targets.length) return;
         const cache = await caches.open(APP_CACHE_NAME);
 
         await Promise.all(
-          entries.map(async (e) => {
-            const relPath = `/app/${e.path.replace(/^\/+/, '')}`;
+          targets.map(async ({ relPath, size }) => {
             const fullUrl = `${window.location.origin}${relPath}`;
-            const treeSize = Number(e.size) || 0;
-            if (treeSize > 0 && !manifestFiles[relPath]) manifestFiles[relPath] = treeSize;
             try {
               const r = await fetch(fullUrl, { cache: 'reload' });
               if (r.ok) {
                 const buf = await r.clone().arrayBuffer();
-                const realBytes = buf.byteLength || treeSize;
+                const realBytes = buf.byteLength || size;
                 if (realBytes > 0) {
                   measuredSizes[relPath] = realBytes;
                   manifestFiles[relPath] = Math.max(manifestFiles[relPath] || 0, realBytes);
