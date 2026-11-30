@@ -12,15 +12,14 @@
 
   function resolveElementBackground(el) {
     if (!el) return '';
-    // Check element and its descendants (from deepest/last to top) for an opaque background-color
     const nodes = [el, ...Array.from(el.querySelectorAll('*')).reverse()];
     for (const node of nodes) {
       if (node.id === 'rorabina-bottom-glass-bar' || node.closest('#rorabina-bottom-glass-bar')) continue;
+      if (node.id === 'rorabina-top-glass-bar' || node.closest('#rorabina-top-glass-bar')) continue;
       const bg = window.getComputedStyle(node).backgroundColor;
       if (!isTransparent(bg)) return bg;
     }
 
-    // Fallback: check inline or computed background shorthand if it contains an rgb/rgba/hex color
     const bgShorthand = window.getComputedStyle(el).background || '';
     const rgbMatch = bgShorthand.match(/rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+(?:\s*,\s*[\d.]+)?\s*\)/i);
     if (rgbMatch && !isTransparent(rgbMatch[0])) return rgbMatch[0];
@@ -32,7 +31,6 @@
   }
 
   function findTargetBackgroundColor(display7, footerEl) {
-    // 1. Check visible non-menu, non-attribution sections from bottom to top
     const contentSections = Array.from(document.querySelectorAll('section, footer, main > div')).filter((el) => {
       if (el === display7) return false;
       if (el.closest('section[class*="menu"]')) return false;
@@ -48,7 +46,6 @@
       if (resolved) return resolved;
     }
 
-    // 2. Walk previousElementSibling from footerEl or display7 as a secondary check
     let prev = footerEl ? footerEl.previousElementSibling : display7?.previousElementSibling;
     while (prev) {
       const tag = prev.tagName ? prev.tagName.toLowerCase() : '';
@@ -66,9 +63,8 @@
       prev = prev.previousElementSibling;
     }
 
-    // 3. Fallback to body background or #000
     const bodyBg = window.getComputedStyle(document.body).backgroundColor;
-    return !isTransparent(bodyBg) ? bodyBg : '#000';
+    return !isTransparent(bodyBg) ? bodyBg : '#000000';
   }
 
   function syncFooterAndDisplay7() {
@@ -89,6 +85,11 @@
     }
 
     tag.textContent = `
+      html,
+      body {
+        background-color: ${targetBg} !important;
+      }
+
       section#footer,
       footer,
       .footer,
@@ -100,10 +101,13 @@
       section.display-7,
       section.display-7 > div,
       section.display-7 .container,
+      section.display-7 .container-fluid,
       section.display-7 .row,
+      section.display-7 [class*="col-"],
       section.display-7 [class*="mbr-"] {
         background: ${targetBg} !important;
         background-color: ${targetBg} !important;
+        background-image: none !important;
       }
 
       section.display-7,
@@ -116,6 +120,8 @@
       section.display-7 a,
       section.display-7 a * {
         ${fs ? `font-size: ${fs} !important;` : ''}
+        background: transparent !important;
+        background-color: transparent !important;
         opacity: 1 !important;
         visibility: visible !important;
         display: inline-block !important;
