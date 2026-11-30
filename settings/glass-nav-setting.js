@@ -27,7 +27,7 @@
       display: none !important;
     }
 
-    /* Pill container preserving original glass surface, subtle white borderline, and soft ambient shadow */
+    /* Pill container with uniform borderline across straight edges and rounded ends */
     .glass-nav-pill {
       position: relative !important;
       overflow: visible !important;
@@ -36,13 +36,14 @@
       background-color: transparent !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
-      border: 1px solid rgba(255, 255, 255, 0.28) !important;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.34) !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.22) !important;
       transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
     }
 
     .glass-nav-pill:hover {
-      border-color: rgba(255, 255, 255, 0.42) !important;
+      border-color: rgba(255, 255, 255, 0.48) !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.30) !important;
     }
 
     /* High-transparency frosted glass on ::before so background text shows through in soft blur */
@@ -158,7 +159,7 @@
       line-height: 1 !important;
     }
 
-    /* Matching high-transparency frosted glass with white borderline for dropdown menus */
+    /* Matching high-transparency frosted glass with even borderline for dropdown menus */
     .glass-nav-pill .dropdown-menu,
     .glass-nav-pill .nav-item.dropdown .dropdown-menu,
     .glass-nav-pill ul ul,
@@ -173,8 +174,8 @@
       background-color: rgba(255, 255, 255, 0.04) !important;
       backdrop-filter: blur(16px) saturate(145%) !important;
       -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.24) !important;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.30) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.30) !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.20), inset 0 0 0 1px rgba(255, 255, 255, 0.20) !important;
       z-index: 1060 !important;
     }
 
@@ -219,27 +220,30 @@
       background: rgba(255, 255, 255, 0.12) !important;
     }
 
-    /* Android / Narrow Screens: Thicker bars matching pre-split thickness, larger circular brand logo, and icon-only bottom navigation */
+    /* Android / Narrow Screens: Thicker bars, larger circular brand logo, larger bottom icons, and icon-only labels */
     @media (max-width: 991.98px) {
       #${TOP_PILL_ID},
       #${BOTTOM_PILL_ID} {
         width: calc(100% - 24px) !important;
         max-width: none !important;
-        min-height: 62px !important;
+        min-height: 66px !important;
         padding: 10px 18px !important;
       }
 
       #${TOP_PILL_ID} .glass-brand-group img {
-        width: 40px !important;
-        height: 40px !important;
+        width: 46px !important;
+        height: 46px !important;
       }
 
       #${BOTTOM_PILL_ID} .glass-item-text {
         display: none !important;
       }
 
-      #${BOTTOM_PILL_ID} .glass-nav-item .glass-item-icon {
-        font-size: 20px !important;
+      #${BOTTOM_PILL_ID} .glass-nav-item .glass-item-icon,
+      #${BOTTOM_PILL_ID} .glass-nav-item .glass-item-icon * {
+        font-size: 24px !important;
+        width: 24px !important;
+        height: 24px !important;
       }
     }
   `;
