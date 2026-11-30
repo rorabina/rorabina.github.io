@@ -236,7 +236,7 @@
       background: rgba(255, 255, 255, 0.12) !important;
     }
 
-    /* Android / Narrow Screens: Preserved as configured */
+    /* Android / Narrow Screens: Balanced logo size inside bar, larger bottom icons, icon-only labels */
     @media (max-width: 991.98px) {
       #${TOP_PILL_ID},
       #${BOTTOM_PILL_ID} {
@@ -247,10 +247,10 @@
       }
 
       #${TOP_PILL_ID} .glass-brand-group img {
-        height: 54px !important;
+        height: 40px !important;
         width: auto !important;
-        margin-top: -4px !important;
-        margin-bottom: -4px !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
       }
 
       #${BOTTOM_PILL_ID} .glass-item-text {
