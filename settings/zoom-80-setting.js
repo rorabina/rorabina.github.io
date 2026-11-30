@@ -1,4 +1,4 @@
-// Standalone Web Setting: Uniform 80% Page Zoom & Symmetric 3rd-to-8th Card Carousel Framing
+// Standalone Web Setting: Uniform 80% Page Zoom & Section-Specific Layout Preservation
 (function applyZoom80Setting() {
   // Skip standalone web utilities under /app/ so full-screen clocks/tools stay 1:1
   if (window.location.pathname.startsWith('/app/')) return;
@@ -97,31 +97,6 @@
       }
     }
 
-    /* Full-bleed "Explore More" viewport with uniform spacing across all cards */
-    section[class*="slider04"],
-    section[class*="slider04"] .embla,
-    section[class*="slider04"] .embla__viewport {
-      width: 100% !important;
-      max-width: 100% !important;
-      margin-left: 0 !important;
-      margin-right: 0 !important;
-    }
-
-    section[class*="slider04"] .embla__container {
-      display: flex !important;
-      margin-left: 0 !important;
-      padding-left: 0 !important;
-    }
-
-    section[class*="slider04"] .embla__slide {
-      margin-left: 0 !important;
-      margin-right: 24px !important;
-    }
-
-    section[class*="slider04"] .embla__slide:last-child {
-      margin-right: 0 !important;
-    }
-
     /* Prevent Mobirise scroll-reveal / parallax under zoom: 0.8 from hiding lower section & footer contents */
     section,
     section .container,
@@ -178,83 +153,10 @@
     }
   }
 
-  // Center the 3rd card (index 2) directly beneath "Explore More" at the start,
-  // and clamp scroll travel when the 8th card (index 7) reaches the exact same center position
-  function syncSymmetricExploreTrack() {
-    const viewport = document.querySelector('section[class*="slider04"] .embla__viewport');
-    const container = document.querySelector('section[class*="slider04"] .embla__container');
-    if (!viewport || !container) return;
-
-    const slides = container.querySelectorAll('.embla__slide');
-    const thirdSlide = slides[2];  // 3rd card (index 2)
-    const eighthSlide = slides[7]; // 8th card (index 7)
-    if (!thirdSlide || !eighthSlide) return;
-
-    const applySymmetricBounds = () => {
-      if (container.dataset.zoomCenterSync === '1') return;
-      const raw = container.style.transform;
-      if (!raw || !raw.includes('translate3d(')) return;
-
-      const match = raw.match(/translate3d\(\s*([-\d.]+)px\s*,/);
-      if (!match) return;
-
-      const emblaX = parseFloat(match[1]);
-      if (!Number.isFinite(emblaX)) return;
-
-      const viewportCenter = viewport.clientWidth / 2;
-      const thirdCardCenter = thirdSlide.offsetLeft + thirdSlide.offsetWidth / 2;
-      const eighthCardCenter = eighthSlide.offsetLeft + eighthSlide.offsetWidth / 2;
-
-      // Exact translateX that places the 3rd card directly under the centered "Explore More" title
-      const startCenterX = viewportCenter - thirdCardCenter;
-      // Exact translateX that places the 8th card directly under the centered "Explore More" title
-      const endCenterX = viewportCenter - eighthCardCenter;
-
-      // Map Embla's raw travel cleanly between [endCenterX, startCenterX]
-      // When Embla is at rest (emblaX === 0 or positive), anchor at startCenterX (3rd card centered)
-      let targetX = startCenterX + (emblaX / ZOOM_FACTOR);
-
-      if (targetX > startCenterX) {
-        targetX = startCenterX;
-      } else if (targetX < endCenterX) {
-        targetX = endCenterX;
-      }
-
-      const correctedX = Math.round(targetX * 100) / 100;
-      const updated = raw.replace(/translate3d\(\s*[-\d.]+px\s*,/, `translate3d(${correctedX}px,`);
-
-      if (updated !== raw) {
-        container.dataset.zoomCenterSync = '1';
-        container.style.transform = updated;
-        container.dataset.zoomCenterSync = '0';
-      }
-    };
-
-    applySymmetricBounds();
-    if (container.dataset.zoomCenterObserved !== '1') {
-      container.dataset.zoomCenterObserved = '1';
-      const obs = new MutationObserver(applySymmetricBounds);
-      obs.observe(container, { attributes: true, attributeFilter: ['style'] });
-    }
-  }
-
-  function initAll() {
-    mountStyleAtEnd();
-    syncSymmetricExploreTrack();
-  }
-
   mountStyleAtEnd();
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAll);
-  } else {
-    initAll();
+    document.addEventListener('DOMContentLoaded', mountStyleAtEnd);
   }
-
-  window.addEventListener('load', () => {
-    initAll();
-    setTimeout(syncSymmetricExploreTrack, 150);
-    setTimeout(syncSymmetricExploreTrack, 450);
-  });
-  window.addEventListener('resize', syncSymmetricExploreTrack);
+  window.addEventListener('load', mountStyleAtEnd);
 })();
