@@ -315,27 +315,27 @@
   }
 
   function resolveDesktopBarWidth(nav) {
-    // Match the width of the main web content container below the navbar on desktop
-    const contentContainers = Array.from(
-      document.querySelectorAll('section:not([class*="menu"]) .container, section:not([class*="menu"]) .container-fluid, section:not([class*="menu"]) > div')
+    // Match the bounded width of the inner content container (.container) below the navbar
+    const containers = Array.from(
+      document.querySelectorAll('section:not([class*="menu"]) .container')
     );
-    let maxContentWidth = 0;
-    contentContainers.forEach((el) => {
+    let contentWidth = 0;
+    containers.forEach((el) => {
       const rect = el.getBoundingClientRect();
-      if (rect.width >= 600 && rect.width <= window.innerWidth && rect.height > 40) {
-        if (rect.width > maxContentWidth) {
-          maxContentWidth = Math.round(rect.width);
+      if (rect.width >= 480 && rect.width < window.innerWidth - 20 && rect.height > 20) {
+        if (contentWidth === 0 || rect.width < contentWidth) {
+          contentWidth = Math.round(rect.width);
         }
       }
     });
 
-    if (maxContentWidth > 0) {
-      return `${maxContentWidth}px`;
+    if (contentWidth > 0) {
+      return `${contentWidth}px`;
     }
 
-    let pill = nav.querySelector(':scope > .container, :scope > .container-fluid');
-    const rect = pill ? pill.getBoundingClientRect() : null;
-    return rect && rect.width > 0 ? `${Math.round(rect.width)}px` : '100%';
+    const navContainer = nav.querySelector(':scope > .container');
+    const navRect = navContainer ? navContainer.getBoundingClientRect() : null;
+    return navRect && navRect.width > 0 ? `${Math.round(navRect.width)}px` : '100%';
   }
 
   function styleNavbarPill() {
