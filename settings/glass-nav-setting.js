@@ -5,12 +5,13 @@
   const STYLE_ID = 'rorabina-split-glass-nav-style';
   const TOP_BAR_ID = 'rorabina-top-glass-bar';
   const BOTTOM_BAR_ID = 'rorabina-bottom-glass-bar';
+  const FILLER_ID = 'rorabina-bottom-color-filler';
 
   const css = `
-    /* Reserve clearance at top and bottom so page content and Mobirise attribution never sit behind either bar */
+    /* Reserve compact clearance at top and bottom without covering the Mobirise attribution link */
     body {
-      padding-top: calc(78px + env(safe-area-inset-top, 0px)) !important;
-      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+      padding-top: calc(74px + env(safe-area-inset-top, 0px)) !important;
+      padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     /* Hide original Mobirise navbar once split into Top (4.A) and Bottom (4.B) glass bars */
@@ -32,7 +33,7 @@
       align-items: center !important;
       justify-content: space-between !important;
       gap: 8px !important;
-      min-height: 50px !important;
+      min-height: 48px !important;
       padding: 6px 14px !important;
       border-radius: 999px !important;
       background: rgba(255, 255, 255, 0.05) !important;
@@ -42,12 +43,20 @@
       border: 1px solid rgba(255, 255, 255, 0.28) !important;
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
       overflow: visible !important;
+      font-family: inherit !important;
       transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
     }
 
     .rorabina-glass-pill,
     .rorabina-glass-pill * {
       box-sizing: border-box !important;
+      font-family: inherit !important;
+    }
+
+    .rorabina-glass-pill a,
+    .rorabina-glass-pill button,
+    .rorabina-glass-pill span {
+      color: inherit !important;
     }
 
     /* 4.A: Top Glass Bar — Brand Logo & Name + Mobile App + More */
@@ -118,6 +127,11 @@
       cursor: pointer !important;
       pointer-events: auto !important;
       z-index: 2 !important;
+      font-size: 15px !important;
+      font-weight: 500 !important;
+      line-height: 1.2 !important;
+      background: transparent !important;
+      border: none !important;
       transition: background-color 0.2s ease !important;
     }
 
@@ -144,7 +158,7 @@
     .rorabina-more-menu {
       display: none;
       position: fixed !important;
-      top: calc(72px + env(safe-area-inset-top, 0px)) !important;
+      top: calc(70px + env(safe-area-inset-top, 0px)) !important;
       bottom: auto !important;
       right: max(12px, calc((100vw - min(94vw, 1140px)) / 2 + 12px)) !important;
       left: auto !important;
@@ -164,7 +178,7 @@
     .rorabina-more-menu::before {
       content: "" !important;
       position: fixed !important;
-      top: calc(56px + env(safe-area-inset-top, 0px)) !important;
+      top: calc(54px + env(safe-area-inset-top, 0px)) !important;
       right: max(12px, calc((100vw - min(94vw, 1140px)) / 2)) !important;
       width: 210px !important;
       height: 20px !important;
@@ -182,6 +196,7 @@
       border-radius: 12px !important;
       text-decoration: none !important;
       white-space: nowrap !important;
+      font-size: 14px !important;
       transition: background-color 0.2s ease !important;
     }
 
@@ -234,8 +249,11 @@
     (document.head || document.documentElement).appendChild(style);
   }
 
-  // 1. Match bottom area / white band below Mobirise attribution link to the last block's background color
+  // 1. Match html/body background to the last block's background color without a tall fixed overlay
   function matchBottomBandToLastSection() {
+    const existingFiller = document.getElementById(FILLER_ID);
+    if (existingFiller) existingFiller.remove();
+
     const sections = Array.from(document.querySelectorAll('section, footer')).filter((el) => {
       if (el.closest('section[class*="menu"]')) return false;
       const rect = el.getBoundingClientRect();
@@ -258,23 +276,6 @@
 
     document.documentElement.style.setProperty('background-color', bg, 'important');
     document.body.style.setProperty('background-color', bg, 'important');
-
-    let filler = document.getElementById('rorabina-bottom-color-filler');
-    if (!filler) {
-      filler = document.createElement('div');
-      filler.id = 'rorabina-bottom-color-filler';
-      document.body.appendChild(filler);
-    }
-    filler.style.cssText = `
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 140px;
-      background-color: ${bg};
-      z-index: 1;
-      pointer-events: none;
-    `;
   }
 
   function extractIconHtml(linkEl) {
@@ -284,7 +285,6 @@
       clone.classList.add('rorabina-icon');
       return clone.outerHTML;
     }
-    // Check leading non-ASCII glyph character inside link text
     const text = (linkEl.textContent || '').trim();
     const firstChar = text.codePointAt(0);
     if (firstChar && firstChar > 0x2500) {
@@ -309,13 +309,15 @@
     const sourceNav = document.querySelector('section[class*="menu"] .navbar, nav.navbar');
     if (!sourceNav) return;
 
-    // Brand info
+    const navColor = window.getComputedStyle(sourceNav).color;
+    const bodyColor = window.getComputedStyle(document.body).color;
+    const resolvedColor = (navColor && navColor !== 'rgb(0, 0, 238)') ? navColor : (bodyColor || '#ffffff');
+
     const brandLink = sourceNav.querySelector('.navbar-brand, a[href*="index.html"], a[href="/"]');
     const brandImg = brandLink ? brandLink.querySelector('img') : null;
     const brandHref = (brandLink && brandLink.getAttribute('href')) || 'index.html';
     const brandName = 'Rorabina';
 
-    // Collect top-level items & More dropdown links
     const navItems = Array.from(sourceNav.querySelectorAll('.navbar-nav > .nav-item, .navbar-nav > li'));
     let mobileAppItem = null;
     let moreWrap = null;
@@ -351,7 +353,6 @@
       }
     });
 
-    // Fallback if More menu items were placed in a flat list
     if (moreLinks.length === 0) {
       Array.from(sourceNav.querySelectorAll('.dropdown-menu a, .dropdown-item')).forEach((a) => {
         const text = getCleanLabel(a);
@@ -365,6 +366,7 @@
     topBar.id = TOP_BAR_ID;
     topBar.className = 'rorabina-glass-pill';
     topBar.setAttribute('aria-label', 'Primary Top Bar');
+    topBar.style.color = resolvedColor;
 
     const brandAnchor = document.createElement('a');
     brandAnchor.className = 'rorabina-brand-group';
@@ -392,7 +394,6 @@
       topActions.appendChild(appLink);
     }
 
-    // "More" button + glass dropdown menu
     moreWrap = document.createElement('div');
     moreWrap.className = 'rorabina-more-wrap';
 
@@ -404,6 +405,7 @@
 
     const dropdownPanel = document.createElement('div');
     dropdownPanel.className = 'rorabina-more-menu';
+    dropdownPanel.style.color = resolvedColor;
 
     moreLinks.forEach((entry) => {
       const link = document.createElement('a');
@@ -460,6 +462,7 @@
     bottomBar.id = BOTTOM_BAR_ID;
     bottomBar.className = 'rorabina-glass-pill';
     bottomBar.setAttribute('aria-label', 'Bottom Navigation Bar');
+    bottomBar.style.color = resolvedColor;
 
     const bottomList = document.createElement('div');
     bottomList.className = 'rorabina-bottom-items';
