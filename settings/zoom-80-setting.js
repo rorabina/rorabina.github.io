@@ -1,4 +1,4 @@
-// Standalone Web Setting: Uniform 80% Page Zoom & Precision Glass / Carousel Alignment
+// Standalone Web Setting: Uniform 80% Page Zoom, Full-Span Explore Carousel & Persistent Glass Back-to-Top
 (function applyZoom80Setting() {
   // Skip standalone web utilities under /app/ so full-screen clocks/tools stay 1:1
   if (window.location.pathname.startsWith('/app/')) return;
@@ -97,7 +97,7 @@
       }
     }
 
-    /* Full-bleed "Explore More" carousel: start first card (Merch) on the left side instead of centered */
+    /* Full-bleed "Explore More" non-loop carousel: Merch starts left, Legal & Terms reaches rightmost edge */
     section[class*="slider04"],
     section[class*="slider04"] .embla,
     section[class*="slider04"] .embla__viewport {
@@ -120,66 +120,7 @@
       padding-left: 0 !important;
     }
 
-    /* Exact navbar ::before frosted glass structure on "Explore More" Prev/Next arrow buttons */
-    section[class*="slider04"] .embla .embla__button,
-    section[class*="slider04"] .embla .embla__button--prev,
-    section[class*="slider04"] .embla .embla__button--next {
-      position: absolute !important;
-      overflow: hidden !important;
-      background: transparent !important;
-      background-color: transparent !important;
-      background-image: none !important;
-      border: 1px solid rgba(255, 255, 255, 0.28) !important;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
-      border-radius: 50% !important;
-      color: #ffffff !important;
-      opacity: 1 !important;
-      z-index: 10 !important;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
-    }
-
-    section[class*="slider04"] .embla .embla__button::before,
-    section[class*="slider04"] .embla .embla__button--prev::before,
-    section[class*="slider04"] .embla .embla__button--next::before {
-      content: "" !important;
-      position: absolute !important;
-      inset: 0 !important;
-      border-radius: 50% !important;
-      background: rgba(255, 255, 255, 0.025) !important;
-      backdrop-filter: blur(14px) saturate(140%) !important;
-      -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
-      z-index: -1 !important;
-      pointer-events: none !important;
-      transition: background-color 0.25s ease !important;
-    }
-
-    section[class*="slider04"] .embla .embla__button:hover,
-    section[class*="slider04"] .embla .embla__button--prev:hover,
-    section[class*="slider04"] .embla .embla__button--next:hover {
-      border-color: rgba(255, 255, 255, 0.42) !important;
-      background: transparent !important;
-      background-color: transparent !important;
-    }
-
-    section[class*="slider04"] .embla .embla__button:hover::before,
-    section[class*="slider04"] .embla .embla__button--prev:hover::before,
-    section[class*="slider04"] .embla .embla__button--next:hover::before {
-      background: rgba(255, 255, 255, 0.05) !important;
-    }
-
-    section[class*="slider04"] .embla .embla__button .mobi-mbri,
-    section[class*="slider04"] .embla .embla__button span,
-    section[class*="slider04"] .embla .embla__button svg {
-      position: relative !important;
-      z-index: 1 !important;
-      background: transparent !important;
-      background-color: transparent !important;
-      color: #ffffff !important;
-      fill: #ffffff !important;
-      opacity: 1 !important;
-    }
-
-    /* Exact navbar ::before frosted glass structure on Back-to-Top (#scrollToTop a) so blur never drops on refresh */
+    /* Persistent Frosted Glass Back-to-Top (#scrollToTop a) that survives Chrome zoom + refresh */
     #scrollToTop,
     .scrollToTop {
       background: transparent !important;
@@ -199,39 +140,20 @@
       pointer-events: auto !important;
       position: relative !important;
       overflow: hidden !important;
-      background: transparent !important;
-      background-color: transparent !important;
-      background-image: none !important;
-      border: 1px solid rgba(255, 255, 255, 0.28) !important;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
-      border-radius: 50% !important;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
-    }
-
-    #scrollToTop a::before,
-    .scrollToTop a::before {
-      content: "" !important;
-      position: absolute !important;
-      inset: 0 !important;
-      border-radius: 50% !important;
-      background: rgba(255, 255, 255, 0.025) !important;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04)) !important;
+      background-color: rgba(24, 28, 38, 0.42) !important;
+      border: 1px solid rgba(255, 255, 255, 0.32) !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
       backdrop-filter: blur(14px) saturate(140%) !important;
       -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
-      z-index: -1 !important;
-      pointer-events: none !important;
-      transition: background-color 0.25s ease !important;
+      border-radius: 50% !important;
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease !important;
     }
 
     #scrollToTop a:hover,
     .scrollToTop a:hover {
-      border-color: rgba(255, 255, 255, 0.42) !important;
-      background: transparent !important;
-      background-color: transparent !important;
-    }
-
-    #scrollToTop a:hover::before,
-    .scrollToTop a:hover::before {
-      background: rgba(255, 255, 255, 0.05) !important;
+      background-color: rgba(36, 42, 56, 0.56) !important;
+      border-color: rgba(255, 255, 255, 0.48) !important;
     }
 
     /* Prevent Mobirise scroll-reveal / parallax under zoom: 0.8 from hiding lower section & footer contents */
@@ -290,27 +212,51 @@
     }
   }
 
-  // Align Embla "Explore More" so Merch starts on the leftmost side (removing centered initial offset)
-  function alignExploreCarouselLeft() {
+  // Compensate Embla's 0.8x zoom-scaled scroll range so Merch starts flush-left (0px)
+  // and Legal & Terms reaches all the way to the rightmost edge with zero trailing black gap
+  function syncNonLoopExploreBounds() {
+    const viewport = document.querySelector('section[class*="slider04"] .embla__viewport');
     const container = document.querySelector('section[class*="slider04"] .embla__container');
-    if (!container) return;
+    if (!viewport || !container) return;
 
-    const raw = container.style.transform;
-    if (!raw || !raw.includes('translate3d(')) return;
+    const applyBounds = () => {
+      if (container.dataset.zoomBoundSync === '1') return;
+      const raw = container.style.transform;
+      if (!raw || !raw.includes('translate3d(')) return;
 
-    const match = raw.match(/translate3d\(\s*([-\d.]+)px\s*,/);
-    if (!match) return;
+      const match = raw.match(/translate3d\(\s*([-\d.]+)px\s*,/);
+      if (!match) return;
 
-    const currentX = parseFloat(match[1]);
-    // On initial load Embla centers Merch with a large positive X offset (~300px–600px); snap positive offsets to 0px so Merch sits flush-left
-    if (Number.isFinite(currentX) && currentX > 0) {
-      container.style.transform = raw.replace(/translate3d\(\s*[-\d.]+px\s*,/, 'translate3d(0px,');
+      const emblaX = parseFloat(match[1]);
+      if (!Number.isFinite(emblaX)) return;
+
+      // Embla calculates negative travel at 0.8x scale; divide by 0.8 and clamp to exact track end
+      const maxNegativeTravel = Math.max(0, container.scrollWidth - viewport.clientWidth);
+      let correctedX = emblaX > 0 ? 0 : emblaX / ZOOM_FACTOR;
+      if (correctedX < -maxNegativeTravel) {
+        correctedX = -maxNegativeTravel;
+      }
+      correctedX = Math.round(correctedX * 100) / 100;
+
+      const updated = raw.replace(/translate3d\(\s*[-\d.]+px\s*,/, `translate3d(${correctedX}px,`);
+      if (updated !== raw) {
+        container.dataset.zoomBoundSync = '1';
+        container.style.transform = updated;
+        container.dataset.zoomBoundSync = '0';
+      }
+    };
+
+    applyBounds();
+    if (container.dataset.zoomBoundObserved !== '1') {
+      container.dataset.zoomBoundObserved = '1';
+      const obs = new MutationObserver(applyBounds);
+      obs.observe(container, { attributes: true, attributeFilter: ['style'] });
     }
   }
 
   function initAll() {
     mountStyleAtEnd();
-    alignExploreCarouselLeft();
+    syncNonLoopExploreBounds();
   }
 
   mountStyleAtEnd();
@@ -323,7 +269,7 @@
 
   window.addEventListener('load', () => {
     initAll();
-    setTimeout(alignExploreCarouselLeft, 120);
-    setTimeout(alignExploreCarouselLeft, 400);
+    setTimeout(syncNonLoopExploreBounds, 120);
+    setTimeout(syncNonLoopExploreBounds, 400);
   });
 })();
