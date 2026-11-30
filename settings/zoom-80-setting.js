@@ -1,4 +1,4 @@
-// Standalone Web Setting: Uniform 80% Page Zoom & Precision Embla / Glass Compositing
+// Standalone Web Setting: Uniform 80% Page Zoom & Precision Glass / Carousel Alignment
 (function applyZoom80Setting() {
   // Skip standalone web utilities under /app/ so full-screen clocks/tools stay 1:1
   if (window.location.pathname.startsWith('/app/')) return;
@@ -97,7 +97,7 @@
       }
     }
 
-    /* Full-bleed "Explore More" carousel */
+    /* Full-bleed "Explore More" carousel: start first card (Merch) on the left side instead of centered */
     section[class*="slider04"],
     section[class*="slider04"] .embla,
     section[class*="slider04"] .embla__viewport {
@@ -107,45 +107,71 @@
       margin-right: 0 !important;
     }
 
-    /* Exact frosted glass effect (matching navbar) on "Explore More" Prev/Next arrow buttons */
-    html body section[class*="slider04"] .embla button.embla__button,
-    html body section[class*="slider04"] .embla button.embla__button--prev,
-    html body section[class*="slider04"] .embla button.embla__button--next {
-      background: rgba(255, 255, 255, 0.025) !important;
-      background-color: rgba(255, 255, 255, 0.025) !important;
+    section[class*="slider04"] .embla__viewport {
+      padding-left: 24px !important;
+      padding-right: 24px !important;
+      box-sizing: border-box !important;
+    }
+
+    section[class*="slider04"] .embla__container {
+      display: flex !important;
+      justify-content: flex-start !important;
+      margin-left: 0 !important;
+      padding-left: 0 !important;
+    }
+
+    /* Exact navbar ::before frosted glass structure on "Explore More" Prev/Next arrow buttons */
+    section[class*="slider04"] .embla .embla__button,
+    section[class*="slider04"] .embla .embla__button--prev,
+    section[class*="slider04"] .embla .embla__button--next {
+      position: absolute !important;
+      overflow: hidden !important;
+      background: transparent !important;
+      background-color: transparent !important;
       background-image: none !important;
       border: 1px solid rgba(255, 255, 255, 0.28) !important;
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
-      backdrop-filter: blur(14px) saturate(140%) !important;
-      -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
       border-radius: 50% !important;
       color: #ffffff !important;
       opacity: 1 !important;
-      isolation: isolate !important;
-      transform: translateZ(0) !important;
-      will-change: backdrop-filter !important;
-      transition: background-color 0.25s ease, border-color 0.25s ease !important;
+      z-index: 10 !important;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
     }
 
-    html body section[class*="slider04"] .embla button.embla__button::before,
-    html body section[class*="slider04"] .embla button.embla__button::after {
+    section[class*="slider04"] .embla .embla__button::before,
+    section[class*="slider04"] .embla .embla__button--prev::before,
+    section[class*="slider04"] .embla .embla__button--next::before {
+      content: "" !important;
+      position: absolute !important;
+      inset: 0 !important;
+      border-radius: 50% !important;
+      background: rgba(255, 255, 255, 0.025) !important;
+      backdrop-filter: blur(14px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+      z-index: -1 !important;
+      pointer-events: none !important;
+      transition: background-color 0.25s ease !important;
+    }
+
+    section[class*="slider04"] .embla .embla__button:hover,
+    section[class*="slider04"] .embla .embla__button--prev:hover,
+    section[class*="slider04"] .embla .embla__button--next:hover {
+      border-color: rgba(255, 255, 255, 0.42) !important;
       background: transparent !important;
       background-color: transparent !important;
-      box-shadow: none !important;
-      border: none !important;
     }
 
-    html body section[class*="slider04"] .embla button.embla__button:hover,
-    html body section[class*="slider04"] .embla button.embla__button--prev:hover,
-    html body section[class*="slider04"] .embla button.embla__button--next:hover {
+    section[class*="slider04"] .embla .embla__button:hover::before,
+    section[class*="slider04"] .embla .embla__button--prev:hover::before,
+    section[class*="slider04"] .embla .embla__button--next:hover::before {
       background: rgba(255, 255, 255, 0.05) !important;
-      background-color: rgba(255, 255, 255, 0.05) !important;
-      border-color: rgba(255, 255, 255, 0.42) !important;
     }
 
-    html body section[class*="slider04"] .embla button.embla__button .mobi-mbri,
-    html body section[class*="slider04"] .embla button.embla__button span,
-    html body section[class*="slider04"] .embla button.embla__button svg {
+    section[class*="slider04"] .embla .embla__button .mobi-mbri,
+    section[class*="slider04"] .embla .embla__button span,
+    section[class*="slider04"] .embla .embla__button svg {
+      position: relative !important;
+      z-index: 1 !important;
       background: transparent !important;
       background-color: transparent !important;
       color: #ffffff !important;
@@ -153,9 +179,9 @@
       opacity: 1 !important;
     }
 
-    /* Strip outer wrapper box on #scrollToTop and keep frosted glass composited across refreshes */
-    html body #scrollToTop,
-    html body .scrollToTop {
+    /* Exact navbar ::before frosted glass structure on Back-to-Top (#scrollToTop a) so blur never drops on refresh */
+    #scrollToTop,
+    .scrollToTop {
       background: transparent !important;
       background-color: transparent !important;
       border: none !important;
@@ -168,27 +194,44 @@
       pointer-events: none !important;
     }
 
-    html body #scrollToTop a,
-    html body .scrollToTop a {
+    #scrollToTop a,
+    .scrollToTop a {
       pointer-events: auto !important;
-      background: rgba(255, 255, 255, 0.025) !important;
-      background-color: rgba(255, 255, 255, 0.025) !important;
+      position: relative !important;
+      overflow: hidden !important;
+      background: transparent !important;
+      background-color: transparent !important;
       background-image: none !important;
       border: 1px solid rgba(255, 255, 255, 0.28) !important;
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
-      backdrop-filter: blur(14px) saturate(140%) !important;
-      -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
       border-radius: 50% !important;
-      isolation: isolate !important;
-      transform: translateZ(0) !important;
-      will-change: backdrop-filter !important;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
     }
 
-    html body #scrollToTop a:hover,
-    html body .scrollToTop a:hover {
-      background: rgba(255, 255, 255, 0.05) !important;
-      background-color: rgba(255, 255, 255, 0.05) !important;
+    #scrollToTop a::before,
+    .scrollToTop a::before {
+      content: "" !important;
+      position: absolute !important;
+      inset: 0 !important;
+      border-radius: 50% !important;
+      background: rgba(255, 255, 255, 0.025) !important;
+      backdrop-filter: blur(14px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+      z-index: -1 !important;
+      pointer-events: none !important;
+      transition: background-color 0.25s ease !important;
+    }
+
+    #scrollToTop a:hover,
+    .scrollToTop a:hover {
       border-color: rgba(255, 255, 255, 0.42) !important;
+      background: transparent !important;
+      background-color: transparent !important;
+    }
+
+    #scrollToTop a:hover::before,
+    .scrollToTop a:hover::before {
+      background: rgba(255, 255, 255, 0.05) !important;
     }
 
     /* Prevent Mobirise scroll-reveal / parallax under zoom: 0.8 from hiding lower section & footer contents */
@@ -234,7 +277,6 @@
     }
   `;
 
-  // Inject early AND re-append at the end of <body> so it always wins the CSS cascade over mbr-additional.css
   function mountStyleAtEnd() {
     let style = document.getElementById(STYLE_ID);
     if (!style) {
@@ -248,68 +290,30 @@
     }
   }
 
-  mountStyleAtEnd();
+  // Align Embla "Explore More" so Merch starts on the leftmost side (removing centered initial offset)
+  function alignExploreCarouselLeft() {
+    const container = document.querySelector('section[class*="slider04"] .embla__container');
+    if (!container) return;
 
-  // Compensate Embla Carousel's zoom-scaled getBoundingClientRect() translate3d offsets (÷ 0.8)
-  // Eliminates the 2-card loop gap between Legal & Terms and Merch and stops progressive left-card cropping on Next/Prev
-  function patchEmblaZoomTransforms() {
-    const emblaNodes = document.querySelectorAll('section[class*="slider04"] .embla__container, section[class*="slider04"] .embla__slide');
-    if (!emblaNodes.length) return;
+    const raw = container.style.transform;
+    if (!raw || !raw.includes('translate3d(')) return;
 
-    const scaleTranslate = (el) => {
-      if (el.dataset.zoomSyncing === '1') return;
-      const raw = el.style.transform;
-      if (!raw || !raw.includes('translate3d(')) return;
+    const match = raw.match(/translate3d\(\s*([-\d.]+)px\s*,/);
+    if (!match) return;
 
-      const updated = raw.replace(/translate3d\(\s*([-\d.]+)px\s*,/g, (match, xVal) => {
-        const x = parseFloat(xVal);
-        if (!Number.isFinite(x) || x === 0) return match;
-        const correctedX = Math.round((x / ZOOM_FACTOR) * 100) / 100;
-        return `translate3d(${correctedX}px,`;
-      });
-
-      if (updated !== raw) {
-        el.dataset.zoomSyncing = '1';
-        el.style.transform = updated;
-        el.dataset.zoomSyncing = '0';
-      }
-    };
-
-    emblaNodes.forEach((node) => {
-      scaleTranslate(node);
-      if (node.dataset.zoomObserved === '1') return;
-      node.dataset.zoomObserved = '1';
-
-      const obs = new MutationObserver(() => scaleTranslate(node));
-      obs.observe(node, { attributes: true, attributeFilter: ['style'] });
-    });
-  }
-
-  // Force Chrome GPU compositor to paint backdrop-filter on #scrollToTop a once it becomes visible after refresh
-  function watchScrollToTopGlass() {
-    const refreshGlassLayer = () => {
-      const btn = document.querySelector('#scrollToTop a, .scrollToTop a');
-      if (!btn) return;
-      btn.style.setProperty('backdrop-filter', 'blur(14px) saturate(140%)', 'important');
-      btn.style.setProperty('-webkit-backdrop-filter', 'blur(14px) saturate(140%)', 'important');
-    };
-
-    window.addEventListener('scroll', refreshGlassLayer, { passive: true });
-    const domObs = new MutationObserver(() => {
-      mountStyleAtEnd();
-      patchEmblaZoomTransforms();
-      refreshGlassLayer();
-    });
-    if (document.body) {
-      domObs.observe(document.body, { childList: true, subtree: true });
+    const currentX = parseFloat(match[1]);
+    // On initial load Embla centers Merch with a large positive X offset (~300px–600px); snap positive offsets to 0px so Merch sits flush-left
+    if (Number.isFinite(currentX) && currentX > 0) {
+      container.style.transform = raw.replace(/translate3d\(\s*[-\d.]+px\s*,/, 'translate3d(0px,');
     }
   }
 
   function initAll() {
     mountStyleAtEnd();
-    patchEmblaZoomTransforms();
-    watchScrollToTopGlass();
+    alignExploreCarouselLeft();
   }
+
+  mountStyleAtEnd();
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initAll);
@@ -319,7 +323,7 @@
 
   window.addEventListener('load', () => {
     initAll();
-    setTimeout(patchEmblaZoomTransforms, 150);
-    setTimeout(patchEmblaZoomTransforms, 450);
+    setTimeout(alignExploreCarouselLeft, 120);
+    setTimeout(alignExploreCarouselLeft, 400);
   });
 })();
