@@ -8,9 +8,13 @@
 
   const css = `
     /* Keep top edge flush with first section; reserve compact bottom space for the bottom bar */
+    html,
     body {
-      padding-top: 0 !important;
       margin-top: 0 !important;
+      padding-top: 0 !important;
+    }
+
+    body {
       padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
@@ -23,8 +27,12 @@
       overflow: hidden !important;
     }
 
-    html.rorabina-split-nav-ready body > section:not([class*="menu"]):first-of-type {
+    /* Collapse any top spacer/margin/padding above the first content section (especially on About) */
+    html.rorabina-split-nav-ready body > :first-child:not(#${TOP_BAR_ID}):not(#${BOTTOM_BAR_ID}),
+    html.rorabina-split-nav-ready body > section:not([class*="menu"]):first-of-type,
+    html.rorabina-split-nav-ready body > section:not([class*="menu"]):first-of-type > * {
       margin-top: 0 !important;
+      padding-top: 0 !important;
     }
 
     /* Shared frosted glass pill styling (single layer, locked at horizontal center without slide transition) */
@@ -38,15 +46,15 @@
       align-items: center !important;
       justify-content: space-between !important;
       gap: 12px !important;
-      min-height: 56px !important;
-      padding: 8px 24px !important;
+      min-height: 58px !important;
+      padding: 8px 28px !important;
       border-radius: 999px !important;
-      background: rgba(255, 255, 255, 0.06) !important;
-      background-color: rgba(255, 255, 255, 0.06) !important;
-      backdrop-filter: blur(14px) saturate(140%) !important;
-      -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.28) !important;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+      background: rgba(255, 255, 255, 0.08) !important;
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      backdrop-filter: blur(16px) saturate(150%) !important;
+      -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.32) !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
       overflow: visible !important;
       transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
     }
@@ -61,7 +69,7 @@
       top: calc(14px + env(safe-area-inset-top, 0px)) !important;
       bottom: auto !important;
       width: calc(100% - 24px) !important;
-      max-width: 1360px !important;
+      max-width: 1640px !important;
     }
 
     #${TOP_BAR_ID} .rorabina-brand-group {
@@ -88,7 +96,7 @@
     #${TOP_BAR_ID} .rorabina-top-actions {
       display: inline-flex !important;
       align-items: center !important;
-      gap: 8px !important;
+      gap: 10px !important;
       flex-shrink: 0 !important;
     }
 
@@ -97,7 +105,7 @@
       top: auto !important;
       bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
       width: calc(100% - 24px) !important;
-      max-width: 1360px !important;
+      max-width: 1640px !important;
       justify-content: center !important;
     }
 
@@ -117,7 +125,7 @@
       align-items: center !important;
       justify-content: center !important;
       gap: 6px !important;
-      padding: 8px 14px !important;
+      padding: 8px 16px !important;
       min-height: 38px !important;
       border-radius: 999px !important;
       white-space: nowrap !important;
@@ -133,7 +141,7 @@
     }
 
     .rorabina-nav-btn:hover {
-      background: rgba(255, 255, 255, 0.1) !important;
+      background: rgba(255, 255, 255, 0.14) !important;
     }
 
     .rorabina-nav-btn .rorabina-icon {
@@ -145,7 +153,7 @@
       flex-shrink: 0 !important;
     }
 
-    /* Frosted Glass Dropdown anchored directly below "More" button (attached with tight 6px gap) */
+    /* Frosted Glass Dropdown flush/touching directly beneath "More" button */
     .rorabina-more-wrap {
       position: relative !important;
       display: inline-flex !important;
@@ -155,30 +163,30 @@
     .rorabina-more-menu {
       display: none;
       position: absolute !important;
-      top: calc(100% + 6px) !important;
+      top: calc(100% + 2px) !important;
       bottom: auto !important;
       right: 0 !important;
       left: auto !important;
-      min-width: 204px !important;
+      min-width: 210px !important;
       padding: 8px 6px !important;
       border-radius: 18px !important;
-      background: rgba(255, 255, 255, 0.14) !important;
-      background-color: rgba(255, 255, 255, 0.14) !important;
-      backdrop-filter: blur(18px) saturate(160%) !important;
-      -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.34) !important;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+      background: rgba(255, 255, 255, 0.22) !important;
+      background-color: rgba(255, 255, 255, 0.22) !important;
+      backdrop-filter: blur(18px) saturate(165%) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.38) !important;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
       z-index: 1060 !important;
     }
 
-    /* Bridge the 6px gap directly above the menu so moving the cursor from "More" never drops focus */
+    /* Seamless hover bridge directly touching the More button */
     .rorabina-more-menu::before {
       content: "" !important;
       position: absolute !important;
-      top: -10px !important;
+      top: -6px !important;
       left: 0 !important;
       right: 0 !important;
-      height: 10px !important;
+      height: 6px !important;
       background: transparent !important;
     }
 
@@ -196,7 +204,7 @@
     }
 
     .rorabina-more-menu a:hover {
-      background: rgba(255, 255, 255, 0.18) !important;
+      background: rgba(255, 255, 255, 0.22) !important;
     }
 
     /* Android / Narrow Screens (< 992px): Keep brand & Mobile App/More at top, icons-only on bottom bar, and reliable tap targets */
@@ -244,6 +252,28 @@
     (document.head || document.documentElement).appendChild(style);
   }
 
+  function cleanAboutTopEdge() {
+    if (!window.location.pathname.endsWith('/about.html') && !window.location.pathname.endsWith('about.html')) return;
+    const firstSection = Array.from(document.querySelectorAll('section')).find(
+      (sec) => !sec.matches('[class*="menu"]') && !sec.classList.contains('display-7')
+    );
+    if (!firstSection) return;
+
+    // Collapse any thin empty/spacer block or top margin right above the first section on About
+    let prev = firstSection.previousElementSibling;
+    while (prev) {
+      if (prev.id !== TOP_BAR_ID && prev.id !== BOTTOM_BAR_ID && prev.tagName !== 'SCRIPT' && prev.tagName !== 'STYLE') {
+        const rect = prev.getBoundingClientRect();
+        if (rect.height < 60) {
+          prev.style.setProperty('display', 'none', 'important');
+        }
+      }
+      prev = prev.previousElementSibling;
+    }
+    firstSection.style.setProperty('margin-top', '0', 'important');
+    firstSection.style.setProperty('padding-top', '0', 'important');
+  }
+
   function applyLinkTypography(el, sampleStyle) {
     if (!el || !sampleStyle) return;
     el.style.setProperty('font-family', sampleStyle.fontFamily, 'important');
@@ -277,6 +307,7 @@
   function buildSplitGlassNavbars() {
     if (document.getElementById(TOP_BAR_ID) && document.getElementById(BOTTOM_BAR_ID)) {
       document.documentElement.classList.add('rorabina-split-nav-ready');
+      cleanAboutTopEdge();
       return;
     }
 
@@ -291,7 +322,6 @@
     const brandHref = (sampleBrand && sampleBrand.getAttribute('href')) || 'index.html';
     const brandName = 'Rorabina';
 
-    // Preserve original rendered logo width & height (compensating for html zoom: 0.8 if needed)
     let logoHeight = 0;
     let logoWidth = 0;
     if (brandImg) {
@@ -504,6 +534,7 @@
     document.body.appendChild(topBar);
     document.body.appendChild(bottomBar);
     document.documentElement.classList.add('rorabina-split-nav-ready');
+    cleanAboutTopEdge();
   }
 
   mountStyle();
