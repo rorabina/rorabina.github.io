@@ -103,6 +103,11 @@
       flex-shrink: 0 !important;
     }
 
+    #${TOP_PILL_ID} .glass-brand-text {
+      display: inline-block !important;
+      white-space: nowrap !important;
+    }
+
     #${TOP_PILL_ID} .glass-top-right {
       display: inline-flex !important;
       align-items: center !important;
@@ -214,16 +219,27 @@
       background: rgba(255, 255, 255, 0.12) !important;
     }
 
-    /* Android / Narrow Screens: Match original bar width and preserve icon-only bottom navigation */
+    /* Android / Narrow Screens: Thicker bars matching pre-split thickness, larger circular brand logo, and icon-only bottom navigation */
     @media (max-width: 991.98px) {
       #${TOP_PILL_ID},
       #${BOTTOM_PILL_ID} {
         width: calc(100% - 24px) !important;
         max-width: none !important;
+        min-height: 62px !important;
+        padding: 10px 18px !important;
+      }
+
+      #${TOP_PILL_ID} .glass-brand-group img {
+        width: 40px !important;
+        height: 40px !important;
       }
 
       #${BOTTOM_PILL_ID} .glass-item-text {
         display: none !important;
+      }
+
+      #${BOTTOM_PILL_ID} .glass-nav-item .glass-item-icon {
+        font-size: 20px !important;
       }
     }
   `;
@@ -264,7 +280,9 @@
     const fontFamily = (primaryCs && primaryCs.fontFamily) || (fallbackCs && fallbackCs.fontFamily) || '';
     const fontSize = (primaryCs && primaryCs.fontSize) || (fallbackCs && fallbackCs.fontSize) || '';
     const fontWeight = (primaryCs && primaryCs.fontWeight) || (fallbackCs && fallbackCs.fontWeight) || '';
+    const fontStyle = (primaryCs && primaryCs.fontStyle) || (fallbackCs && fallbackCs.fontStyle) || '';
     const letterSpacing = (primaryCs && primaryCs.letterSpacing) || (fallbackCs && fallbackCs.letterSpacing) || '';
+    const textTransform = (primaryCs && primaryCs.textTransform) || (fallbackCs && fallbackCs.textTransform) || '';
 
     let color = primaryCs ? primaryCs.color : '';
     if (isBlackOrDefaultColor(color) && fallbackCs && !isBlackOrDefaultColor(fallbackCs.color)) {
@@ -274,7 +292,9 @@
     if (fontFamily) target.style.setProperty('font-family', fontFamily, 'important');
     if (fontSize) target.style.setProperty('font-size', fontSize, 'important');
     if (fontWeight) target.style.setProperty('font-weight', fontWeight, 'important');
+    if (fontStyle) target.style.setProperty('font-style', fontStyle, 'important');
     if (letterSpacing) target.style.setProperty('letter-spacing', letterSpacing, 'important');
+    if (textTransform) target.style.setProperty('text-transform', textTransform, 'important');
     if (color) target.style.setProperty('color', color, 'important');
   }
 
@@ -320,7 +340,7 @@
     const brandName = 'Rorabina';
 
     const sampleLink = nav.querySelector('.nav-link') || brandEl || nav;
-    const brandTextSource = (brandEl && brandEl.querySelector('span, a')) || brandEl || sampleLink;
+    const brandTextSource = (brandEl && brandEl.querySelector('span, a')) || sampleLink || brandEl;
     const sampleDropItem = nav.querySelector('.dropdown-menu .dropdown-item, .dropdown-menu a') || sampleLink;
 
     let mobileApp = null;
@@ -378,8 +398,9 @@
     }
 
     const brandLabel = document.createElement('span');
+    brandLabel.className = 'glass-brand-text';
     brandLabel.textContent = brandName;
-    copyTypography(brandTextSource, brandLabel, sampleLink);
+    copyTypography(sampleLink, brandLabel, brandTextSource);
     brandGroup.appendChild(brandLabel);
     topPill.appendChild(brandGroup);
 
