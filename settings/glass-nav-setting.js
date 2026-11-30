@@ -27,7 +27,7 @@
       display: none !important;
     }
 
-    /* Pill container with uniform borderline across straight edges and rounded ends */
+    /* Pill container with uniform borderline across straight sides and rounded left/right corners */
     .glass-nav-pill {
       position: relative !important;
       overflow: visible !important;
@@ -36,14 +36,13 @@
       background-color: transparent !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
-      border: 1.5px solid rgba(255, 255, 255, 0.34) !important;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.22) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.36) !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16) !important;
       transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
     }
 
     .glass-nav-pill:hover {
       border-color: rgba(255, 255, 255, 0.48) !important;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.30) !important;
     }
 
     /* High-transparency frosted glass on ::before so background text shows through in soft blur */
@@ -150,6 +149,8 @@
       background: transparent !important;
       border: none !important;
       cursor: pointer !important;
+      touch-action: manipulation !important;
+      -webkit-tap-highlight-color: transparent !important;
     }
 
     .glass-nav-item .glass-item-icon {
@@ -157,6 +158,25 @@
       align-items: center !important;
       justify-content: center !important;
       line-height: 1 !important;
+    }
+
+    /* Mobirise-style mobile hamburger toggle icon */
+    .glass-mobirise-burger {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 24px;
+      height: 20px;
+    }
+
+    .glass-mobirise-burger span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      border-radius: 2px;
+      background-color: currentColor;
     }
 
     /* Matching high-transparency frosted glass with even borderline for dropdown menus */
@@ -174,8 +194,8 @@
       background-color: rgba(255, 255, 255, 0.04) !important;
       backdrop-filter: blur(16px) saturate(145%) !important;
       -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
-      border: 1.5px solid rgba(255, 255, 255, 0.30) !important;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.20), inset 0 0 0 1px rgba(255, 255, 255, 0.20) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.36) !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.20) !important;
       z-index: 1060 !important;
     }
 
@@ -220,7 +240,7 @@
       background: rgba(255, 255, 255, 0.12) !important;
     }
 
-    /* Android / Narrow Screens: Thicker bars, larger circular brand logo, larger bottom icons, and icon-only labels */
+    /* Android / Narrow Screens: Larger circular logo without thickening bar, Mobirise burger icon, single-tap open, larger bottom icons */
     @media (max-width: 991.98px) {
       #${TOP_PILL_ID},
       #${BOTTOM_PILL_ID} {
@@ -231,8 +251,18 @@
       }
 
       #${TOP_PILL_ID} .glass-brand-group img {
-        width: 46px !important;
-        height: 46px !important;
+        width: 54px !important;
+        height: 54px !important;
+        margin-top: -4px !important;
+        margin-bottom: -4px !important;
+      }
+
+      #${TOP_PILL_ID} .glass-more-label {
+        display: none !important;
+      }
+
+      #${TOP_PILL_ID} .glass-mobirise-burger {
+        display: inline-flex !important;
       }
 
       #${BOTTOM_PILL_ID} .glass-item-text {
@@ -378,7 +408,7 @@
       }
     });
 
-    // Top Glass Pill: Branding logo + branding text + Mobile App + More
+    // Top Glass Pill: Branding logo + branding text + Mobile App + More / Mobile Burger
     const topPill = document.createElement('nav');
     topPill.id = TOP_PILL_ID;
     topPill.className = 'glass-nav-pill glass-split-pill';
@@ -426,8 +456,12 @@
     const moreBtn = document.createElement('button');
     moreBtn.type = 'button';
     moreBtn.className = 'glass-nav-item';
+    moreBtn.setAttribute('aria-label', 'More menu');
     copyTypography(sampleLink, moreBtn, brandTextSource);
-    moreBtn.innerHTML = `<span class="glass-item-text">More ▾</span>`;
+    moreBtn.innerHTML = `
+      <span class="glass-item-text glass-more-label">More ▾</span>
+      <span class="glass-mobirise-burger" aria-hidden="true"><span></span><span></span><span></span></span>
+    `;
 
     const moreDropdown = document.createElement('div');
     moreDropdown.className = 'glass-more-dropdown';
@@ -443,6 +477,8 @@
     });
 
     let closeTimer = null;
+    let lastTouchToggle = 0;
+
     const openMore = () => {
       clearTimeout(closeTimer);
       moreWrapper.classList.add('is-open');
@@ -454,15 +490,41 @@
       }, 200);
     };
 
-    moreBtn.addEventListener('click', (e) => {
+    const toggleMore = (e) => {
       e.preventDefault();
       e.stopPropagation();
       moreWrapper.classList.toggle('is-open');
+    };
+
+    // Single-tap response on touch/Android without requiring a prior hover state
+    moreBtn.addEventListener('touchend', (e) => {
+      lastTouchToggle = Date.now();
+      toggleMore(e);
+    }, { passive: false });
+
+    moreBtn.addEventListener('click', (e) => {
+      if (Date.now() - lastTouchToggle < 400) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      toggleMore(e);
     });
-    moreWrapper.addEventListener('mouseenter', openMore);
-    moreWrapper.addEventListener('mouseleave', closeMoreDelayed);
-    moreDropdown.addEventListener('mouseenter', openMore);
-    moreDropdown.addEventListener('mouseleave', closeMoreDelayed);
+
+    const isTouchDevice = () => window.matchMedia && window.matchMedia('(hover: none)').matches;
+
+    moreWrapper.addEventListener('mouseenter', () => {
+      if (!isTouchDevice()) openMore();
+    });
+    moreWrapper.addEventListener('mouseleave', () => {
+      if (!isTouchDevice()) closeMoreDelayed();
+    });
+    moreDropdown.addEventListener('mouseenter', () => {
+      if (!isTouchDevice()) openMore();
+    });
+    moreDropdown.addEventListener('mouseleave', () => {
+      if (!isTouchDevice()) closeMoreDelayed();
+    });
 
     document.addEventListener('click', (e) => {
       if (!moreWrapper.contains(e.target)) {
