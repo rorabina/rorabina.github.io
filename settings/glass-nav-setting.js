@@ -82,7 +82,8 @@
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
-      padding: 6px 20px !important;
+      min-height: 62px !important;
+      padding: 10px 24px !important;
     }
 
     #${TOP_PILL_ID} .glass-brand-group {
@@ -123,7 +124,8 @@
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
-      padding: 6px 20px !important;
+      min-height: 62px !important;
+      padding: 10px 24px !important;
     }
 
     #${BOTTOM_PILL_ID} .glass-bottom-nav {
@@ -159,7 +161,7 @@
       line-height: 1 !important;
     }
 
-    /* Mobirise-style hamburger toggle icon on both Windows and Android */
+    /* Mobirise-style hamburger toggle icon with uniform line weight across all 3 bars */
     .glass-mobirise-burger {
       display: inline-flex !important;
       flex-direction: column !important;
@@ -167,15 +169,17 @@
       justify-content: center !important;
       gap: 5px !important;
       width: 24px !important;
-      height: 20px !important;
+      height: 22px !important;
     }
 
     .glass-mobirise-burger span {
       display: block !important;
       width: 22px !important;
-      height: 2px !important;
-      border-radius: 2px !important;
+      height: 2.5px !important;
+      border-radius: 999px !important;
       background-color: currentColor !important;
+      opacity: 1 !important;
+      transform: translateZ(0) !important;
     }
 
     /* Matching high-transparency frosted glass for dropdown menus */
@@ -226,7 +230,7 @@
       background: rgba(255, 255, 255, 0.12) !important;
     }
 
-    /* Android / Narrow Screens: Original thin border, larger original-shape logo without thickening bar, larger bottom icons */
+    /* Android / Narrow Screens: Preserved as configured */
     @media (max-width: 991.98px) {
       #${TOP_PILL_ID},
       #${BOTTOM_PILL_ID} {
@@ -310,29 +314,26 @@
     if (color) target.style.setProperty('color', color, 'important');
   }
 
-  function resolveContainerWidth(nav) {
-    let pill = nav.querySelector(':scope > .container, :scope > .container-fluid');
-    if (!pill) {
-      const links = Array.from(document.querySelectorAll('a'));
-      const merchLink = links.find((a) => a.textContent.trim() === 'Merch');
-      if (merchLink) {
-        let parent = merchLink.parentElement;
-        while (parent && parent !== document.body) {
-          const rect = parent.getBoundingClientRect();
-          if (
-            rect.width >= 480 &&
-            rect.width < window.innerWidth - 24 &&
-            rect.height >= 44 &&
-            rect.height <= 110 &&
-            rect.top < 120
-          ) {
-            pill = parent;
-            break;
-          }
-          parent = parent.parentElement;
+  function resolveDesktopBarWidth(nav) {
+    // Match the width of the main web content container below the navbar on desktop
+    const contentContainers = Array.from(
+      document.querySelectorAll('section:not([class*="menu"]) .container, section:not([class*="menu"]) .container-fluid, section:not([class*="menu"]) > div')
+    );
+    let maxContentWidth = 0;
+    contentContainers.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width >= 600 && rect.width <= window.innerWidth && rect.height > 40) {
+        if (rect.width > maxContentWidth) {
+          maxContentWidth = Math.round(rect.width);
         }
       }
+    });
+
+    if (maxContentWidth > 0) {
+      return `${maxContentWidth}px`;
     }
+
+    let pill = nav.querySelector(':scope > .container, :scope > .container-fluid');
     const rect = pill ? pill.getBoundingClientRect() : null;
     return rect && rect.width > 0 ? `${Math.round(rect.width)}px` : '100%';
   }
@@ -346,7 +347,7 @@
     const nav = document.querySelector('nav.navbar');
     if (!nav) return;
 
-    const pillWidth = resolveContainerWidth(nav);
+    const pillWidth = resolveDesktopBarWidth(nav);
     const brandEl = nav.querySelector('.navbar-brand, a[href*="index.html"], a[href="/"]');
     const brandImg = brandEl ? brandEl.querySelector('img') : null;
     const brandHref = (brandEl && brandEl.getAttribute('href')) || 'index.html';
