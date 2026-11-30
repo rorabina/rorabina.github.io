@@ -29,36 +29,35 @@
       min-height: 125vh !important;
     }
 
-    /* Preserve full uncropped background media & zero letterboxing on section#slider03-hp.slider3 */
-    section#slider03-hp,
-    section#slider03-hp.slider3 {
-      min-height: 0 !important;
-      height: auto !important;
-      padding-top: 0 !important;
-      padding-bottom: 0 !important;
-      background-color: #000000 !important;
-    }
-
-    section#slider03-hp .carousel-inner,
-    section#slider03-hp .carousel-item,
-    section#slider03-hp .carousel-item .item-wrapper {
-      min-height: 0 !important;
-      height: auto !important;
-    }
-
-    section#slider03-hp .carousel-item img,
-    section#slider03-hp .carousel-item .mbr-background-img {
-      display: block !important;
-      width: 100% !important;
-      height: auto !important;
-      min-height: 0 !important;
-      max-height: none !important;
-      object-fit: contain !important;
-      object-position: center center !important;
-    }
-
-    /* Desktop (>= 992px): Align section#slider03-hp.slider3 caption edges with inner card edges */
+    /* Desktop (>= 992px) ONLY: Preserve uncropped background media & caption alignment on section#slider03-hp.slider3 (Android < 992px keeps original setting) */
     @media (min-width: 992px) {
+      section#slider03-hp,
+      section#slider03-hp.slider3 {
+        min-height: 0 !important;
+        height: auto !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        background-color: #000000 !important;
+      }
+
+      section#slider03-hp .carousel-inner,
+      section#slider03-hp .carousel-item,
+      section#slider03-hp .carousel-item .item-wrapper {
+        min-height: 0 !important;
+        height: auto !important;
+      }
+
+      section#slider03-hp .carousel-item img,
+      section#slider03-hp .carousel-item .mbr-background-img {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        object-fit: contain !important;
+        object-position: center center !important;
+      }
+
       section#slider03-hp .carousel-item .container-fluid,
       section#slider03-hp .carousel-item .container,
       section#slider03-hp .carousel-caption {
@@ -120,25 +119,68 @@
     section[class*="slider04"] .embla__button--prev,
     section[class*="slider04"] .embla__button--next {
       background: rgba(255, 255, 255, 0.025) !important;
+      background-color: rgba(255, 255, 255, 0.025) !important;
       border: 1px solid rgba(255, 255, 255, 0.28) !important;
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
       backdrop-filter: blur(14px) saturate(140%) !important;
       -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+      border-radius: 50% !important;
       color: #ffffff !important;
       opacity: 1 !important;
-      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease !important;
+      isolation: isolate !important;
+      transform: translateZ(0);
+      transition: background-color 0.25s ease, border-color 0.25s ease !important;
+    }
+
+    section[class*="slider04"] .embla__button::before,
+    section[class*="slider04"] .embla__button::after {
+      background: transparent !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+      border: none !important;
     }
 
     section[class*="slider04"] .embla__button:hover,
     section[class*="slider04"] .embla__button--prev:hover,
     section[class*="slider04"] .embla__button--next:hover {
       background: rgba(255, 255, 255, 0.05) !important;
+      background-color: rgba(255, 255, 255, 0.05) !important;
       border-color: rgba(255, 255, 255, 0.42) !important;
     }
 
     section[class*="slider04"] .embla__button .mobi-mbri,
-    section[class*="slider04"] .embla__button span {
+    section[class*="slider04"] .embla__button span,
+    section[class*="slider04"] .embla__button svg {
+      background: transparent !important;
+      background-color: transparent !important;
       color: #ffffff !important;
+      fill: #ffffff !important;
+    }
+
+    /* Preserve frosted glass effect on Back-to-Top circled arrow across hard refreshes under zoom: 0.8 */
+    #scrollToTop,
+    #scrollToTop a,
+    .scrollToTop,
+    .scrollToTop a {
+      background: rgba(255, 255, 255, 0.025) !important;
+      background-color: rgba(255, 255, 255, 0.025) !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+      backdrop-filter: blur(14px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+      border-radius: 50% !important;
+      isolation: isolate !important;
+      transform: translateZ(0) !important;
+      will-change: backdrop-filter !important;
+    }
+
+    #scrollToTop:hover,
+    #scrollToTop a:hover,
+    .scrollToTop:hover,
+    .scrollToTop a:hover {
+      background: rgba(255, 255, 255, 0.05) !important;
+      background-color: rgba(255, 255, 255, 0.05) !important;
+      border-color: rgba(255, 255, 255, 0.42) !important;
     }
 
     /* Prevent Mobirise scroll-reveal / parallax under zoom: 0.8 from hiding lower section & footer contents */
@@ -184,4 +226,22 @@
     }
   `;
   document.head.appendChild(style);
+
+  // Force Embla carousel ("Explore More") to recalculate loop spacing once zoom & layout settle on page refresh
+  function syncCarouselAfterRefresh() {
+    window.dispatchEvent(new Event('resize'));
+  }
+
+  if (document.readyState === 'complete') {
+    setTimeout(syncCarouselAfterRefresh, 120);
+  } else {
+    window.addEventListener('load', () => {
+      syncCarouselAfterRefresh();
+      setTimeout(syncCarouselAfterRefresh, 180);
+      setTimeout(syncCarouselAfterRefresh, 500);
+    });
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => setTimeout(syncCarouselAfterRefresh, 80));
+  }
 })();
