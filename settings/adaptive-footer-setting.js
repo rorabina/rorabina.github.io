@@ -1,8 +1,9 @@
-// Standalone Web Setting: Adaptive Footer & section.display-7 Background Color Sync
+// Standalone Web Setting: Adaptive Footer, section.display-7 Color Sync & Bottom Bar Spacer
 (function applyAdaptiveFooterSetting() {
   if (window.location.pathname.startsWith('/app/')) return;
 
   const STYLE_ID = 'adaptive-footer-setting-styles';
+  const BELOW_BLOCK_ID = 'adaptive-below-display7-block';
 
   const isTransparent = (bg) => {
     if (!bg || bg === 'transparent' || bg === 'initial' || bg === 'inherit') return true;
@@ -14,8 +15,11 @@
     if (!el) return '';
     const nodes = [el, ...Array.from(el.querySelectorAll('*')).reverse()];
     for (const node of nodes) {
+      if (node.id === BELOW_BLOCK_ID) continue;
       if (node.id === 'rorabina-bottom-glass-bar' || node.closest('#rorabina-bottom-glass-bar')) continue;
       if (node.id === 'rorabina-top-glass-bar' || node.closest('#rorabina-top-glass-bar')) continue;
+      if (node.id === 'glass-bottom-nav-pill' || node.closest('#glass-bottom-nav-pill')) continue;
+      if (node.id === 'glass-top-nav-pill' || node.closest('#glass-top-nav-pill')) continue;
       const bg = window.getComputedStyle(node).backgroundColor;
       if (!isTransparent(bg)) return bg;
     }
@@ -32,9 +36,14 @@
 
   function findTargetBackgroundColor(display7, footerEl) {
     const contentSections = Array.from(document.querySelectorAll('section, footer, main > div')).filter((el) => {
-      if (el === display7) return false;
+      if (el === display7 || el.id === BELOW_BLOCK_ID) return false;
       if (el.closest('section[class*="menu"]')) return false;
-      if (el.id === 'rorabina-top-glass-bar' || el.id === 'rorabina-bottom-glass-bar') return false;
+      if (
+        el.id === 'rorabina-top-glass-bar' ||
+        el.id === 'rorabina-bottom-glass-bar' ||
+        el.id === 'glass-top-nav-pill' ||
+        el.id === 'glass-bottom-nav-pill'
+      ) return false;
       if (el.id === 'scrollToTop' || el.classList.contains('scrollToTop')) return false;
       if (el.querySelector && el.querySelector('a[href*="mobirise.com"]')) return false;
       const rect = el.getBoundingClientRect();
@@ -52,6 +61,7 @@
       const skip =
         tag === 'script' ||
         tag === 'style' ||
+        prev.id === BELOW_BLOCK_ID ||
         prev.id === 'scrollToTop' ||
         prev.classList.contains('scrollToTop') ||
         prev.classList.contains('display-7') ||
@@ -67,6 +77,48 @@
     return !isTransparent(bodyBg) ? bodyBg : '#000000';
   }
 
+  function getBottomClearanceHeight() {
+    const bottomPill = document.getElementById('glass-bottom-nav-pill') || document.getElementById('rorabina-bottom-glass-bar');
+    if (bottomPill) {
+      const rect = bottomPill.getBoundingClientRect();
+      if (rect.height > 0) {
+        // Measure unzoomed equivalent height + top/bottom floating margins so section.display-7 clears the bar completely
+        const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
+        const barHeight = Math.round(rect.height / zoom);
+        return Math.max(108, barHeight + 44);
+      }
+    }
+    return window.innerWidth <= 991.98 ? 116 : 108;
+  }
+
+  function ensureBlockBelowDisplay7(display7, targetBg) {
+    if (!display7 || !display7.parentNode) return;
+
+    let belowBlock = document.getElementById(BELOW_BLOCK_ID);
+    if (!belowBlock) {
+      belowBlock = document.createElement('section');
+      belowBlock.id = BELOW_BLOCK_ID;
+      belowBlock.setAttribute('aria-hidden', 'true');
+    }
+
+    // Always keep it positioned right after section.display-7
+    if (display7.nextElementSibling !== belowBlock) {
+      display7.insertAdjacentElement('afterend', belowBlock);
+    }
+
+    const clearance = getBottomClearanceHeight();
+    belowBlock.style.setProperty('display', 'block', 'important');
+    belowBlock.style.setProperty('width', '100%', 'important');
+    belowBlock.style.setProperty('height', `${clearance}px`, 'important');
+    belowBlock.style.setProperty('min-height', `${clearance}px`, 'important');
+    belowBlock.style.setProperty('margin', '0', 'important');
+    belowBlock.style.setProperty('padding', '0', 'important');
+    belowBlock.style.setProperty('border', 'none', 'important');
+    belowBlock.style.setProperty('background', targetBg, 'important');
+    belowBlock.style.setProperty('background-color', targetBg, 'important');
+    belowBlock.style.setProperty('background-image', 'none', 'important');
+  }
+
   function syncFooterAndDisplay7() {
     const display7 = document.querySelector('section.display-7');
     const footerEl =
@@ -76,6 +128,7 @@
     const targetBg = findTargetBackgroundColor(display7, footerEl);
     const probe = footerEl?.querySelector('p, span, a, li, div') || footerEl;
     const fs = probe ? window.getComputedStyle(probe).fontSize : '';
+    const clearance = getBottomClearanceHeight();
 
     let tag = document.getElementById(STYLE_ID);
     if (!tag) {
@@ -104,10 +157,24 @@
       section.display-7 .container-fluid,
       section.display-7 .row,
       section.display-7 [class*="col-"],
-      section.display-7 [class*="mbr-"] {
+      section.display-7 [class*="mbr-"],
+      #${BELOW_BLOCK_ID} {
         background: ${targetBg} !important;
         background-color: ${targetBg} !important;
         background-image: none !important;
+      }
+
+      section.display-7 {
+        position: relative !important;
+        z-index: 1 !important;
+        padding-bottom: 16px !important;
+      }
+
+      #${BELOW_BLOCK_ID} {
+        display: block !important;
+        width: 100% !important;
+        height: ${clearance}px !important;
+        min-height: ${clearance}px !important;
       }
 
       section.display-7,
@@ -127,6 +194,8 @@
         display: inline-block !important;
       }
     `;
+
+    ensureBlockBelowDisplay7(display7, targetBg);
   }
 
   let debounceTimer = null;
@@ -145,6 +214,8 @@
     syncFooterAndDisplay7();
     setTimeout(syncFooterAndDisplay7, 250);
   });
+
+  window.addEventListener('resize', scheduleSync);
 
   if (document.body) {
     const observer = new MutationObserver((mutations) => {
