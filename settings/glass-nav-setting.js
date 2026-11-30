@@ -72,31 +72,32 @@
       border: none !important;
     }
 
-    /* Split Top Pill: Branding logo + branding text + Mobile App + Hamburger Menu */
+    /* Split Top Pill (Windows / Desktop): Extra thickness for rich frosted glass visibility */
     #${TOP_PILL_ID} {
       position: fixed !important;
-      top: 12px !important;
+      top: 14px !important;
       left: 50% !important;
       transform: translateX(-50%) !important;
       z-index: 1030 !important;
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
-      min-height: 62px !important;
-      padding: 10px 24px !important;
+      min-height: 78px !important;
+      padding: 14px 28px !important;
     }
 
     #${TOP_PILL_ID} .glass-brand-group {
       display: inline-flex !important;
       align-items: center !important;
-      gap: 10px !important;
+      gap: 12px !important;
       text-decoration: none !important;
       white-space: nowrap !important;
     }
 
-    /* Preserve original brand logo shape and aspect ratio */
+    /* Preserve original brand logo shape and aspect ratio with generous desktop height */
     #${TOP_PILL_ID} .glass-brand-group img {
       display: block !important;
+      height: 46px !important;
       width: auto !important;
       max-width: none !important;
       border-radius: 0 !important;
@@ -111,21 +112,21 @@
     #${TOP_PILL_ID} .glass-top-right {
       display: inline-flex !important;
       align-items: center !important;
-      gap: 8px !important;
+      gap: 10px !important;
     }
 
-    /* Split Bottom Pill: Menu icons + texts on Windows/desktop */
+    /* Split Bottom Pill (Windows / Desktop): Extra thickness matching top bar & glass-effect prominence */
     #${BOTTOM_PILL_ID} {
       position: fixed !important;
-      bottom: 12px !important;
+      bottom: 14px !important;
       left: 50% !important;
       transform: translateX(-50%) !important;
       z-index: 1030 !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
-      min-height: 62px !important;
-      padding: 10px 24px !important;
+      min-height: 78px !important;
+      padding: 14px 28px !important;
     }
 
     #${BOTTOM_PILL_ID} .glass-bottom-nav {
@@ -134,7 +135,7 @@
       align-items: center !important;
       justify-content: space-evenly !important;
       width: 100% !important;
-      gap: 8px !important;
+      gap: 10px !important;
     }
 
     .glass-nav-item {
@@ -142,8 +143,8 @@
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
-      gap: 6px !important;
-      padding: 6px 12px !important;
+      gap: 8px !important;
+      padding: 8px 14px !important;
       border-radius: 999px !important;
       text-decoration: none !important;
       white-space: nowrap !important;
@@ -161,6 +162,11 @@
       line-height: 1 !important;
     }
 
+    #${BOTTOM_PILL_ID} .glass-nav-item .glass-item-icon,
+    #${BOTTOM_PILL_ID} .glass-nav-item .glass-item-icon * {
+      font-size: 20px !important;
+    }
+
     /* Mobirise-style hamburger toggle icon with uniform line weight across all 3 bars */
     .glass-mobirise-burger {
       display: inline-flex !important;
@@ -168,8 +174,8 @@
       align-items: center !important;
       justify-content: center !important;
       gap: 5px !important;
-      width: 24px !important;
-      height: 22px !important;
+      width: 26px !important;
+      height: 24px !important;
     }
 
     .glass-mobirise-burger span {
@@ -464,10 +470,6 @@
       const imgClone = document.createElement('img');
       imgClone.src = brandImg.getAttribute('src');
       imgClone.alt = brandName;
-      const imgRect = brandImg.getBoundingClientRect();
-      if (imgRect.height > 0) {
-        imgClone.style.setProperty('height', `${Math.round(imgRect.height)}px`, 'important');
-      }
       imgClone.style.setProperty('width', 'auto', 'important');
       brandGroup.appendChild(imgClone);
     }
