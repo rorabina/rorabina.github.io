@@ -98,14 +98,8 @@
       }
     }
 
-    /* Keep "Explore More" carousel full-bleed at 1:1 scale (0.8 * 1.25 = 1) so cards span edge-to-edge without loop gaps */
-    section[class*="slider04"] {
-      zoom: 1.25 !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      overflow-x: clip !important;
-    }
-
+    /* Keep "Explore More" carousel in the same zoom coordinate space so Embla Prev/Next steps & loop spacing align cleanly on Windows & Android */
+    section[class*="slider04"],
     section[class*="slider04"] .embla,
     section[class*="slider04"] .embla__viewport {
       width: 100% !important;
@@ -115,9 +109,9 @@
     }
 
     /* Apply exact frosted glass effect (matching navbar & back-to-top button) to "Explore More" arrow buttons */
-    section[class*="slider04"] .embla__button,
-    section[class*="slider04"] .embla__button--prev,
-    section[class*="slider04"] .embla__button--next {
+    html body section[class*="slider04"] .embla .embla__button,
+    html body section[class*="slider04"] .embla .embla__button--prev,
+    html body section[class*="slider04"] .embla .embla__button--next {
       background: rgba(255, 255, 255, 0.025) !important;
       background-color: rgba(255, 255, 255, 0.025) !important;
       border: 1px solid rgba(255, 255, 255, 0.28) !important;
@@ -132,36 +126,49 @@
       transition: background-color 0.25s ease, border-color 0.25s ease !important;
     }
 
-    section[class*="slider04"] .embla__button::before,
-    section[class*="slider04"] .embla__button::after {
+    html body section[class*="slider04"] .embla .embla__button::before,
+    html body section[class*="slider04"] .embla .embla__button::after {
       background: transparent !important;
       background-color: transparent !important;
       box-shadow: none !important;
       border: none !important;
     }
 
-    section[class*="slider04"] .embla__button:hover,
-    section[class*="slider04"] .embla__button--prev:hover,
-    section[class*="slider04"] .embla__button--next:hover {
+    html body section[class*="slider04"] .embla .embla__button:hover,
+    html body section[class*="slider04"] .embla .embla__button--prev:hover,
+    html body section[class*="slider04"] .embla .embla__button--next:hover {
       background: rgba(255, 255, 255, 0.05) !important;
       background-color: rgba(255, 255, 255, 0.05) !important;
       border-color: rgba(255, 255, 255, 0.42) !important;
     }
 
-    section[class*="slider04"] .embla__button .mobi-mbri,
-    section[class*="slider04"] .embla__button span,
-    section[class*="slider04"] .embla__button svg {
+    html body section[class*="slider04"] .embla .embla__button .mobi-mbri,
+    html body section[class*="slider04"] .embla .embla__button span,
+    html body section[class*="slider04"] .embla .embla__button svg {
       background: transparent !important;
       background-color: transparent !important;
       color: #ffffff !important;
       fill: #ffffff !important;
     }
 
-    /* Preserve frosted glass effect on Back-to-Top circled arrow across hard refreshes under zoom: 0.8 */
+    /* Strip outer wrapper box on #scrollToTop so only the inner circle <a> gets the glass effect (no double/stretched overlay on Android) */
     #scrollToTop,
+    .scrollToTop {
+      background: transparent !important;
+      background-color: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      width: auto !important;
+      height: auto !important;
+      padding: 0 !important;
+      pointer-events: none !important;
+    }
+
     #scrollToTop a,
-    .scrollToTop,
     .scrollToTop a {
+      pointer-events: auto !important;
       background: rgba(255, 255, 255, 0.025) !important;
       background-color: rgba(255, 255, 255, 0.025) !important;
       border: 1px solid rgba(255, 255, 255, 0.28) !important;
@@ -174,9 +181,7 @@
       will-change: backdrop-filter !important;
     }
 
-    #scrollToTop:hover,
     #scrollToTop a:hover,
-    .scrollToTop:hover,
     .scrollToTop a:hover {
       background: rgba(255, 255, 255, 0.05) !important;
       background-color: rgba(255, 255, 255, 0.05) !important;
