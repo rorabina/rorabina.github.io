@@ -23,7 +23,6 @@
       overflow: hidden !important;
     }
 
-    /* Prevent unintended gap above the first visible content section */
     html.rorabina-split-nav-ready body > section:not([class*="menu"]):first-of-type {
       margin-top: 0 !important;
     }
@@ -38,12 +37,12 @@
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
-      gap: 10px !important;
-      min-height: 54px !important;
-      padding: 8px 22px !important;
+      gap: 12px !important;
+      min-height: 56px !important;
+      padding: 8px 24px !important;
       border-radius: 999px !important;
-      background: rgba(255, 255, 255, 0.05) !important;
-      background-color: rgba(255, 255, 255, 0.05) !important;
+      background: rgba(255, 255, 255, 0.06) !important;
+      background-color: rgba(255, 255, 255, 0.06) !important;
       backdrop-filter: blur(14px) saturate(140%) !important;
       -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
       border: 1px solid rgba(255, 255, 255, 0.28) !important;
@@ -61,8 +60,8 @@
     #${TOP_BAR_ID} {
       top: calc(14px + env(safe-area-inset-top, 0px)) !important;
       bottom: auto !important;
-      width: calc(100% - 48px) !important;
-      max-width: 1320px !important;
+      width: calc(100% - 24px) !important;
+      max-width: 1360px !important;
     }
 
     #${TOP_BAR_ID} .rorabina-brand-group {
@@ -75,7 +74,6 @@
     }
 
     #${TOP_BAR_ID} .rorabina-brand-group img {
-      width: auto !important;
       max-width: none !important;
       border-radius: 6px !important;
       display: block !important;
@@ -98,8 +96,8 @@
     #${BOTTOM_BAR_ID} {
       top: auto !important;
       bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
-      width: calc(100% - 48px) !important;
-      max-width: 1320px !important;
+      width: calc(100% - 24px) !important;
+      max-width: 1360px !important;
       justify-content: center !important;
     }
 
@@ -147,7 +145,7 @@
       flex-shrink: 0 !important;
     }
 
-    /* Clear Frosted Glass Dropdown for "More" (opens downward from top bar, with hover bridge so it stays open while reaching links) */
+    /* Frosted Glass Dropdown anchored directly below "More" button (attached with tight 6px gap) */
     .rorabina-more-wrap {
       position: relative !important;
       display: inline-flex !important;
@@ -156,33 +154,32 @@
 
     .rorabina-more-menu {
       display: none;
-      position: fixed !important;
-      top: calc(74px + env(safe-area-inset-top, 0px)) !important;
+      position: absolute !important;
+      top: calc(100% + 6px) !important;
       bottom: auto !important;
-      right: 24px !important;
+      right: 0 !important;
       left: auto !important;
-      min-width: 196px !important;
+      min-width: 204px !important;
       padding: 8px 6px !important;
       border-radius: 18px !important;
-      background: rgba(255, 255, 255, 0.08) !important;
-      background-color: rgba(255, 255, 255, 0.08) !important;
-      backdrop-filter: blur(16px) saturate(150%) !important;
-      -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.28) !important;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+      background: rgba(255, 255, 255, 0.14) !important;
+      background-color: rgba(255, 255, 255, 0.14) !important;
+      backdrop-filter: blur(18px) saturate(160%) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.34) !important;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
       z-index: 1060 !important;
     }
 
-    /* Invisible top hover bridge so moving pointer from "More" button into menu never closes it prematurely */
+    /* Bridge the 6px gap directly above the menu so moving the cursor from "More" never drops focus */
     .rorabina-more-menu::before {
       content: "" !important;
-      position: fixed !important;
-      top: calc(56px + env(safe-area-inset-top, 0px)) !important;
-      right: 24px !important;
-      width: 210px !important;
-      height: 22px !important;
+      position: absolute !important;
+      top: -10px !important;
+      left: 0 !important;
+      right: 0 !important;
+      height: 10px !important;
       background: transparent !important;
-      pointer-events: auto !important;
     }
 
     .rorabina-more-wrap.is-open .rorabina-more-menu {
@@ -199,7 +196,7 @@
     }
 
     .rorabina-more-menu a:hover {
-      background: rgba(255, 255, 255, 0.14) !important;
+      background: rgba(255, 255, 255, 0.18) !important;
     }
 
     /* Android / Narrow Screens (< 992px): Keep brand & Mobile App/More at top, icons-only on bottom bar, and reliable tap targets */
@@ -231,7 +228,7 @@
       }
 
       .rorabina-more-menu {
-        right: 12px !important;
+        right: 0 !important;
         max-width: calc(100vw - 24px) !important;
         max-height: 65vh !important;
         overflow-y: auto !important;
@@ -277,7 +274,6 @@
     return (clone.textContent || '').replace(/\s+/g, ' ').trim();
   }
 
-  // Build Top Glass Bar (4.A) and Bottom Glass Bar (4.B) while preserving Mobirise font styling, logo scale & width
   function buildSplitGlassNavbars() {
     if (document.getElementById(TOP_BAR_ID) && document.getElementById(BOTTOM_BAR_ID)) {
       document.documentElement.classList.add('rorabina-split-nav-ready');
@@ -295,17 +291,28 @@
     const brandHref = (sampleBrand && sampleBrand.getAttribute('href')) || 'index.html';
     const brandName = 'Rorabina';
 
-    let originalLogoHeight = 36;
+    // Preserve original rendered logo width & height (compensating for html zoom: 0.8 if needed)
+    let logoHeight = 0;
+    let logoWidth = 0;
     if (brandImg) {
       const rect = brandImg.getBoundingClientRect();
       const attrHeight = parseFloat(brandImg.getAttribute('height') || '');
+      const attrWidth = parseFloat(brandImg.getAttribute('width') || '');
       const compHeight = parseFloat(window.getComputedStyle(brandImg).height || '');
-      if (rect.height > 12) {
-        originalLogoHeight = Math.round(rect.height);
-      } else if (attrHeight > 12) {
-        originalLogoHeight = Math.round(attrHeight);
-      } else if (compHeight > 12) {
-        originalLogoHeight = Math.round(compHeight);
+      const compWidth = parseFloat(window.getComputedStyle(brandImg).width || '');
+      if (rect.height > 10) {
+        logoHeight = Math.round(rect.height / 0.8);
+      } else if (attrHeight > 10) {
+        logoHeight = Math.round(attrHeight);
+      } else if (compHeight > 10) {
+        logoHeight = Math.round(compHeight);
+      }
+      if (rect.width > 10) {
+        logoWidth = Math.round(rect.width / 0.8);
+      } else if (attrWidth > 10) {
+        logoWidth = Math.round(attrWidth);
+      } else if (compWidth > 10) {
+        logoWidth = Math.round(compWidth);
       }
     }
 
@@ -367,7 +374,12 @@
       const imgClone = document.createElement('img');
       imgClone.src = brandImg.getAttribute('src');
       imgClone.alt = brandName;
-      imgClone.style.setProperty('height', `${originalLogoHeight}px`, 'important');
+      if (logoHeight > 0) imgClone.style.setProperty('height', `${logoHeight}px`, 'important');
+      if (logoWidth > 0) {
+        imgClone.style.setProperty('width', `${logoWidth}px`, 'important');
+      } else {
+        imgClone.style.setProperty('width', 'auto', 'important');
+      }
       brandAnchor.appendChild(imgClone);
     }
     const nameSpan = document.createElement('span');
