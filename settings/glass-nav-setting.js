@@ -1,6 +1,9 @@
-// Standalone Web Setting: Frosted Glass Navbar, Hover-Bridged Dropdowns & Back-to-Top Circle
+// Standalone Web Setting: Split Top & Bottom Frosted Glass Navbar with Hover-Bridged Dropdown
 (function applyGlassNavSetting() {
   if (document.getElementById('glass-nav-setting-styles')) return;
+
+  const TOP_PILL_ID = 'glass-top-nav-pill';
+  const BOTTOM_PILL_ID = 'glass-bottom-nav-pill';
 
   const style = document.createElement('style');
   style.id = 'glass-nav-setting-styles';
@@ -8,10 +11,10 @@
     /* Keep the outer full-width Mobirise header/nav completely invisible even on hover */
     section[class*="menu"],
     header,
-    nav.navbar,
-    nav.navbar:hover,
-    nav.navbar.scrolled,
-    nav.navbar.opened {
+    nav.navbar:not(.glass-split-pill),
+    nav.navbar:not(.glass-split-pill):hover,
+    nav.navbar:not(.glass-split-pill).scrolled,
+    nav.navbar:not(.glass-split-pill).opened {
       background: transparent !important;
       background-color: transparent !important;
       box-shadow: none !important;
@@ -20,7 +23,11 @@
       -webkit-backdrop-filter: none !important;
     }
 
-    /* Pill container with subtle white borderline and soft ambient shadow */
+    html.glass-split-ready section[class*="menu"] .navbar {
+      display: none !important;
+    }
+
+    /* Pill container preserving original glass surface, subtle white borderline, and soft ambient shadow */
     .glass-nav-pill {
       position: relative !important;
       overflow: visible !important;
@@ -30,9 +37,7 @@
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
       border: 1px solid rgba(255, 255, 255, 0.28) !important;
-      box-shadow:
-        0 8px 28px rgba(0, 0, 0, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
       transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
     }
 
@@ -67,12 +72,91 @@
       border: none !important;
     }
 
+    /* Split Top Pill: Branding logo + branding text + Mobile App + More */
+    #${TOP_PILL_ID} {
+      position: fixed !important;
+      top: 12px !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      z-index: 1030 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      padding: 6px 20px !important;
+    }
+
+    #${TOP_PILL_ID} .glass-brand-group {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      text-decoration: none !important;
+      white-space: nowrap !important;
+    }
+
+    #${TOP_PILL_ID} .glass-brand-group img {
+      display: block !important;
+      max-width: none !important;
+    }
+
+    #${TOP_PILL_ID} .glass-top-right {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+    }
+
+    /* Split Bottom Pill: Menu icons + texts on Windows/desktop */
+    #${BOTTOM_PILL_ID} {
+      position: fixed !important;
+      bottom: 12px !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      z-index: 1030 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 6px 20px !important;
+    }
+
+    #${BOTTOM_PILL_ID} .glass-bottom-nav {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-evenly !important;
+      width: 100% !important;
+      gap: 8px !important;
+    }
+
+    .glass-nav-item {
+      position: relative !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      padding: 6px 12px !important;
+      border-radius: 999px !important;
+      text-decoration: none !important;
+      white-space: nowrap !important;
+      background: transparent !important;
+      border: none !important;
+      cursor: pointer !important;
+    }
+
+    .glass-nav-item .glass-item-icon {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      line-height: 1 !important;
+    }
+
     /* Matching high-transparency frosted glass with white borderline for dropdown menus */
     .glass-nav-pill .dropdown-menu,
     .glass-nav-pill .nav-item.dropdown .dropdown-menu,
-    .glass-nav-pill ul ul {
+    .glass-nav-pill ul ul,
+    .glass-more-dropdown {
       margin-top: 0 !important;
       top: 100% !important;
+      right: 0 !important;
+      left: auto !important;
       padding: 8px !important;
       border-radius: 20px !important;
       background: rgba(255, 255, 255, 0.04) !important;
@@ -80,14 +164,14 @@
       backdrop-filter: blur(16px) saturate(145%) !important;
       -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
       border: 1px solid rgba(255, 255, 255, 0.24) !important;
-      box-shadow:
-        0 12px 32px rgba(0, 0, 0, 0.20),
-        inset 0 1px 0 rgba(255, 255, 255, 0.30) !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.30) !important;
+      z-index: 1060 !important;
     }
 
     /* Invisible hover bridge above the dropdown so moving the cursor downward never closes the menu */
     .glass-nav-pill .dropdown-menu::before,
-    .glass-nav-pill ul ul::before {
+    .glass-nav-pill ul ul::before,
+    .glass-more-dropdown::before {
       content: "" !important;
       position: absolute !important;
       top: -14px !important;
@@ -97,83 +181,87 @@
       background: transparent !important;
     }
 
+    .glass-more-dropdown {
+      display: none;
+      position: absolute !important;
+      min-width: 190px !important;
+    }
+
+    .glass-more-wrapper.is-open .glass-more-dropdown {
+      display: block !important;
+    }
+
     /* Individual dropdown link hover highlight */
     .glass-nav-pill .dropdown-menu .dropdown-item,
-    .glass-nav-pill .dropdown-menu a {
+    .glass-nav-pill .dropdown-menu a,
+    .glass-more-dropdown a {
+      display: block !important;
       border-radius: 12px !important;
       padding: 8px 14px !important;
+      text-decoration: none !important;
       background: transparent !important;
       transition: background-color 0.2s ease, color 0.2s ease !important;
     }
 
     .glass-nav-pill .dropdown-menu .dropdown-item:hover,
-    .glass-nav-pill .dropdown-menu a:hover {
+    .glass-nav-pill .dropdown-menu a:hover,
+    .glass-more-dropdown a:hover {
       background: rgba(255, 255, 255, 0.12) !important;
     }
 
-    /* Matching Frosted Glass Effect on Back-to-Top Arrow Button (preserves Mobirise alignment & arrow) */
-    #scrollToTop,
-    .scrollToTop {
-      background: transparent !important;
-      background-color: transparent !important;
-      box-shadow: none !important;
-      border: none !important;
-    }
-
-    #scrollToTop a,
-    .scrollToTop a {
-      position: relative !important;
-      border-radius: 50% !important;
-      background: transparent !important;
-      background-color: transparent !important;
-      border: 1px solid rgba(255, 255, 255, 0.28) !important;
-      box-shadow:
-        0 8px 28px rgba(0, 0, 0, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
-      overflow: hidden !important;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
-    }
-
-    #scrollToTop a::before,
-    .scrollToTop a::before {
-      content: "" !important;
-      position: absolute !important;
-      inset: 0 !important;
-      border-radius: 50% !important;
-      background: rgba(255, 255, 255, 0.025) !important;
-      backdrop-filter: blur(14px) saturate(140%) !important;
-      -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
-      z-index: 0 !important;
-      pointer-events: none !important;
-      transition: background-color 0.25s ease !important;
-    }
-
-    #scrollToTop a:hover,
-    .scrollToTop a:hover {
-      border-color: rgba(255, 255, 255, 0.42) !important;
-    }
-
-    #scrollToTop a:hover::before,
-    .scrollToTop a:hover::before {
-      background: rgba(255, 255, 255, 0.05) !important;
-    }
-
-    /* Keep Mobirise's arrow icon/pseudo-element above the glass ::before layer without altering its positioning */
-    #scrollToTop a > *,
-    .scrollToTop a > *,
-    #scrollToTop a::after,
-    .scrollToTop a::after {
-      z-index: 1 !important;
+    /* Android / Narrow Screens: Show only menu icons in the bottom pill */
+    @media (max-width: 991.98px) {
+      #${BOTTOM_PILL_ID} .glass-item-text {
+        display: none !important;
+      }
     }
   `;
   document.head.appendChild(style);
 
-  function styleNavbarPill() {
-    let pill = document.querySelector('nav.navbar > .container, nav.navbar > .container-fluid');
+  function extractIcon(el) {
+    const icon = el.querySelector('[class*="mobi"], [class*="mbr-iconfont"], [class*="fa"], svg, i');
+    if (icon) {
+      const clone = icon.cloneNode(true);
+      clone.classList.add('glass-item-icon');
+      return clone.outerHTML;
+    }
+    const text = (el.textContent || '').trim();
+    const firstCode = text.codePointAt(0);
+    if (firstCode && firstCode > 0x2500) {
+      return `<span class="glass-item-icon">${String.fromCodePoint(firstCode)}</span>`;
+    }
+    return '<span class="glass-item-icon">•</span>';
+  }
 
+  function cleanText(el) {
+    const clone = el.cloneNode(true);
+    clone.querySelectorAll('[class*="mobi"], [class*="mbr-iconfont"], [class*="fa"], svg, i').forEach((n) => n.remove());
+    return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function copyTypography(source, target) {
+    if (!source || !target) return;
+    const cs = window.getComputedStyle(source);
+    if (cs.fontFamily) target.style.fontFamily = cs.fontFamily;
+    if (cs.fontSize) target.style.fontSize = cs.fontSize;
+    if (cs.fontWeight) target.style.fontWeight = cs.fontWeight;
+    if (cs.letterSpacing) target.style.letterSpacing = cs.letterSpacing;
+    if (cs.color) target.style.color = cs.color;
+  }
+
+  function styleNavbarPill() {
+    if (document.getElementById(TOP_PILL_ID) && document.getElementById(BOTTOM_PILL_ID)) {
+      document.documentElement.classList.add('glass-split-ready');
+      return;
+    }
+
+    const nav = document.querySelector('nav.navbar');
+    if (!nav) return;
+
+    let pill = document.querySelector('nav.navbar > .container, nav.navbar > .container-fluid');
     if (!pill) {
       const links = Array.from(document.querySelectorAll('a'));
-      const merchLink = links.find(a => a.textContent.trim() === 'Merch');
+      const merchLink = links.find((a) => a.textContent.trim() === 'Merch');
       if (merchLink) {
         let parent = merchLink.parentElement;
         while (parent && parent !== document.body) {
@@ -193,9 +281,170 @@
       }
     }
 
-    if (pill) {
-      pill.classList.add('glass-nav-pill');
+    const pillRect = pill ? pill.getBoundingClientRect() : null;
+    const pillWidth = pillRect && pillRect.width > 0 ? `${Math.round(pillRect.width)}px` : '100%';
+    const pillHeight = pillRect && pillRect.height > 0 ? `${Math.round(pillRect.height)}px` : 'auto';
+
+    const brandEl = nav.querySelector('.navbar-brand, a[href*="index.html"], a[href="/"]');
+    const brandImg = brandEl ? brandEl.querySelector('img') : null;
+    const brandHref = (brandEl && brandEl.getAttribute('href')) || 'index.html';
+    const brandName = 'Rorabina';
+
+    const sampleLink = nav.querySelector('.nav-link') || brandEl || nav;
+    const sampleDropItem = nav.querySelector('.dropdown-menu .dropdown-item, .dropdown-menu a') || sampleLink;
+
+    let mobileApp = null;
+    const bottomItems = [];
+    const moreItems = [];
+
+    const topItems = Array.from(nav.querySelectorAll('.navbar-nav > .nav-item, .navbar-nav > li'));
+    topItems.forEach((li) => {
+      const dropLinks = Array.from(li.querySelectorAll('.dropdown-menu a, .dropdown-item'));
+      const mainLink = li.querySelector(':scope > a.nav-link, :scope > a');
+      const label = cleanText(mainLink || li).toLowerCase();
+
+      if (dropLinks.length > 0 || label.includes('more')) {
+        dropLinks.forEach((a) => {
+          const text = cleanText(a);
+          const href = a.getAttribute('href');
+          if (text && href) moreItems.push({ text, href, sourceEl: a });
+        });
+        return;
+      }
+
+      if (!mainLink) return;
+      const text = cleanText(mainLink);
+      const href = mainLink.getAttribute('href') || '#';
+      const iconHtml = extractIcon(mainLink);
+
+      if (label.includes('mobile app')) {
+        mobileApp = { text, href, iconHtml, sourceEl: mainLink };
+      } else {
+        bottomItems.push({ text, href, iconHtml, sourceEl: mainLink });
+      }
+    });
+
+    // Top Glass Pill: Branding logo + branding text + Mobile App + More
+    const topPill = document.createElement('nav');
+    topPill.id = TOP_PILL_ID;
+    topPill.className = 'glass-nav-pill glass-split-pill';
+    topPill.style.width = pillWidth;
+    topPill.style.minHeight = pillHeight;
+
+    const brandGroup = document.createElement('a');
+    brandGroup.className = 'glass-brand-group';
+    brandGroup.href = brandHref;
+    copyTypography(brandEl || sampleLink, brandGroup);
+
+    if (brandImg && brandImg.getAttribute('src')) {
+      const imgClone = document.createElement('img');
+      imgClone.src = brandImg.getAttribute('src');
+      imgClone.alt = brandName;
+      const imgRect = brandImg.getBoundingClientRect();
+      if (imgRect.height > 0) imgClone.style.height = `${Math.round(imgRect.height)}px`;
+      if (imgRect.width > 0) imgClone.style.width = `${Math.round(imgRect.width)}px`;
+      brandGroup.appendChild(imgClone);
     }
+
+    const brandLabel = document.createElement('span');
+    brandLabel.textContent = brandName;
+    copyTypography(brandEl || sampleLink, brandLabel);
+    brandGroup.appendChild(brandLabel);
+    topPill.appendChild(brandGroup);
+
+    const topRight = document.createElement('div');
+    topRight.className = 'glass-top-right';
+
+    if (mobileApp) {
+      const appBtn = document.createElement('a');
+      appBtn.className = 'glass-nav-item';
+      appBtn.href = mobileApp.href;
+      copyTypography(mobileApp.sourceEl || sampleLink, appBtn);
+      appBtn.innerHTML = `<span class="glass-item-text">${mobileApp.text}</span>`;
+      topRight.appendChild(appBtn);
+    }
+
+    const moreWrapper = document.createElement('div');
+    moreWrapper.className = 'glass-more-wrapper';
+
+    const moreBtn = document.createElement('button');
+    moreBtn.type = 'button';
+    moreBtn.className = 'glass-nav-item';
+    copyTypography(sampleLink, moreBtn);
+    moreBtn.innerHTML = `<span class="glass-item-text">More ▾</span>`;
+
+    const moreDropdown = document.createElement('div');
+    moreDropdown.className = 'glass-more-dropdown';
+    moreItems.forEach((m) => {
+      const link = document.createElement('a');
+      link.href = m.href;
+      link.textContent = m.text;
+      copyTypography(m.sourceEl || sampleDropItem, link);
+      link.addEventListener('click', () => {
+        moreWrapper.classList.remove('is-open');
+      });
+      moreDropdown.appendChild(link);
+    });
+
+    let closeTimer = null;
+    const openMore = () => {
+      clearTimeout(closeTimer);
+      moreWrapper.classList.add('is-open');
+    };
+    const closeMoreDelayed = () => {
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(() => {
+        moreWrapper.classList.remove('is-open');
+      }, 200);
+    };
+
+    moreBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      moreWrapper.classList.toggle('is-open');
+    });
+    moreWrapper.addEventListener('mouseenter', openMore);
+    moreWrapper.addEventListener('mouseleave', closeMoreDelayed);
+    moreDropdown.addEventListener('mouseenter', openMore);
+    moreDropdown.addEventListener('mouseleave', closeMoreDelayed);
+
+    document.addEventListener('click', (e) => {
+      if (!moreWrapper.contains(e.target)) {
+        moreWrapper.classList.remove('is-open');
+      }
+    });
+
+    moreWrapper.appendChild(moreBtn);
+    moreWrapper.appendChild(moreDropdown);
+    topRight.appendChild(moreWrapper);
+    topPill.appendChild(topRight);
+
+    // Bottom Glass Pill: Menu icons + texts on Windows, icons only on Android
+    const bottomPill = document.createElement('nav');
+    bottomPill.id = BOTTOM_PILL_ID;
+    bottomPill.className = 'glass-nav-pill glass-split-pill';
+    bottomPill.style.width = pillWidth;
+    bottomPill.style.minHeight = pillHeight;
+
+    const bottomRow = document.createElement('div');
+    bottomRow.className = 'glass-bottom-nav';
+
+    bottomItems.forEach((item) => {
+      const link = document.createElement('a');
+      link.className = 'glass-nav-item';
+      link.href = item.href;
+      link.setAttribute('aria-label', item.text);
+      link.setAttribute('title', item.text);
+      copyTypography(item.sourceEl || sampleLink, link);
+      link.innerHTML = `${item.iconHtml}<span class="glass-item-text">${item.text}</span>`;
+      bottomRow.appendChild(link);
+    });
+
+    bottomPill.appendChild(bottomRow);
+
+    document.body.appendChild(topPill);
+    document.body.appendChild(bottomPill);
+    document.documentElement.classList.add('glass-split-ready');
   }
 
   if (document.readyState === 'loading') {
@@ -203,4 +452,5 @@
   } else {
     styleNavbarPill();
   }
+  window.addEventListener('load', styleNavbarPill);
 })();
