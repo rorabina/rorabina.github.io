@@ -314,33 +314,89 @@
     if (color) target.style.setProperty('color', color, 'important');
   }
 
-  function resolveDesktopBarWidth(nav) {
-    // Match the bounded width of the inner content container (.container) below the navbar
-    const containers = Array.from(
-      document.querySelectorAll('section:not([class*="menu"]) .container')
-    );
-    let contentWidth = 0;
-    containers.forEach((el) => {
+  function measureCardSpan(elements) {
+    let minLeft = Infinity;
+    let maxRight = -Infinity;
+    elements.forEach((el) => {
       const rect = el.getBoundingClientRect();
-      if (rect.width >= 480 && rect.width < window.innerWidth - 20 && rect.height > 20) {
-        if (contentWidth === 0 || rect.width < contentWidth) {
-          contentWidth = Math.round(rect.width);
-        }
+      if (rect.width > 40 && rect.height > 40) {
+        if (rect.left < minLeft) minLeft = rect.left;
+        if (rect.right > maxRight) maxRight = rect.right;
       }
     });
+    if (minLeft < Infinity && maxRight > minLeft) {
+      return maxRight - minLeft;
+    }
+    return 0;
+  }
 
-    if (contentWidth > 0) {
-      return `${contentWidth}px`;
+  function resolveDesktopBarWidth(nav) {
+    const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
+
+    // 1. Check section#header15-ht.header15 card span (e.g., .card-box, .content-wrap, or column wrapper)
+    const header15 = document.querySelector('section#header15-ht, section.header15');
+    if (header15) {
+      const h15Cards = Array.from(
+        header15.querySelectorAll('.card-box, .content-wrap, .card-wrapper, .row > [class*="col-"]')
+      );
+      const span = measureCardSpan(h15Cards);
+      if (span > 300) {
+        return `${Math.round(span / zoom)}px`;
+      }
     }
 
-    const navContainer = nav.querySelector(':scope > .container');
+    // 2. Check section#features04-ig (or any .features04 section) card grid outer span
+    const features04 = document.querySelector('section#features04-ig, section[class*="features04"]');
+    if (features04) {
+      const f04Cards = Array.from(
+        features04.querySelectorAll('.item-wrapper, .card-wrapper, .item.features-image, .row > .item')
+      );
+      const span = measureCardSpan(f04Cards);
+      if (span > 300) {
+        return `${Math.round(span / zoom)}px`;
+      }
+    }
+
+    // 3. Fallback across any other page's main content card/container span
+    const generalCards = Array.from(
+      document.querySelectorAll(
+        'section:not([class*="menu"]):not(.display-7) .item-wrapper, section:not([class*="menu"]):not(.display-7) .card-wrapper, section:not([class*="menu"]):not(.display-7) .card-box'
+      )
+    );
+    const generalSpan = measureCardSpan(generalCards);
+    if (generalSpan > 300) {
+      return `${Math.round(generalSpan / zoom)}px`;
+    }
+
+    const containers = Array.from(
+      document.querySelectorAll('section:not([class*="menu"]):not(.display-7) .container, section:not([class*="menu"]):not(.display-7) .container-fluid')
+    );
+    const containerSpan = measureCardSpan(containers);
+    if (containerSpan > 300) {
+      return `${Math.round(containerSpan / zoom)}px`;
+    }
+
+    const navContainer = nav ? nav.querySelector(':scope > .container, :scope > .container-fluid') : null;
     const navRect = navContainer ? navContainer.getBoundingClientRect() : null;
-    return navRect && navRect.width > 0 ? `${Math.round(navRect.width)}px` : '100%';
+    return navRect && navRect.width > 0 ? `${Math.round(navRect.width / zoom)}px` : '100%';
+  }
+
+  function syncDesktopBarWidths() {
+    if (window.innerWidth <= 991.98) return;
+    const nav = document.querySelector('nav.navbar');
+    const topPill = document.getElementById(TOP_PILL_ID);
+    const bottomPill = document.getElementById(BOTTOM_PILL_ID);
+    if (!topPill && !bottomPill) return;
+
+    const pillWidth = resolveDesktopBarWidth(nav);
+    if (topPill) topPill.style.setProperty('width', pillWidth, 'important');
+    if (bottomPill) bottomPill.style.setProperty('width', pillWidth, 'important');
   }
 
   function styleNavbarPill() {
     if (document.getElementById(TOP_PILL_ID) && document.getElementById(BOTTOM_PILL_ID)) {
       document.documentElement.classList.add('glass-split-ready');
+      syncDesktopBarWidths();
       return;
     }
 
@@ -501,6 +557,7 @@
     document.body.appendChild(topPill);
     document.body.appendChild(bottomPill);
     document.documentElement.classList.add('glass-split-ready');
+    syncDesktopBarWidths();
   }
 
   if (document.readyState === 'loading') {
@@ -508,5 +565,12 @@
   } else {
     styleNavbarPill();
   }
-  window.addEventListener('load', styleNavbarPill);
+
+  window.addEventListener('load', () => {
+    styleNavbarPill();
+    syncDesktopBarWidths();
+    setTimeout(syncDesktopBarWidths, 200);
+  });
+
+  window.addEventListener('resize', syncDesktopBarWidths);
 })();
