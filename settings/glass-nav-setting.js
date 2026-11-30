@@ -1,206 +1,116 @@
-// Standalone Web Setting: Frosted Glass Navbar, Hover-Bridged Dropdowns & Back-to-Top Circle
-(function applyGlassNavSetting() {
-  if (document.getElementById('glass-nav-setting-styles')) return;
+// Rorabina Bottom-Anchored Frosted Glass Navbar Setting
+(function applyBottomGlassNavSetting() {
+  if (window.location.pathname.startsWith('/app/')) return;
 
-  const style = document.createElement('style');
-  style.id = 'glass-nav-setting-styles';
-  style.textContent = `
-    /* Keep the outer full-width Mobirise header/nav completely invisible even on hover */
-    section[class*="menu"],
-    header,
-    nav.navbar,
-    nav.navbar:hover,
-    nav.navbar.scrolled,
-    nav.navbar.opened {
-      background: transparent !important;
-      background-color: transparent !important;
-      box-shadow: none !important;
-      border: none !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
+  const STYLE_ID = 'rorabina-bottom-glass-nav-style';
+
+  const css = `
+    /* Reserve breathing room at bottom so footer / attribution never sits hidden behind the bottom navbar */
+    body {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
-    /* Pill container with subtle white borderline and soft ambient shadow */
-    .glass-nav-pill {
-      position: relative !important;
-      overflow: visible !important;
+    /* Anchor Mobirise navbar to bottom of viewport while keeping floating pill styling */
+    section[class*="menu"] .navbar,
+    section[class*="menu"] .navbar.navbar-fixed-top,
+    section[class*="menu"] .navbar.navbar-expand-lg,
+    nav.navbar {
+      position: fixed !important;
+      top: auto !important;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      width: min(94vw, 960px) !important;
+      z-index: 1030 !important;
       border-radius: 999px !important;
       background: transparent !important;
       background-color: transparent !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
       border: 1px solid rgba(255, 255, 255, 0.28) !important;
-      box-shadow:
-        0 8px 28px rgba(0, 0, 0, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+      overflow: visible !important;
     }
 
-    .glass-nav-pill:hover {
-      border-color: rgba(255, 255, 255, 0.42) !important;
-    }
-
-    /* High-transparency frosted glass on ::before so background text shows through in soft blur */
-    .glass-nav-pill::before {
+    section[class*="menu"] .navbar::before,
+    nav.navbar::before {
       content: "" !important;
       position: absolute !important;
       inset: 0 !important;
-      border-radius: 999px !important;
-      background: rgba(255, 255, 255, 0.025) !important;
+      border-radius: inherit !important;
+      background: rgba(255, 255, 255, 0.04) !important;
       backdrop-filter: blur(14px) saturate(140%) !important;
       -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
       z-index: -1 !important;
       pointer-events: none !important;
-      transition: background-color 0.25s ease !important;
     }
 
-    .glass-nav-pill:hover::before {
-      background: rgba(255, 255, 255, 0.05) !important;
-    }
-
-    /* Keep inner link wrappers transparent so there's no double-box inside the pill */
-    .glass-nav-pill .navbar-collapse,
-    .glass-nav-pill .navbar-nav {
-      background: transparent !important;
-      background-color: transparent !important;
-      box-shadow: none !important;
-      border: none !important;
-    }
-
-    /* Matching high-transparency frosted glass with white borderline for dropdown menus */
-    .glass-nav-pill .dropdown-menu,
-    .glass-nav-pill .nav-item.dropdown .dropdown-menu,
-    .glass-nav-pill ul ul {
+    /* Open "More" dropdown upward above the bottom navbar */
+    section[class*="menu"] .dropdown-menu,
+    nav.navbar .dropdown-menu {
+      top: auto !important;
+      bottom: calc(100% + 12px) !important;
       margin-top: 0 !important;
-      top: 100% !important;
-      padding: 8px !important;
-      border-radius: 20px !important;
-      background: rgba(255, 255, 255, 0.04) !important;
-      background-color: rgba(255, 255, 255, 0.04) !important;
-      backdrop-filter: blur(16px) saturate(145%) !important;
-      -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
+      margin-bottom: 0 !important;
+      background: rgba(18, 22, 32, 0.88) !important;
+      backdrop-filter: blur(16px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
       border: 1px solid rgba(255, 255, 255, 0.24) !important;
-      box-shadow:
-        0 12px 32px rgba(0, 0, 0, 0.20),
-        inset 0 1px 0 rgba(255, 255, 255, 0.30) !important;
+      border-radius: 16px !important;
     }
 
-    /* Invisible hover bridge above the dropdown so moving the cursor downward never closes the menu */
-    .glass-nav-pill .dropdown-menu::before,
-    .glass-nav-pill ul ul::before {
-      content: "" !important;
-      position: absolute !important;
-      top: -14px !important;
-      left: 0 !important;
-      right: 0 !important;
-      height: 14px !important;
-      background: transparent !important;
-    }
+    /* Open collapsed mobile menu upward above the bottom pill on Android / narrow screens */
+    @media (max-width: 991.98px) {
+      section[class*="menu"] .navbar,
+      nav.navbar {
+        width: calc(100vw - 24px) !important;
+        border-radius: 24px !important;
+      }
 
-    /* Individual dropdown link hover highlight */
-    .glass-nav-pill .dropdown-menu .dropdown-item,
-    .glass-nav-pill .dropdown-menu a {
-      border-radius: 12px !important;
-      padding: 8px 14px !important;
-      background: transparent !important;
-      transition: background-color 0.2s ease, color 0.2s ease !important;
-    }
-
-    .glass-nav-pill .dropdown-menu .dropdown-item:hover,
-    .glass-nav-pill .dropdown-menu a:hover {
-      background: rgba(255, 255, 255, 0.12) !important;
-    }
-
-    /* Matching Frosted Glass Effect on Back-to-Top Arrow Button (preserves Mobirise alignment & arrow) */
-    #scrollToTop,
-    .scrollToTop {
-      background: transparent !important;
-      background-color: transparent !important;
-      box-shadow: none !important;
-      border: none !important;
-    }
-
-    #scrollToTop a,
-    .scrollToTop a {
-      position: relative !important;
-      border-radius: 50% !important;
-      background: transparent !important;
-      background-color: transparent !important;
-      border: 1px solid rgba(255, 255, 255, 0.28) !important;
-      box-shadow:
-        0 8px 28px rgba(0, 0, 0, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
-      overflow: hidden !important;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
-    }
-
-    #scrollToTop a::before,
-    .scrollToTop a::before {
-      content: "" !important;
-      position: absolute !important;
-      inset: 0 !important;
-      border-radius: 50% !important;
-      background: rgba(255, 255, 255, 0.025) !important;
-      backdrop-filter: blur(14px) saturate(140%) !important;
-      -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
-      z-index: 0 !important;
-      pointer-events: none !important;
-      transition: background-color 0.25s ease !important;
-    }
-
-    #scrollToTop a:hover,
-    .scrollToTop a:hover {
-      border-color: rgba(255, 255, 255, 0.42) !important;
-    }
-
-    #scrollToTop a:hover::before,
-    .scrollToTop a:hover::before {
-      background: rgba(255, 255, 255, 0.05) !important;
-    }
-
-    /* Keep Mobirise's arrow icon/pseudo-element above the glass ::before layer without altering its positioning */
-    #scrollToTop a > *,
-    .scrollToTop a > *,
-    #scrollToTop a::after,
-    .scrollToTop a::after {
-      z-index: 1 !important;
-    }
-  `;
-  document.head.appendChild(style);
-
-  function styleNavbarPill() {
-    let pill = document.querySelector('nav.navbar > .container, nav.navbar > .container-fluid');
-
-    if (!pill) {
-      const links = Array.from(document.querySelectorAll('a'));
-      const merchLink = links.find(a => a.textContent.trim() === 'Merch');
-      if (merchLink) {
-        let parent = merchLink.parentElement;
-        while (parent && parent !== document.body) {
-          const rect = parent.getBoundingClientRect();
-          if (
-            rect.width >= 480 &&
-            rect.width < window.innerWidth - 24 &&
-            rect.height >= 44 &&
-            rect.height <= 110 &&
-            rect.top < 120
-          ) {
-            pill = parent;
-            break;
-          }
-          parent = parent.parentElement;
-        }
+      section[class*="menu"] .navbar-collapse,
+      nav.navbar .navbar-collapse {
+        position: absolute !important;
+        bottom: calc(100% + 10px) !important;
+        left: 0 !important;
+        right: 0 !important;
+        max-height: 65vh !important;
+        overflow-y: auto !important;
+        padding: 14px 18px !important;
+        border-radius: 20px !important;
+        background: rgba(18, 22, 32, 0.92) !important;
+        backdrop-filter: blur(16px) saturate(140%) !important;
+        -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.24) !important;
       }
     }
+  `;
 
-    if (pill) {
-      pill.classList.add('glass-nav-pill');
-    }
+  function mountStyle() {
+    if (document.getElementById(STYLE_ID)) return;
+    const style = document.createElement('style');
+    style.id = STYLE_ID;
+    style.textContent = css;
+    (document.body || document.head).appendChild(style);
+  }
+
+  // Smooth scroll when clicking "Scroll to Top" links/buttons
+  function bindSmoothScrollTop() {
+    document.addEventListener('click', function (e) {
+      const target = e.target.closest('a[href="#top"], [data-scroll-top], .scroll-to-top-btn');
+      if (!target) return;
+      const text = (target.textContent || '').trim().toLowerCase();
+      if (target.getAttribute('href') === '#top' || text === 'scroll to top' || text === 'top') {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', styleNavbarPill);
+    document.addEventListener('DOMContentLoaded', function () {
+      mountStyle();
+      bindSmoothScrollTop();
+    });
   } else {
-    styleNavbarPill();
+    mountStyle();
+    bindSmoothScrollTop();
   }
 })();
