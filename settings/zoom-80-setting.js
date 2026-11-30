@@ -1,4 +1,4 @@
-// Standalone Web Setting: Uniform 80% Page Zoom & Right-Edge Flush Explore Carousel
+// Standalone Web Setting: Uniform 80% Page Zoom & Symmetric 3rd-to-8th Card Carousel Framing
 (function applyZoom80Setting() {
   // Skip standalone web utilities under /app/ so full-screen clocks/tools stay 1:1
   if (window.location.pathname.startsWith('/app/')) return;
@@ -97,13 +97,28 @@
       }
     }
 
-    /* Full-bleed "Explore More" viewport so the last card can reach the rightmost edge */
+    /* Full-bleed "Explore More" viewport with uniform spacing across all cards */
     section[class*="slider04"],
     section[class*="slider04"] .embla,
     section[class*="slider04"] .embla__viewport {
       width: 100% !important;
       max-width: 100% !important;
       margin-left: 0 !important;
+      margin-right: 0 !important;
+    }
+
+    section[class*="slider04"] .embla__container {
+      display: flex !important;
+      margin-left: 0 !important;
+      padding-left: 0 !important;
+    }
+
+    section[class*="slider04"] .embla__slide {
+      margin-left: 0 !important;
+      margin-right: 24px !important;
+    }
+
+    section[class*="slider04"] .embla__slide:last-child {
       margin-right: 0 !important;
     }
 
@@ -163,15 +178,20 @@
     }
   }
 
-  // Scale Embla's 0.8x zoom-compressed negative travel so the last card (Legal & Terms)
-  // reaches flush to the rightmost edge of the display with zero trailing gap
-  function syncExploreRightEdge() {
+  // Center the 3rd card (index 2) directly beneath "Explore More" at the start,
+  // and clamp scroll travel when the 8th card (index 7) reaches the exact same center position
+  function syncSymmetricExploreTrack() {
     const viewport = document.querySelector('section[class*="slider04"] .embla__viewport');
     const container = document.querySelector('section[class*="slider04"] .embla__container');
     if (!viewport || !container) return;
 
-    const applyRightFlush = () => {
-      if (container.dataset.zoomRightSync === '1') return;
+    const slides = container.querySelectorAll('.embla__slide');
+    const thirdSlide = slides[2];  // 3rd card (index 2)
+    const eighthSlide = slides[7]; // 8th card (index 7)
+    if (!thirdSlide || !eighthSlide) return;
+
+    const applySymmetricBounds = () => {
+      if (container.dataset.zoomCenterSync === '1') return;
       const raw = container.style.transform;
       if (!raw || !raw.includes('translate3d(')) return;
 
@@ -179,40 +199,48 @@
       if (!match) return;
 
       const emblaX = parseFloat(match[1]);
-      if (!Number.isFinite(emblaX) || emblaX >= 0) return;
+      if (!Number.isFinite(emblaX)) return;
 
-      const slides = container.querySelectorAll('.embla__slide');
-      const lastSlide = slides[slides.length - 1];
-      if (!lastSlide) return;
+      const viewportCenter = viewport.clientWidth / 2;
+      const thirdCardCenter = thirdSlide.offsetLeft + thirdSlide.offsetWidth / 2;
+      const eighthCardCenter = eighthSlide.offsetLeft + eighthSlide.offsetWidth / 2;
 
-      // Exact unzoomed distance required for the right edge of Legal & Terms to meet the right edge of the viewport
-      const trackEnd = lastSlide.offsetLeft + lastSlide.offsetWidth;
-      const exactRightFlush = Math.max(0, trackEnd - viewport.clientWidth);
-      if (exactRightFlush <= 0) return;
+      // Exact translateX that places the 3rd card directly under the centered "Explore More" title
+      const startCenterX = viewportCenter - thirdCardCenter;
+      // Exact translateX that places the 8th card directly under the centered "Explore More" title
+      const endCenterX = viewportCenter - eighthCardCenter;
 
-      // Embla computes its max negative travel at 0.8x (or 0.64x) of exactRightFlush; scale proportionally and clamp at exactRightFlush
-      const scaledX = Math.max(-exactRightFlush, emblaX / ZOOM_FACTOR);
-      const correctedX = Math.round(scaledX * 100) / 100;
+      // Map Embla's raw travel cleanly between [endCenterX, startCenterX]
+      // When Embla is at rest (emblaX === 0 or positive), anchor at startCenterX (3rd card centered)
+      let targetX = startCenterX + (emblaX / ZOOM_FACTOR);
 
+      if (targetX > startCenterX) {
+        targetX = startCenterX;
+      } else if (targetX < endCenterX) {
+        targetX = endCenterX;
+      }
+
+      const correctedX = Math.round(targetX * 100) / 100;
       const updated = raw.replace(/translate3d\(\s*[-\d.]+px\s*,/, `translate3d(${correctedX}px,`);
+
       if (updated !== raw) {
-        container.dataset.zoomRightSync = '1';
+        container.dataset.zoomCenterSync = '1';
         container.style.transform = updated;
-        container.dataset.zoomRightSync = '0';
+        container.dataset.zoomCenterSync = '0';
       }
     };
 
-    applyRightFlush();
-    if (container.dataset.zoomRightObserved !== '1') {
-      container.dataset.zoomRightObserved = '1';
-      const obs = new MutationObserver(applyRightFlush);
+    applySymmetricBounds();
+    if (container.dataset.zoomCenterObserved !== '1') {
+      container.dataset.zoomCenterObserved = '1';
+      const obs = new MutationObserver(applySymmetricBounds);
       obs.observe(container, { attributes: true, attributeFilter: ['style'] });
     }
   }
 
   function initAll() {
     mountStyleAtEnd();
-    syncExploreRightEdge();
+    syncSymmetricExploreTrack();
   }
 
   mountStyleAtEnd();
@@ -225,7 +253,8 @@
 
   window.addEventListener('load', () => {
     initAll();
-    setTimeout(syncExploreRightEdge, 150);
-    setTimeout(syncExploreRightEdge, 450);
+    setTimeout(syncSymmetricExploreTrack, 150);
+    setTimeout(syncSymmetricExploreTrack, 450);
   });
+  window.addEventListener('resize', syncSymmetricExploreTrack);
 })();
