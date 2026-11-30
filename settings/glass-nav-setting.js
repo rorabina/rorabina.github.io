@@ -322,14 +322,16 @@
 
   function resolveDesktopBarWidth(nav) {
     const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
+    const maxAllowedWidth = window.innerWidth - 24;
 
-    // 1. Measure visible card/content boxes inside main page sections (excluding nav menus & footer/display-7)
+    // 1. Measure visible card/content boxes & rows inside main content sections (including full-screen blocks)
     const contentBlocks = Array.from(
       document.querySelectorAll(
         'section:not([class*="menu"]):not([class*="footer"]):not(.display-7) .item-wrapper, ' +
         'section:not([class*="menu"]):not([class*="footer"]):not(.display-7) .card-wrapper, ' +
         'section:not([class*="menu"]):not([class*="footer"]):not(.display-7) .card-box, ' +
-        'section:not([class*="menu"]):not([class*="footer"]):not(.display-7) .content-wrap'
+        'section:not([class*="menu"]):not([class*="footer"]):not(.display-7) .content-wrap, ' +
+        'section:not([class*="menu"]):not([class*="footer"]):not(.display-7) .row'
       )
     ).filter((el) => {
       const style = window.getComputedStyle(el);
@@ -337,9 +339,9 @@
       return (
         style.display !== 'none' &&
         style.visibility !== 'hidden' &&
-        rect.width > 40 &&
+        rect.width >= 300 &&
         rect.height > 40 &&
-        rect.width < window.innerWidth - 16
+        rect.width <= maxAllowedWidth
       );
     });
 
@@ -348,19 +350,21 @@
       let maxRight = -Infinity;
       contentBlocks.forEach((el) => {
         const rect = el.getBoundingClientRect();
-        if (rect.left < minLeft) minLeft = rect.left;
-        if (rect.right > maxRight) maxRight = rect.right;
+        if (rect.left >= 0 && rect.left < minLeft) minLeft = rect.left;
+        if (rect.right <= window.innerWidth && rect.right > maxRight) maxRight = rect.right;
       });
       if (minLeft < Infinity && maxRight > minLeft) {
-        return `${Math.round((maxRight - minLeft) / zoom)}px`;
+        const span = Math.min(maxRight - minLeft, maxAllowedWidth);
+        return `${Math.round(span / zoom)}px`;
       }
     }
 
-    // 2. Fallback to the bounded width of visible content containers on the page
+    // 2. Fallback to the widest visible content container on the page (handles full-screen blocks cleanly)
     const containers = Array.from(
       document.querySelectorAll(
         'section:not([class*="menu"]):not([class*="footer"]):not(.display-7) .container, ' +
-        'section:not([class*="menu"]):not([class*="footer"]):not(.display-7) .container-fluid'
+        'section:not([class*="menu"]):not([class*="footer"]):not(.display-7) .container-fluid, ' +
+        'section.mbr-fullscreen:not([class*="menu"]):not([class*="footer"]):not(.display-7)'
       )
     ).filter((el) => {
       const style = window.getComputedStyle(el);
@@ -369,8 +373,7 @@
         style.display !== 'none' &&
         style.visibility !== 'hidden' &&
         rect.width >= 480 &&
-        rect.width < window.innerWidth - 16 &&
-        rect.height > 30
+        rect.height > 40
       );
     });
 
@@ -378,8 +381,9 @@
       let targetWidth = 0;
       containers.forEach((el) => {
         const rect = el.getBoundingClientRect();
-        if (rect.width > targetWidth) {
-          targetWidth = Math.round(rect.width);
+        const effectiveWidth = Math.min(rect.width, maxAllowedWidth);
+        if (effectiveWidth > targetWidth) {
+          targetWidth = Math.round(effectiveWidth);
         }
       });
       if (targetWidth > 0) {
@@ -390,7 +394,7 @@
     // 3. Final fallback to the original navbar container
     const navContainer = nav ? nav.querySelector(':scope > .container, :scope > .container-fluid') : null;
     const navRect = navContainer ? navContainer.getBoundingClientRect() : null;
-    return navRect && navRect.width > 0 ? `${Math.round(navRect.width / zoom)}px` : '100%';
+    return navRect && navRect.width > 0 ? `${Math.round(Math.min(navRect.width, maxAllowedWidth) / zoom)}px` : '100%';
   }
 
   function syncDesktopBarWidths() {
