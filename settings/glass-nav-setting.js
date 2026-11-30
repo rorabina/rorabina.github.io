@@ -93,9 +93,14 @@
       white-space: nowrap !important;
     }
 
+    /* Keep brand logo strictly circular even if replaced with a square logo */
     #${TOP_PILL_ID} .glass-brand-group img {
       display: block !important;
+      aspect-ratio: 1 / 1 !important;
+      object-fit: cover !important;
+      border-radius: 50% !important;
       max-width: none !important;
+      flex-shrink: 0 !important;
     }
 
     #${TOP_PILL_ID} .glass-top-right {
@@ -209,8 +214,14 @@
       background: rgba(255, 255, 255, 0.12) !important;
     }
 
-    /* Android / Narrow Screens: Show only menu icons in the bottom pill */
+    /* Android / Narrow Screens: Match original bar width and preserve icon-only bottom navigation */
     @media (max-width: 991.98px) {
+      #${TOP_PILL_ID},
+      #${BOTTOM_PILL_ID} {
+        width: calc(100% - 24px) !important;
+        max-width: none !important;
+      }
+
       #${BOTTOM_PILL_ID} .glass-item-text {
         display: none !important;
       }
@@ -239,14 +250,32 @@
     return (clone.textContent || '').replace(/\s+/g, ' ').trim();
   }
 
-  function copyTypography(source, target) {
-    if (!source || !target) return;
-    const cs = window.getComputedStyle(source);
-    if (cs.fontFamily) target.style.fontFamily = cs.fontFamily;
-    if (cs.fontSize) target.style.fontSize = cs.fontSize;
-    if (cs.fontWeight) target.style.fontWeight = cs.fontWeight;
-    if (cs.letterSpacing) target.style.letterSpacing = cs.letterSpacing;
-    if (cs.color) target.style.color = cs.color;
+  function isBlackOrDefaultColor(color) {
+    if (!color) return true;
+    const normalized = color.replace(/\s+/g, '').toLowerCase();
+    return normalized === 'rgb(0,0,0)' || normalized === 'rgba(0,0,0,1)' || normalized === '#000' || normalized === '#000000';
+  }
+
+  function copyTypography(source, target, fallbackSource) {
+    if (!target) return;
+    const primaryCs = source ? window.getComputedStyle(source) : null;
+    const fallbackCs = fallbackSource ? window.getComputedStyle(fallbackSource) : null;
+
+    const fontFamily = (primaryCs && primaryCs.fontFamily) || (fallbackCs && fallbackCs.fontFamily) || '';
+    const fontSize = (primaryCs && primaryCs.fontSize) || (fallbackCs && fallbackCs.fontSize) || '';
+    const fontWeight = (primaryCs && primaryCs.fontWeight) || (fallbackCs && fallbackCs.fontWeight) || '';
+    const letterSpacing = (primaryCs && primaryCs.letterSpacing) || (fallbackCs && fallbackCs.letterSpacing) || '';
+
+    let color = primaryCs ? primaryCs.color : '';
+    if (isBlackOrDefaultColor(color) && fallbackCs && !isBlackOrDefaultColor(fallbackCs.color)) {
+      color = fallbackCs.color;
+    }
+
+    if (fontFamily) target.style.setProperty('font-family', fontFamily, 'important');
+    if (fontSize) target.style.setProperty('font-size', fontSize, 'important');
+    if (fontWeight) target.style.setProperty('font-weight', fontWeight, 'important');
+    if (letterSpacing) target.style.setProperty('letter-spacing', letterSpacing, 'important');
+    if (color) target.style.setProperty('color', color, 'important');
   }
 
   function styleNavbarPill() {
@@ -291,6 +320,7 @@
     const brandName = 'Rorabina';
 
     const sampleLink = nav.querySelector('.nav-link') || brandEl || nav;
+    const brandTextSource = (brandEl && brandEl.querySelector('span, a')) || brandEl || sampleLink;
     const sampleDropItem = nav.querySelector('.dropdown-menu .dropdown-item, .dropdown-menu a') || sampleLink;
 
     let mobileApp = null;
@@ -334,21 +364,22 @@
     const brandGroup = document.createElement('a');
     brandGroup.className = 'glass-brand-group';
     brandGroup.href = brandHref;
-    copyTypography(brandEl || sampleLink, brandGroup);
+    copyTypography(brandTextSource, brandGroup, sampleLink);
 
     if (brandImg && brandImg.getAttribute('src')) {
       const imgClone = document.createElement('img');
       imgClone.src = brandImg.getAttribute('src');
       imgClone.alt = brandName;
       const imgRect = brandImg.getBoundingClientRect();
-      if (imgRect.height > 0) imgClone.style.height = `${Math.round(imgRect.height)}px`;
-      if (imgRect.width > 0) imgClone.style.width = `${Math.round(imgRect.width)}px`;
+      const size = Math.max(Math.round(imgRect.height || 0), Math.round(imgRect.width || 0)) || 36;
+      imgClone.style.setProperty('width', `${size}px`, 'important');
+      imgClone.style.setProperty('height', `${size}px`, 'important');
       brandGroup.appendChild(imgClone);
     }
 
     const brandLabel = document.createElement('span');
     brandLabel.textContent = brandName;
-    copyTypography(brandEl || sampleLink, brandLabel);
+    copyTypography(brandTextSource, brandLabel, sampleLink);
     brandGroup.appendChild(brandLabel);
     topPill.appendChild(brandGroup);
 
@@ -359,7 +390,7 @@
       const appBtn = document.createElement('a');
       appBtn.className = 'glass-nav-item';
       appBtn.href = mobileApp.href;
-      copyTypography(mobileApp.sourceEl || sampleLink, appBtn);
+      copyTypography(mobileApp.sourceEl, appBtn, sampleLink);
       appBtn.innerHTML = `<span class="glass-item-text">${mobileApp.text}</span>`;
       topRight.appendChild(appBtn);
     }
@@ -370,7 +401,7 @@
     const moreBtn = document.createElement('button');
     moreBtn.type = 'button';
     moreBtn.className = 'glass-nav-item';
-    copyTypography(sampleLink, moreBtn);
+    copyTypography(sampleLink, moreBtn, brandTextSource);
     moreBtn.innerHTML = `<span class="glass-item-text">More ▾</span>`;
 
     const moreDropdown = document.createElement('div');
@@ -379,7 +410,7 @@
       const link = document.createElement('a');
       link.href = m.href;
       link.textContent = m.text;
-      copyTypography(m.sourceEl || sampleDropItem, link);
+      copyTypography(m.sourceEl, link, sampleDropItem);
       link.addEventListener('click', () => {
         moreWrapper.classList.remove('is-open');
       });
@@ -435,7 +466,7 @@
       link.href = item.href;
       link.setAttribute('aria-label', item.text);
       link.setAttribute('title', item.text);
-      copyTypography(item.sourceEl || sampleLink, link);
+      copyTypography(item.sourceEl, link, sampleLink);
       link.innerHTML = `${item.iconHtml}<span class="glass-item-text">${item.text}</span>`;
       bottomRow.appendChild(link);
     });
