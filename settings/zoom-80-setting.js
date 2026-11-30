@@ -1,4 +1,4 @@
-// Standalone Web Setting: Uniform 80% Page Zoom & Wide-Viewport Carousel / Slider Framing
+// Standalone Web Setting: Uniform 80% Page Zoom & Section-Specific Layout Preservation
 (function applyZoom80Setting() {
   if (document.getElementById('zoom-80-setting-styles')) return;
 
@@ -29,38 +29,35 @@
       min-height: 125vh !important;
     }
 
-    /* Keep slider03-hp sized cleanly without grey letterboxing bars */
+    /* Preserve full uncropped background media & zero letterboxing on section#slider03-hp.slider3 */
     section#slider03-hp,
     section#slider03-hp.slider3 {
       min-height: 0 !important;
+      height: auto !important;
       padding-top: 0 !important;
       padding-bottom: 0 !important;
       background-color: #000000 !important;
     }
 
-    /* Prevent wide-viewport cropping on section#slider03-hp ("For Heehaw") when sidebar is closed */
-    @media (min-width: 1200px) {
-      section#slider03-hp .carousel-item,
-      section#slider03-hp .carousel-item .item-wrapper,
-      section#slider03-hp .carousel-item img {
-        min-height: clamp(560px, 46vw, 880px) !important;
-        object-fit: cover !important;
-        object-position: center 30% !important;
-      }
+    section#slider03-hp .carousel-inner,
+    section#slider03-hp .carousel-item,
+    section#slider03-hp .carousel-item .item-wrapper {
+      min-height: 0 !important;
+      height: auto !important;
     }
 
-    /* Prevent gap between Legal & Terms and Merch in "Explore More" carousel on wide/full viewports */
-    section[class*="slider04"] .embla,
-    section[class*="slider04"] .embla__viewport,
-    section[class*="features"] .embla,
-    section[class*="features"] .embla__viewport {
-      max-width: 1480px !important;
-      margin-left: auto !important;
-      margin-right: auto !important;
-      overflow: hidden !important;
+    section#slider03-hp .carousel-item img,
+    section#slider03-hp .carousel-item .mbr-background-img {
+      display: block !important;
+      width: 100% !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      object-fit: contain !important;
+      object-position: center center !important;
     }
 
-    /* Desktop (>= 992px): Align "For Heehaw" text & button with inner text/button of Countdown card */
+    /* Desktop (>= 992px): Align section#slider03-hp.slider3 caption edges with inner card edges */
     @media (min-width: 992px) {
       section#slider03-hp .carousel-item .container-fluid,
       section#slider03-hp .carousel-item .container,
@@ -100,6 +97,48 @@
       section#slider03-hp .carousel-caption {
         max-width: 960px !important;
       }
+    }
+
+    /* Keep "Explore More" carousel full-bleed at 1:1 scale (0.8 * 1.25 = 1) so cards span edge-to-edge without loop gaps */
+    section[class*="slider04"] {
+      zoom: 1.25 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: clip !important;
+    }
+
+    section[class*="slider04"] .embla,
+    section[class*="slider04"] .embla__viewport {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+    }
+
+    /* Apply exact frosted glass effect (matching navbar & back-to-top button) to "Explore More" arrow buttons */
+    section[class*="slider04"] .embla__button,
+    section[class*="slider04"] .embla__button--prev,
+    section[class*="slider04"] .embla__button--next {
+      background: rgba(255, 255, 255, 0.025) !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+      backdrop-filter: blur(14px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+      color: #ffffff !important;
+      opacity: 1 !important;
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease !important;
+    }
+
+    section[class*="slider04"] .embla__button:hover,
+    section[class*="slider04"] .embla__button--prev:hover,
+    section[class*="slider04"] .embla__button--next:hover {
+      background: rgba(255, 255, 255, 0.05) !important;
+      border-color: rgba(255, 255, 255, 0.42) !important;
+    }
+
+    section[class*="slider04"] .embla__button .mobi-mbri,
+    section[class*="slider04"] .embla__button span {
+      color: #ffffff !important;
     }
 
     /* Prevent Mobirise scroll-reveal / parallax under zoom: 0.8 from hiding lower section & footer contents */
