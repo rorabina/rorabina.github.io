@@ -1,4 +1,4 @@
-// Standalone Web Setting: Uniform 80% Page Zoom & Desktop/Android Responsive Alignment
+// Standalone Web Setting: Uniform 80% Page Zoom & Wide-Viewport Carousel / Slider Framing
 (function applyZoom80Setting() {
   if (document.getElementById('zoom-80-setting-styles')) return;
 
@@ -36,6 +36,28 @@
       padding-top: 0 !important;
       padding-bottom: 0 !important;
       background-color: #000000 !important;
+    }
+
+    /* Prevent wide-viewport cropping on section#slider03-hp ("For Heehaw") when sidebar is closed */
+    @media (min-width: 1200px) {
+      section#slider03-hp .carousel-item,
+      section#slider03-hp .carousel-item .item-wrapper,
+      section#slider03-hp .carousel-item img {
+        min-height: clamp(560px, 46vw, 880px) !important;
+        object-fit: cover !important;
+        object-position: center 30% !important;
+      }
+    }
+
+    /* Prevent gap between Legal & Terms and Merch in "Explore More" carousel on wide/full viewports */
+    section[class*="slider04"] .embla,
+    section[class*="slider04"] .embla__viewport,
+    section[class*="features"] .embla,
+    section[class*="features"] .embla__viewport {
+      max-width: 1480px !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      overflow: hidden !important;
     }
 
     /* Desktop (>= 992px): Align "For Heehaw" text & button with inner text/button of Countdown card */
