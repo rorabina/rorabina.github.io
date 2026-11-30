@@ -1,4 +1,4 @@
-// Rorabina Split Top & Bottom Frosted Glass Navbar + Page-End Color Match
+// Rorabina Split Top & Bottom Frosted Glass Navbar Setting
 (function applySplitGlassNavSetting() {
   if (window.location.pathname.startsWith('/app/')) return;
 
@@ -7,18 +7,25 @@
   const BOTTOM_BAR_ID = 'rorabina-bottom-glass-bar';
 
   const css = `
-    /* Minimal top/bottom clearance without pushing an extra band at the top or covering Mobirise attribution */
+    /* Keep top edge flush with first section; reserve compact bottom space for the bottom bar */
     body {
-      padding-top: calc(12px + env(safe-area-inset-top, 0px)) !important;
-      padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+      padding-top: 0 !important;
+      margin-top: 0 !important;
+      padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
-    /* Hide original Mobirise navbar once split into Top (4.A) and Bottom (4.B) glass bars */
-    html.rorabina-split-nav-ready section[class*="menu"] .navbar,
-    html.rorabina-split-nav-ready nav.navbar:not(.rorabina-glass-pill) {
+    html.rorabina-split-nav-ready section[class*="menu"] {
       display: none !important;
-      visibility: hidden !important;
-      pointer-events: none !important;
+      height: 0 !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+    }
+
+    /* Prevent unintended gap above the first visible content section */
+    html.rorabina-split-nav-ready body > section:not([class*="menu"]):first-of-type {
+      margin-top: 0 !important;
     }
 
     /* Shared frosted glass pill styling (single layer, locked at horizontal center without slide transition) */
@@ -31,9 +38,9 @@
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
-      gap: 8px !important;
-      min-height: 48px !important;
-      padding: 6px 14px !important;
+      gap: 10px !important;
+      min-height: 54px !important;
+      padding: 8px 22px !important;
       border-radius: 999px !important;
       background: rgba(255, 255, 255, 0.05) !important;
       background-color: rgba(255, 255, 255, 0.05) !important;
@@ -54,34 +61,36 @@
     #${TOP_BAR_ID} {
       top: calc(14px + env(safe-area-inset-top, 0px)) !important;
       bottom: auto !important;
-      width: min(94vw, 1140px) !important;
+      width: calc(100% - 48px) !important;
+      max-width: 1320px !important;
     }
 
     #${TOP_BAR_ID} .rorabina-brand-group {
       display: inline-flex !important;
       align-items: center !important;
-      gap: 10px !important;
+      gap: 12px !important;
       white-space: nowrap !important;
       flex-shrink: 0 !important;
       text-decoration: none !important;
     }
 
     #${TOP_BAR_ID} .rorabina-brand-group img {
-      height: 30px !important;
       width: auto !important;
+      max-width: none !important;
       border-radius: 6px !important;
       display: block !important;
+      flex-shrink: 0 !important;
     }
 
     #${TOP_BAR_ID} .rorabina-brand-text {
       white-space: nowrap !important;
-      font-weight: 600 !important;
+      display: inline-block !important;
     }
 
     #${TOP_BAR_ID} .rorabina-top-actions {
       display: inline-flex !important;
       align-items: center !important;
-      gap: 6px !important;
+      gap: 8px !important;
       flex-shrink: 0 !important;
     }
 
@@ -89,7 +98,8 @@
     #${BOTTOM_BAR_ID} {
       top: auto !important;
       bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
-      width: min(94vw, 960px) !important;
+      width: calc(100% - 48px) !important;
+      max-width: 1320px !important;
       justify-content: center !important;
     }
 
@@ -100,7 +110,7 @@
       align-items: center !important;
       justify-content: space-evenly !important;
       width: 100% !important;
-      gap: 6px !important;
+      gap: 8px !important;
     }
 
     .rorabina-nav-btn {
@@ -109,7 +119,7 @@
       align-items: center !important;
       justify-content: center !important;
       gap: 6px !important;
-      padding: 8px 12px !important;
+      padding: 8px 14px !important;
       min-height: 38px !important;
       border-radius: 999px !important;
       white-space: nowrap !important;
@@ -147,9 +157,9 @@
     .rorabina-more-menu {
       display: none;
       position: fixed !important;
-      top: calc(70px + env(safe-area-inset-top, 0px)) !important;
+      top: calc(74px + env(safe-area-inset-top, 0px)) !important;
       bottom: auto !important;
-      right: max(12px, calc((100vw - min(94vw, 1140px)) / 2 + 12px)) !important;
+      right: 24px !important;
       left: auto !important;
       min-width: 196px !important;
       padding: 8px 6px !important;
@@ -167,10 +177,10 @@
     .rorabina-more-menu::before {
       content: "" !important;
       position: fixed !important;
-      top: calc(54px + env(safe-area-inset-top, 0px)) !important;
-      right: max(12px, calc((100vw - min(94vw, 1140px)) / 2)) !important;
+      top: calc(56px + env(safe-area-inset-top, 0px)) !important;
+      right: 24px !important;
       width: 210px !important;
-      height: 20px !important;
+      height: 22px !important;
       background: transparent !important;
       pointer-events: auto !important;
     }
@@ -195,13 +205,13 @@
     /* Android / Narrow Screens (< 992px): Keep brand & Mobile App/More at top, icons-only on bottom bar, and reliable tap targets */
     @media (max-width: 991.98px) {
       #${TOP_BAR_ID} {
-        width: calc(100vw - 24px) !important;
+        width: calc(100% - 24px) !important;
         max-width: 460px !important;
         padding: 6px 12px !important;
       }
 
       #${BOTTOM_BAR_ID} {
-        width: calc(100vw - 24px) !important;
+        width: calc(100% - 24px) !important;
         max-width: 460px !important;
         padding: 6px 10px !important;
       }
@@ -237,72 +247,13 @@
     (document.head || document.documentElement).appendChild(style);
   }
 
-  function isOpaqueColor(color) {
-    return Boolean(color && color !== 'transparent' && color !== 'rgba(0, 0, 0, 0)');
-  }
-
-  // Match the Mobirise dynamic link block / bottom area to the last block's background color
-  function matchBottomBandToLastSection() {
-    const sections = Array.from(document.querySelectorAll('section, footer')).filter((el) => {
-      if (el.closest('section[class*="menu"]')) return false;
-      if (el.classList.contains('rorabina-glass-pill')) return false;
-      const rect = el.getBoundingClientRect();
-      return rect.height > 20;
-    });
-    const lastEl = sections[sections.length - 1];
-    if (!lastEl) return;
-
-    let bg = '';
-    const candidates = [lastEl, ...Array.from(lastEl.querySelectorAll('*')).reverse()];
-    for (const node of candidates) {
-      const color = window.getComputedStyle(node).backgroundColor;
-      if (isOpaqueColor(color)) {
-        bg = color;
-        break;
-      }
-    }
-
-    if (!bg) {
-      let curr = lastEl.parentElement;
-      while (curr && curr !== document.documentElement) {
-        const color = window.getComputedStyle(curr).backgroundColor;
-        if (isOpaqueColor(color)) {
-          bg = color;
-          break;
-        }
-        curr = curr.parentElement;
-      }
-    }
-
-    if (!bg) return;
-
-    document.documentElement.style.setProperty('background-color', bg, 'important');
-    document.body.style.setProperty('background-color', bg, 'important');
-
-    // Also match the Mobirise attribution block / wrapper directly below the last section
-    const attrLink = document.querySelector('a[href*="mobirise.com"]');
-    if (attrLink) {
-      let attrContainer = attrLink.parentElement;
-      while (attrContainer && attrContainer !== document.body && attrContainer.offsetHeight < 220) {
-        attrContainer.style.setProperty('background-color', bg, 'important');
-        attrContainer = attrContainer.parentElement;
-      }
-    }
-  }
-
-  function copyMobiriseTypography(sourceNav, targetEl, fallbackSelector) {
-    const sample =
-      sourceNav.querySelector(fallbackSelector) ||
-      sourceNav.querySelector('.nav-link') ||
-      sourceNav.querySelector('.navbar-brand') ||
-      sourceNav;
-    if (!sample) return;
-
-    const cs = window.getComputedStyle(sample);
-    if (cs.fontFamily) targetEl.style.fontFamily = cs.fontFamily;
-    if (cs.fontWeight) targetEl.style.fontWeight = cs.fontWeight;
-    if (cs.letterSpacing) targetEl.style.letterSpacing = cs.letterSpacing;
-    if (cs.color) targetEl.style.color = cs.color;
+  function applyLinkTypography(el, sampleStyle) {
+    if (!el || !sampleStyle) return;
+    el.style.setProperty('font-family', sampleStyle.fontFamily, 'important');
+    el.style.setProperty('font-size', sampleStyle.fontSize, 'important');
+    el.style.setProperty('font-weight', sampleStyle.fontWeight, 'important');
+    el.style.setProperty('letter-spacing', sampleStyle.letterSpacing, 'important');
+    el.style.setProperty('color', sampleStyle.color, 'important');
   }
 
   function extractIconHtml(linkEl) {
@@ -326,7 +277,7 @@
     return (clone.textContent || '').replace(/\s+/g, ' ').trim();
   }
 
-  // Build Top Glass Bar (4.A) and Bottom Glass Bar (4.B) while preserving Mobirise font styling & colors
+  // Build Top Glass Bar (4.A) and Bottom Glass Bar (4.B) while preserving Mobirise font styling, logo scale & width
   function buildSplitGlassNavbars() {
     if (document.getElementById(TOP_BAR_ID) && document.getElementById(BOTTOM_BAR_ID)) {
       document.documentElement.classList.add('rorabina-split-nav-ready');
@@ -339,11 +290,24 @@
     const sampleLink = sourceNav.querySelector('.nav-link');
     const sampleLinkStyle = sampleLink ? window.getComputedStyle(sampleLink) : null;
     const sampleBrand = sourceNav.querySelector('.navbar-brand, a[href*="index.html"], a[href="/"]');
-    const sampleBrandStyle = sampleBrand ? window.getComputedStyle(sampleBrand) : null;
 
     const brandImg = sampleBrand ? sampleBrand.querySelector('img') : null;
     const brandHref = (sampleBrand && sampleBrand.getAttribute('href')) || 'index.html';
     const brandName = 'Rorabina';
+
+    let originalLogoHeight = 36;
+    if (brandImg) {
+      const rect = brandImg.getBoundingClientRect();
+      const attrHeight = parseFloat(brandImg.getAttribute('height') || '');
+      const compHeight = parseFloat(window.getComputedStyle(brandImg).height || '');
+      if (rect.height > 12) {
+        originalLogoHeight = Math.round(rect.height);
+      } else if (attrHeight > 12) {
+        originalLogoHeight = Math.round(attrHeight);
+      } else if (compHeight > 12) {
+        originalLogoHeight = Math.round(compHeight);
+      }
+    }
 
     const navItems = Array.from(sourceNav.querySelectorAll('.navbar-nav > .nav-item, .navbar-nav > li'));
     let mobileAppItem = null;
@@ -387,31 +351,29 @@
       });
     }
 
-    // Create Top Bar (4.A)
     const topBar = document.createElement('nav');
     topBar.id = TOP_BAR_ID;
     topBar.className = 'rorabina-glass-pill';
     topBar.setAttribute('aria-label', 'Primary Top Bar');
-    copyMobiriseTypography(sourceNav, topBar, '.nav-link');
+    if (sampleLinkStyle) {
+      topBar.style.setProperty('font-family', sampleLinkStyle.fontFamily, 'important');
+      topBar.style.setProperty('color', sampleLinkStyle.color, 'important');
+    }
 
     const brandAnchor = document.createElement('a');
     brandAnchor.className = 'rorabina-brand-group';
     brandAnchor.href = brandHref;
-    if (sampleBrandStyle) {
-      brandAnchor.style.fontFamily = sampleBrandStyle.fontFamily;
-      brandAnchor.style.fontSize = sampleBrandStyle.fontSize;
-      brandAnchor.style.fontWeight = sampleBrandStyle.fontWeight;
-      brandAnchor.style.color = sampleBrandStyle.color;
-    }
     if (brandImg && brandImg.getAttribute('src')) {
       const imgClone = document.createElement('img');
       imgClone.src = brandImg.getAttribute('src');
       imgClone.alt = brandName;
+      imgClone.style.setProperty('height', `${originalLogoHeight}px`, 'important');
       brandAnchor.appendChild(imgClone);
     }
     const nameSpan = document.createElement('span');
     nameSpan.className = 'rorabina-brand-text';
     nameSpan.textContent = brandName;
+    applyLinkTypography(nameSpan, sampleLinkStyle);
     brandAnchor.appendChild(nameSpan);
     topBar.appendChild(brandAnchor);
 
@@ -422,12 +384,7 @@
       const appLink = document.createElement('a');
       appLink.className = 'rorabina-nav-btn';
       appLink.href = mobileAppItem.href;
-      if (sampleLinkStyle) {
-        appLink.style.fontFamily = sampleLinkStyle.fontFamily;
-        appLink.style.fontSize = sampleLinkStyle.fontSize;
-        appLink.style.fontWeight = sampleLinkStyle.fontWeight;
-        appLink.style.color = sampleLinkStyle.color;
-      }
+      applyLinkTypography(appLink, sampleLinkStyle);
       appLink.innerHTML = `<span class="rorabina-label">${mobileAppItem.text}</span>`;
       topActions.appendChild(appLink);
     }
@@ -439,12 +396,7 @@
     moreBtn.type = 'button';
     moreBtn.className = 'rorabina-nav-btn';
     moreBtn.setAttribute('aria-expanded', 'false');
-    if (sampleLinkStyle) {
-      moreBtn.style.fontFamily = sampleLinkStyle.fontFamily;
-      moreBtn.style.fontSize = sampleLinkStyle.fontSize;
-      moreBtn.style.fontWeight = sampleLinkStyle.fontWeight;
-      moreBtn.style.color = sampleLinkStyle.color;
-    }
+    applyLinkTypography(moreBtn, sampleLinkStyle);
     moreBtn.innerHTML = `<span class="rorabina-label">More ▾</span>`;
 
     const dropdownPanel = document.createElement('div');
@@ -457,12 +409,7 @@
       const link = document.createElement('a');
       link.href = entry.href;
       link.textContent = entry.text;
-      if (sampleDropStyle) {
-        link.style.fontFamily = sampleDropStyle.fontFamily;
-        link.style.fontSize = sampleDropStyle.fontSize;
-        link.style.fontWeight = sampleDropStyle.fontWeight;
-        link.style.color = sampleDropStyle.color;
-      }
+      applyLinkTypography(link, sampleDropStyle);
       link.addEventListener('click', () => {
         moreWrap.classList.remove('is-open');
         moreBtn.setAttribute('aria-expanded', 'false');
@@ -509,12 +456,14 @@
     topActions.appendChild(moreWrap);
     topBar.appendChild(topActions);
 
-    // Create Bottom Bar (4.B)
     const bottomBar = document.createElement('nav');
     bottomBar.id = BOTTOM_BAR_ID;
     bottomBar.className = 'rorabina-glass-pill';
     bottomBar.setAttribute('aria-label', 'Bottom Navigation Bar');
-    copyMobiriseTypography(sourceNav, bottomBar, '.nav-link');
+    if (sampleLinkStyle) {
+      bottomBar.style.setProperty('font-family', sampleLinkStyle.fontFamily, 'important');
+      bottomBar.style.setProperty('color', sampleLinkStyle.color, 'important');
+    }
 
     const bottomList = document.createElement('div');
     bottomList.className = 'rorabina-bottom-items';
@@ -525,12 +474,7 @@
       btn.href = item.href;
       btn.setAttribute('aria-label', item.text);
       btn.setAttribute('title', item.text);
-      if (sampleLinkStyle) {
-        btn.style.fontFamily = sampleLinkStyle.fontFamily;
-        btn.style.fontSize = sampleLinkStyle.fontSize;
-        btn.style.fontWeight = sampleLinkStyle.fontWeight;
-        btn.style.color = sampleLinkStyle.color;
-      }
+      applyLinkTypography(btn, sampleLinkStyle);
       btn.innerHTML = `${item.iconHtml}<span class="rorabina-label">${item.text}</span>`;
 
       if (item.text.toLowerCase().includes('back to top') || item.href === '#top') {
@@ -550,22 +494,13 @@
     document.documentElement.classList.add('rorabina-split-nav-ready');
   }
 
-  function init() {
-    mountStyle();
-    buildSplitGlassNavbars();
-    matchBottomBandToLastSection();
-  }
-
   mountStyle();
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', buildSplitGlassNavbars);
   } else {
-    init();
+    buildSplitGlassNavbars();
   }
 
-  window.addEventListener('load', () => {
-    init();
-    setTimeout(matchBottomBandToLastSection, 150);
-  });
+  window.addEventListener('load', buildSplitGlassNavbars);
 })();
