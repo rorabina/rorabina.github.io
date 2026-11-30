@@ -86,10 +86,25 @@ document.addEventListener("DOMContentLoaded", function () {
     return 48;
   }
 
-  // Anchor subtitle at the bottom of the hero box while keeping right-side alignment
+  // Compute upward offset so the PST / timestamp line clears the bottom glass nav bar
+  function computeUpwardBottomOffset() {
+    const zoomScale = parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1;
+    const bottomBar = document.getElementById('glass-bottom-nav-pill') || document.getElementById('rorabina-bottom-glass-bar');
+    if (bottomBar) {
+      const barRect = bottomBar.getBoundingClientRect();
+      if (barRect.height > 0) {
+        const unzoomedHeight = barRect.height / zoomScale;
+        return Math.max(115, Math.round(unzoomedHeight + 36));
+      }
+    }
+    return 115;
+  }
+
+  // Anchor subtitle higher above the bottom of the hero box while keeping right-side alignment
   function placeSubtitleAtBottom() {
     const heroRect = heroSection.getBoundingClientRect();
     const rightOffset = computeAlignedRightOffset(heroRect);
+    const bottomOffset = computeUpwardBottomOffset();
     const allElements = heroSection.querySelectorAll('*');
 
     allElements.forEach(el => {
@@ -100,12 +115,11 @@ document.addEventListener("DOMContentLoaded", function () {
             if (targetBlock.parentNode !== heroSection) {
               heroSection.appendChild(targetBlock);
             }
-
             targetBlock.style.setProperty('position', 'absolute', 'important');
             targetBlock.style.setProperty('right', `${rightOffset}px`, 'important');
             targetBlock.style.setProperty('left', 'auto', 'important');
             targetBlock.style.setProperty('top', 'auto', 'important');
-            targetBlock.style.setProperty('bottom', '60px', 'important');
+            targetBlock.style.setProperty('bottom', `${bottomOffset}px`, 'important');
             targetBlock.style.setProperty('transform', 'none', 'important');
             targetBlock.style.setProperty('margin', '0', 'important');
             targetBlock.style.setProperty('z-index', '5', 'important');
@@ -118,6 +132,7 @@ document.addEventListener("DOMContentLoaded", function () {
   window.addEventListener('load', function () {
     placeSubtitleAtBottom();
     requestAnimationFrame(placeSubtitleAtBottom);
+    setTimeout(placeSubtitleAtBottom, 200);
   });
   window.addEventListener('resize', placeSubtitleAtBottom);
 
@@ -141,7 +156,6 @@ document.addEventListener("DOMContentLoaded", function () {
     for (let i = 0; i <= chunkIndex; i++) {
       let chunk = activeSentence[i];
       let textContent = chunk.bold ? `<span style="font-weight: bold;">${chunk.text}</span>` : chunk.text;
-
       if (i === chunkIndex && chunkIndex > 0) {
         html += `<span class="rorabina-new-word">${textContent}</span>`;
       } else {
@@ -153,7 +167,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function runAnimation() {
     const activeSentence = currentSentenceIndex === 0 ? sentence1 : sentence2;
-
     if (currentChunkIndex < activeSentence.length) {
       headerElement.innerHTML = renderSentenceWithGranularFade(activeSentence, currentChunkIndex);
       currentChunkIndex++;
@@ -161,15 +174,12 @@ document.addEventListener("DOMContentLoaded", function () {
     } else {
       setTimeout(() => {
         headerElement.style.opacity = "0";
-
         setTimeout(() => {
           currentChunkIndex = 0;
           currentSentenceIndex = currentSentenceIndex === 0 ? 1 : 0;
           const nextSentence = currentSentenceIndex === 0 ? sentence1 : sentence2;
-
           headerElement.innerHTML = nextSentence[0].bold ? `<span style="font-weight: bold;">${nextSentence[0].text}</span>` : nextSentence[0].text;
           headerElement.style.opacity = "1";
-
           currentChunkIndex = 1;
           setTimeout(runAnimation, 1400);
         }, 500);
