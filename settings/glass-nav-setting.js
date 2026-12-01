@@ -164,12 +164,13 @@
     .glass-nav-pill .dropdown-menu,
     .glass-nav-pill .nav-item.dropdown .dropdown-menu,
     .glass-nav-pill ul ul,
-    .split-more-dropdown {
-      margin-top: 6px !important;
+    .split-more-dropdown,
+    .split-download-dropdown {
+      margin-top: 8px !important;
       top: 100% !important;
       right: 0 !important;
       left: auto !important;
-      padding: 8px !important;
+      padding: 12px !important;
       border-radius: 20px !important;
       background: rgba(255, 255, 255, 0.04) !important;
       background-color: rgba(255, 255, 255, 0.04) !important;
@@ -187,6 +188,24 @@
     }
 
     .split-more-wrapper.is-open .split-more-dropdown {
+      display: block !important;
+    }
+
+    .split-download-wrapper {
+      position: relative !important;
+      display: inline-flex !important;
+      align-items: center !important;
+    }
+
+    .split-download-dropdown {
+      display: none;
+      position: absolute !important;
+      min-width: 280px !important;
+      max-width: 340px !important;
+      white-space: normal !important;
+    }
+
+    .split-download-wrapper.is-open .split-download-dropdown {
       display: block !important;
     }
 
@@ -268,6 +287,7 @@
     if (document.getElementById(TOP_BAR_ID) && document.getElementById(BOTTOM_BAR_ID)) {
       document.documentElement.classList.add('split-nav-ready');
       window.splitNavSizeSync?.();
+      window.rorabinaOfflineDialog?.bindHost?.();
       return;
     }
 
@@ -284,6 +304,7 @@
     const sampleDropItem = nav.querySelector('.dropdown-menu .dropdown-item, .dropdown-menu a') || sampleLink;
 
     let mobileApp = null;
+    let offlineTrigger = null;
     const bottomItems = [];
     const moreItems = [];
 
@@ -311,6 +332,8 @@
 
       if (label.includes('mobile app')) {
         mobileApp = item;
+      } else if (label.includes('save offline') || label.includes('offline')) {
+        offlineTrigger = item;
       } else {
         bottomItems.push(item);
       }
@@ -351,6 +374,47 @@
       topRight.appendChild(appBtn);
     }
 
+    // Icon-only offline cache toggle directly to the left of the hamburger menu
+    const downloadWrapper = document.createElement('div');
+    downloadWrapper.className = 'split-download-wrapper';
+    downloadWrapper.id = 'split-download-wrapper';
+
+    const downloadBtn = document.createElement('button');
+    downloadBtn.type = 'button';
+    downloadBtn.id = 'split-download-toggle-btn';
+    downloadBtn.className = 'split-nav-item';
+    downloadBtn.setAttribute('aria-label', offlineTrigger?.text || 'Save Offline');
+    downloadBtn.setAttribute('title', offlineTrigger?.text || 'Save Offline');
+    downloadBtn.setAttribute('aria-expanded', 'false');
+    copyTypography(offlineTrigger?.sourceEl || sampleLink, downloadBtn, sampleLink);
+    downloadBtn.innerHTML = offlineTrigger?.iconHtml || '<span class="split-item-icon">⬇</span>';
+
+    const downloadDropdown = document.createElement('div');
+    downloadDropdown.id = 'split-download-dropdown';
+    downloadDropdown.className = 'split-download-dropdown';
+    copyTypography(sampleDropItem || sampleLink, downloadDropdown, sampleLink);
+
+    downloadBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const willOpen = !downloadWrapper.classList.contains('is-open');
+      document.querySelectorAll('.split-more-wrapper.is-open').forEach((w) => w.classList.remove('is-open'));
+      downloadWrapper.classList.toggle('is-open', willOpen);
+      downloadBtn.setAttribute('aria-expanded', String(willOpen));
+      if (willOpen) window.rorabinaOfflineDialog?.onOpen?.();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!downloadWrapper.contains(e.target)) {
+        downloadWrapper.classList.remove('is-open');
+        downloadBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    downloadWrapper.appendChild(downloadBtn);
+    downloadWrapper.appendChild(downloadDropdown);
+    topRight.appendChild(downloadWrapper);
+
     const moreWrapper = document.createElement('div');
     moreWrapper.className = 'split-more-wrapper';
 
@@ -379,6 +443,8 @@
     const toggleMore = (e) => {
       e.preventDefault();
       e.stopPropagation();
+      downloadWrapper.classList.remove('is-open');
+      downloadBtn.setAttribute('aria-expanded', 'false');
       const isOpen = moreWrapper.classList.toggle('is-open');
       moreBtn.setAttribute('aria-expanded', String(isOpen));
     };
@@ -418,6 +484,7 @@
     document.body.appendChild(bottomBar);
     document.documentElement.classList.add('split-nav-ready');
     window.splitNavSizeSync?.();
+    window.rorabinaOfflineDialog?.bindHost?.();
   }
 
   if (document.readyState === 'loading') {
