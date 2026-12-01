@@ -2,18 +2,18 @@
 (function applyGlassNavSetting() {
   if (document.getElementById('glass-nav-setting-styles')) return;
 
-  const TOP_PILL_ID = 'glass-top-nav-pill';
-  const BOTTOM_PILL_ID = 'glass-bottom-nav-pill';
+  const TOP_BAR_ID = 'split-top-nav-bar';
+  const BOTTOM_BAR_ID = 'split-bottom-nav-bar';
 
   const style = document.createElement('style');
   style.id = 'glass-nav-setting-styles';
   style.textContent = `
     section[class*="menu"],
     header,
-    nav.navbar:not(.glass-split-pill),
-    nav.navbar:not(.glass-split-pill):hover,
-    nav.navbar:not(.glass-split-pill).scrolled,
-    nav.navbar:not(.glass-split-pill).opened {
+    nav.navbar:not(.split-nav-pill),
+    nav.navbar:not(.split-nav-pill):hover,
+    nav.navbar:not(.split-nav-pill).scrolled,
+    nav.navbar:not(.split-nav-pill).opened {
       background: transparent !important;
       background-color: transparent !important;
       box-shadow: none !important;
@@ -22,7 +22,7 @@
       -webkit-backdrop-filter: none !important;
     }
 
-    html.glass-split-ready section[class*="menu"] .navbar {
+    html.split-nav-ready section[class*="menu"] .navbar {
       display: none !important;
     }
 
@@ -68,7 +68,7 @@
       border: none !important;
     }
 
-    #${TOP_PILL_ID} {
+    #${TOP_BAR_ID} {
       position: fixed !important;
       top: 14px !important;
       left: 50% !important;
@@ -77,11 +77,9 @@
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
-      min-height: 78px !important;
-      padding: 14px 28px !important;
     }
 
-    #${TOP_PILL_ID} .glass-brand-group {
+    #${TOP_BAR_ID} .split-brand-group {
       display: inline-flex !important;
       align-items: center !important;
       gap: 12px !important;
@@ -89,24 +87,21 @@
       white-space: nowrap !important;
     }
 
-    #${TOP_PILL_ID} .glass-brand-group img {
+    #${TOP_BAR_ID} .split-brand-group img {
       display: block !important;
-      height: 46px !important;
-      width: auto !important;
-      max-width: none !important;
       border-radius: 0 !important;
       flex-shrink: 0 !important;
     }
 
-    #${TOP_PILL_ID} .glass-brand-text,
-    #${TOP_PILL_ID} .glass-top-right {
+    #${TOP_BAR_ID} .split-brand-text,
+    #${TOP_BAR_ID} .split-top-right {
       display: inline-flex !important;
       align-items: center !important;
       gap: 10px !important;
       white-space: nowrap !important;
     }
 
-    #${BOTTOM_PILL_ID} {
+    #${BOTTOM_BAR_ID} {
       position: fixed !important;
       bottom: 14px !important;
       left: 50% !important;
@@ -115,11 +110,9 @@
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
-      min-height: 78px !important;
-      padding: 14px 28px !important;
     }
 
-    #${BOTTOM_PILL_ID} .glass-bottom-nav {
+    #${BOTTOM_BAR_ID} .split-bottom-nav {
       display: flex !important;
       flex-direction: row !important;
       align-items: center !important;
@@ -128,7 +121,7 @@
       gap: 10px !important;
     }
 
-    .glass-nav-item {
+    .split-nav-item {
       position: relative !important;
       display: inline-flex !important;
       align-items: center !important;
@@ -145,32 +138,23 @@
       -webkit-tap-highlight-color: transparent !important;
     }
 
-    .glass-nav-item .glass-item-icon {
+    .split-nav-item .split-item-icon {
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
       line-height: 1 !important;
     }
 
-    #${BOTTOM_PILL_ID} .glass-nav-item .glass-item-icon,
-    #${BOTTOM_PILL_ID} .glass-nav-item .glass-item-icon * {
-      font-size: 20px !important;
-    }
-
-    .glass-mobirise-burger {
+    .split-mobirise-burger {
       display: inline-flex !important;
       flex-direction: column !important;
       align-items: center !important;
       justify-content: center !important;
       gap: 5px !important;
-      width: 26px !important;
-      height: 24px !important;
     }
 
-    .glass-mobirise-burger span {
+    .split-mobirise-burger span {
       display: block !important;
-      width: 22px !important;
-      height: 2.5px !important;
       border-radius: 999px !important;
       background-color: currentColor !important;
       opacity: 1 !important;
@@ -180,7 +164,7 @@
     .glass-nav-pill .dropdown-menu,
     .glass-nav-pill .nav-item.dropdown .dropdown-menu,
     .glass-nav-pill ul ul,
-    .glass-more-dropdown {
+    .split-more-dropdown {
       margin-top: 6px !important;
       top: 100% !important;
       right: 0 !important;
@@ -196,19 +180,19 @@
       z-index: 1060 !important;
     }
 
-    .glass-more-dropdown {
+    .split-more-dropdown {
       display: none;
       position: absolute !important;
       min-width: 190px !important;
     }
 
-    .glass-more-wrapper.is-open .glass-more-dropdown {
+    .split-more-wrapper.is-open .split-more-dropdown {
       display: block !important;
     }
 
     .glass-nav-pill .dropdown-menu .dropdown-item,
     .glass-nav-pill .dropdown-menu a,
-    .glass-more-dropdown a {
+    .split-more-dropdown a {
       display: block !important;
       border-radius: 12px !important;
       padding: 8px 14px !important;
@@ -219,36 +203,8 @@
 
     .glass-nav-pill .dropdown-menu .dropdown-item:hover,
     .glass-nav-pill .dropdown-menu a:hover,
-    .glass-more-dropdown a:hover {
+    .split-more-dropdown a:hover {
       background: rgba(255, 255, 255, 0.12) !important;
-    }
-
-    @media (max-width: 991.98px) {
-      #${TOP_PILL_ID},
-      #${BOTTOM_PILL_ID} {
-        width: calc(100% - 24px) !important;
-        max-width: none !important;
-        min-height: 66px !important;
-        padding: 10px 18px !important;
-      }
-
-      #${TOP_PILL_ID} .glass-brand-group img {
-        height: 40px !important;
-        width: auto !important;
-        margin-top: 0 !important;
-        margin-bottom: 0 !important;
-      }
-
-      #${BOTTOM_PILL_ID} .glass-item-text {
-        display: none !important;
-      }
-
-      #${BOTTOM_PILL_ID} .glass-nav-item .glass-item-icon,
-      #${BOTTOM_PILL_ID} .glass-nav-item .glass-item-icon * {
-        font-size: 24px !important;
-        width: 24px !important;
-        height: 24px !important;
-      }
     }
   `;
   document.head.appendChild(style);
@@ -257,15 +213,15 @@
     const icon = el.querySelector('[class*="mobi"], [class*="mbr-iconfont"], [class*="fa"], svg, i');
     if (icon) {
       const clone = icon.cloneNode(true);
-      clone.classList.add('glass-item-icon');
+      clone.classList.add('split-item-icon');
       return clone.outerHTML;
     }
     const text = (el.textContent || '').trim();
     const firstCode = text.codePointAt(0);
     if (firstCode && firstCode > 0x2500) {
-      return `<span class="glass-item-icon">${String.fromCodePoint(firstCode)}</span>`;
+      return `<span class="split-item-icon">${String.fromCodePoint(firstCode)}</span>`;
     }
-    return '<span class="glass-item-icon">•</span>';
+    return '<span class="split-item-icon">•</span>';
   }
 
   function cleanText(el) {
@@ -309,9 +265,9 @@
   }
 
   function styleNavbarPill() {
-    if (document.getElementById(TOP_PILL_ID) && document.getElementById(BOTTOM_PILL_ID)) {
-      document.documentElement.classList.add('glass-split-ready');
-      window.glassNavWidthSync?.();
+    if (document.getElementById(TOP_BAR_ID) && document.getElementById(BOTTOM_BAR_ID)) {
+      document.documentElement.classList.add('split-nav-ready');
+      window.splitNavSizeSync?.();
       return;
     }
 
@@ -360,12 +316,12 @@
       }
     });
 
-    const topPill = document.createElement('nav');
-    topPill.id = TOP_PILL_ID;
-    topPill.className = 'glass-nav-pill glass-split-pill';
+    const topBar = document.createElement('nav');
+    topBar.id = TOP_BAR_ID;
+    topBar.className = 'glass-nav-pill split-nav-pill';
 
     const brandGroup = document.createElement('a');
-    brandGroup.className = 'glass-brand-group';
+    brandGroup.className = 'split-brand-group';
     brandGroup.href = brandHref;
     copyTypography(brandTextSource, brandGroup, sampleLink);
 
@@ -373,42 +329,41 @@
       const imgClone = document.createElement('img');
       imgClone.src = brandImg.getAttribute('src');
       imgClone.alt = brandName;
-      imgClone.style.setProperty('width', 'auto', 'important');
       brandGroup.appendChild(imgClone);
     }
 
     const brandLabel = document.createElement('span');
-    brandLabel.className = 'glass-brand-text';
+    brandLabel.className = 'split-brand-text';
     brandLabel.textContent = brandName;
     copyTypography(sampleLink, brandLabel, brandTextSource);
     brandGroup.appendChild(brandLabel);
-    topPill.appendChild(brandGroup);
+    topBar.appendChild(brandGroup);
 
     const topRight = document.createElement('div');
-    topRight.className = 'glass-top-right';
+    topRight.className = 'split-top-right';
 
     if (mobileApp) {
       const appBtn = document.createElement('a');
-      appBtn.className = 'glass-nav-item';
+      appBtn.className = 'split-nav-item';
       appBtn.href = mobileApp.href;
       copyTypography(mobileApp.sourceEl, appBtn, sampleLink);
-      appBtn.innerHTML = `<span class="glass-item-text">${mobileApp.text}</span>`;
+      appBtn.innerHTML = `<span class="split-item-text">${mobileApp.text}</span>`;
       topRight.appendChild(appBtn);
     }
 
     const moreWrapper = document.createElement('div');
-    moreWrapper.className = 'glass-more-wrapper';
+    moreWrapper.className = 'split-more-wrapper';
 
     const moreBtn = document.createElement('button');
     moreBtn.type = 'button';
-    moreBtn.className = 'glass-nav-item';
+    moreBtn.className = 'split-nav-item';
     moreBtn.setAttribute('aria-label', 'More menu');
     moreBtn.setAttribute('aria-expanded', 'false');
     copyTypography(sampleLink, moreBtn, brandTextSource);
-    moreBtn.innerHTML = `<span class="glass-mobirise-burger" aria-hidden="true"><span></span><span></span><span></span></span>`;
+    moreBtn.innerHTML = `<span class="split-mobirise-burger" aria-hidden="true"><span></span><span></span><span></span></span>`;
 
     const moreDropdown = document.createElement('div');
-    moreDropdown.className = 'glass-more-dropdown';
+    moreDropdown.className = 'split-more-dropdown';
     moreItems.forEach((m) => {
       const link = document.createElement('a');
       link.href = m.href;
@@ -439,30 +394,30 @@
     moreWrapper.appendChild(moreBtn);
     moreWrapper.appendChild(moreDropdown);
     topRight.appendChild(moreWrapper);
-    topPill.appendChild(topRight);
+    topBar.appendChild(topRight);
 
-    const bottomPill = document.createElement('nav');
-    bottomPill.id = BOTTOM_PILL_ID;
-    bottomPill.className = 'glass-nav-pill glass-split-pill';
+    const bottomBar = document.createElement('nav');
+    bottomBar.id = BOTTOM_BAR_ID;
+    bottomBar.className = 'glass-nav-pill split-nav-pill';
 
     const bottomRow = document.createElement('div');
-    bottomRow.className = 'glass-bottom-nav';
+    bottomRow.className = 'split-bottom-nav';
     bottomItems.forEach((item) => {
       const link = document.createElement('a');
-      link.className = 'glass-nav-item';
+      link.className = 'split-nav-item';
       link.href = item.href;
       link.setAttribute('aria-label', item.text);
       link.setAttribute('title', item.text);
       copyTypography(item.sourceEl, link, sampleLink);
-      link.innerHTML = `${item.iconHtml}<span class="glass-item-text">${item.text}</span>`;
+      link.innerHTML = `${item.iconHtml}<span class="split-item-text">${item.text}</span>`;
       bottomRow.appendChild(link);
     });
-    bottomPill.appendChild(bottomRow);
+    bottomBar.appendChild(bottomRow);
 
-    document.body.appendChild(topPill);
-    document.body.appendChild(bottomPill);
-    document.documentElement.classList.add('glass-split-ready');
-    window.glassNavWidthSync?.();
+    document.body.appendChild(topBar);
+    document.body.appendChild(bottomBar);
+    document.documentElement.classList.add('split-nav-ready');
+    window.splitNavSizeSync?.();
   }
 
   if (document.readyState === 'loading') {
