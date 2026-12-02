@@ -1,6 +1,7 @@
 /**
  * Rorabina Precision Animated Header Setting
  * - Leaves Title 2 completely untouched at its Mobirise-configured position and default font size.
+ * - Keeps horizontal alignment fixed and prevents earlier lines from shifting vertically when new text/lines appear.
  * - Moves the timestamp subtitle to the bottom of the hero box while keeping its right-side alignment
  *   aligned with the inner right text edge of the rightmost visible feature card ("Travelogues...").
  * - Accounts for CSS zoom (e.g. zoom: 0.8) and horizontal carousel card offsets so alignment stays exact.
@@ -26,17 +27,27 @@ document.addEventListener("DOMContentLoaded", function () {
     heroSection.style.position = 'relative';
   }
 
-  // Inject CSS solely for the granular word fade animation
+  // Lock fixed horizontal alignment and prevent vertical line-shift when new words/lines render
+  headerElement.style.setProperty('text-align', 'left', 'important');
+  if (headerElement.parentElement) {
+    headerElement.parentElement.style.setProperty('text-align', 'left', 'important');
+  }
+
+  // Inject CSS solely for the granular word fade animation with stable inline baseline
   if (!document.getElementById("rorabina-word-fade-style")) {
     const style = document.createElement("style");
     style.id = "rorabina-word-fade-style";
     style.innerHTML = `
+      .mbr-section-title {
+        text-align: left !important;
+      }
       @keyframes fadeInNewWord {
-        from { opacity: 0; transform: translateY(4px); }
-        to { opacity: 1; transform: translateY(0); }
+        from { opacity: 0; }
+        to { opacity: 1; }
       }
       .rorabina-new-word {
-        display: inline-block;
+        display: inline;
+        vertical-align: baseline;
         animation: fadeInNewWord 0.6s ease-out forwards;
       }
     `;
