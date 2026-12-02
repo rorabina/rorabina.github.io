@@ -2,53 +2,45 @@
 (function managePwaState() {
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
   if (!isStandalone) return;
-
   const isIndex = (p) => !p || p === '/' || p.endsWith('/index.html') || p.endsWith('index.html');
-
   const savePage = () => {
     const p = window.location.pathname;
     if (isIndex(p)) localStorage.removeItem('pwa_last_page');
     else if (p) localStorage.setItem('pwa_last_page', p);
   };
-
   const restorePage = () => {
     const cur = window.location.pathname;
     const last = localStorage.getItem('pwa_last_page');
     if (isIndex(cur) && last && !isIndex(last)) window.location.replace(last);
   };
-
   savePage();
   restorePage();
-
   document.addEventListener('DOMContentLoaded', () => {
-    document
-      .querySelectorAll('a[href="/"], a[href$="index.html"], .navbar-brand, a.nav-link[href*="index"]')
-      .forEach((el) => {
-        el.addEventListener('click', () => localStorage.removeItem('pwa_last_page'));
-      });
+    document.querySelectorAll('a[href="/"], a[href$="index.html"], .navbar-brand, a.nav-link[href*="index"]').forEach((el) => {
+      el.addEventListener('click', () => localStorage.removeItem('pwa_last_page'));
+    });
   });
-
-  document.addEventListener('visibilitychange', () =>
-    document.visibilityState === 'visible' ? restorePage() : savePage()
-  );
+  document.addEventListener('visibilitychange', () => (document.visibilityState === 'visible' ? restorePage() : savePage()));
   window.addEventListener('pageshow', restorePage);
 })();
 
-// 2. Service Worker Opt-In Registration, Live Byte Progress & Minimizable Prompt
+// 2. Service Worker Yes/No Opt-In & Update Confirmation + Accurate Bundle Size + Top-Bar Dropdown
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     const OPT_IN_KEY = 'pwa_offline_opt_in';
-    const MINIMIZED_KEY = 'pwa_offline_minimized';
+    const SEEN_VERSION_KEY = 'pwa_seen_bundle_version';
     const APP_CACHE_NAME = 'rorabina-web-utilities-app';
 
-    let barContainer = document.getElementById('pwa-cache-status');
     let checkInterval = null;
     let manifestFiles = {};
     let measuredSizes = {};
-    let initialBundleBytes = Number(window.__PWA_BUNDLE_BYTES__) || 0;
+    let manifestTotalBytes = Number(window.__PWA_BUNDLE_BYTES__) || 0;
+    let bundleVersion = '';
     let totalCount = 0;
     let isWarmingApp = false;
     let swInstalled = false;
+    let pendingUpdateReg = null;
+    let currentView = 'prompt'; // 'prompt' | 'update' | 'progress'
 
     const normalizePath = (p) => {
       if (!p || p === '/') return '/index.html';
@@ -66,123 +58,77 @@ if ('serviceWorker' in navigator) {
       return mb >= 1 ? `${mb.toFixed(2)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
     };
 
-    function getKnownTotalBytes() {
-      const allKeys = new Set([...Object.keys(manifestFiles), ...Object.keys(measuredSizes)]);
-      let sumKnown = 0;
-      for (const k of allKeys) {
-        const mSize = Number(manifestFiles[k]) || 0;
-        const rSize = Number(measuredSizes[k]) || 0;
-        sumKnown += Math.max(mSize, rSize);
-      }
-      return Math.max(initialBundleBytes, sumKnown);
-    }
-
-    try {
-      const res = await fetch('/precache-manifest.json', { cache: 'no-store' });
-      if (res.ok) {
+    async function refreshManifestMeta() {
+      try {
+        const res = await fetch('/precache-manifest.json', { cache: 'no-store' });
+        if (!res.ok) return;
         const data = await res.json();
+        bundleVersion = String(data?.version || data?.generatedAt || data?.totalBytes || '');
         if (data?.files && typeof data.files === 'object') {
+          manifestFiles = {};
           for (const [k, v] of Object.entries(data.files)) {
             manifestFiles[normalizePath(k)] = Number(v) || 0;
           }
           totalCount = Object.keys(manifestFiles).length;
           const sum = Object.values(manifestFiles).reduce((a, b) => a + b, 0);
-          initialBundleBytes = Math.max(Number(data?.totalBytes) || 0, sum, initialBundleBytes);
+          manifestTotalBytes = Math.max(Number(data?.totalBytes) || 0, sum, 0);
         }
-      }
-    } catch (_) {}
+      } catch (_) {}
+    }
 
-    function ensureWidget() {
-      if (!barContainer) {
-        barContainer = document.createElement('div');
-        barContainer.id = 'pwa-cache-status';
-        document.body.appendChild(barContainer);
+    // Keep total size anchored to manifest/initial total so downloaded vs. total do not inflate 1:1
+    function getStableTotalBytes() {
+      if (manifestTotalBytes > 0) return manifestTotalBytes;
+      const sumManifest = Object.values(manifestFiles).reduce((a, b) => a + (Number(b) || 0), 0);
+      return sumManifest > 0 ? sumManifest : 0;
+    }
+
+    function getHostContainer() {
+      const dropdown = document.getElementById('split-download-dropdown');
+      const wrapper = document.getElementById('split-download-wrapper');
+      if (dropdown && wrapper) {
+        const cs = window.getComputedStyle(dropdown);
+        if (cs.fontFamily) dropdown.style.setProperty('font-family', cs.fontFamily, 'important');
+        if (cs.color) dropdown.style.setProperty('color', cs.color, 'important');
+        return dropdown;
       }
-      if (!document.getElementById('pwa-cache-styles')) {
-        const s = document.createElement('style');
-        s.id = 'pwa-cache-styles';
-        s.textContent = `
-          #pwa-cache-status{position:fixed;bottom:20px;right:20px;z-index:99999;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:13px;transition:opacity .3s,transform .3s}
-          .pwa-card{
-            position:relative;
-            overflow:hidden;
-            background:transparent;
-            color:#fff;
-            padding:14px 16px;
-            border-radius:20px;
-            border:1px solid rgba(255,255,255,.28);
-            box-shadow:0 8px 28px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.35);
-            display:flex;
-            flex-direction:column;
-            gap:9px;
-            min-width:270px;
-            max-width:340px;
-            text-shadow:0 1px 2px rgba(0,0,0,.45);
-            transition:border-color .25s ease,box-shadow .25s ease;
-          }
-          .pwa-card:hover{border-color:rgba(255,255,255,.42)}
-          .pwa-card::before{
-            content:"";
-            position:absolute;
-            inset:0;
-            border-radius:20px;
-            background:rgba(255,255,255,.025);
-            backdrop-filter:blur(14px) saturate(140%);
-            -webkit-backdrop-filter:blur(14px) saturate(140%);
-            z-index:-1;
-            pointer-events:none;
-            transition:background-color .25s ease;
-          }
-          .pwa-card:hover::before{background:rgba(255,255,255,.05)}
-          .pwa-track{width:100%;height:6px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden}
-          .pwa-fill{height:100%;width:0%;background:#3b82f6;border-radius:999px;transition:width .2s ease-out}
-          .pwa-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-          .pwa-sub{font-size:11.5px;color:rgba(255,255,255,.88);font-variant-numeric:tabular-nums}
-          .pwa-desc{font-size:12.5px;color:rgba(255,255,255,.9);line-height:1.4}
-          .pwa-pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;padding:1px 6px;border-radius:6px;font-weight:600}
-          .pwa-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:2px}
-          .pwa-btn{border:none;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;transition:background-color .2s ease,border-color .2s ease}
-          .pwa-no{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.24);color:#fff}
-          .pwa-no:hover{background:rgba(255,255,255,.18)}
-          .pwa-yes,#pwa-refresh-btn{background:#3b82f6;color:#fff}
-          .pwa-yes:hover,#pwa-refresh-btn:hover{background:#2563eb}
-          .pwa-mini{
-            position:relative;
-            overflow:hidden;
-            background:transparent;
-            color:#fff;
-            border:1px solid rgba(255,255,255,.28);
-            box-shadow:0 8px 28px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.35);
-            border-radius:999px;
-            padding:8px 14px;
-            font-size:12px;
-            font-weight:600;
-            cursor:pointer;
-            display:inline-flex;
-            align-items:center;
-            gap:7px;
-            text-shadow:0 1px 2px rgba(0,0,0,.45);
-            transition:border-color .25s ease,box-shadow .25s ease;
-          }
-          .pwa-mini:hover{border-color:rgba(255,255,255,.42)}
-          .pwa-mini::before{
-            content:"";
-            position:absolute;
-            inset:0;
-            border-radius:999px;
-            background:rgba(255,255,255,.025);
-            backdrop-filter:blur(14px) saturate(140%);
-            -webkit-backdrop-filter:blur(14px) saturate(140%);
-            z-index:-1;
-            pointer-events:none;
-            transition:background-color .25s ease;
-          }
-          .pwa-mini:hover::before{background:rgba(255,255,255,.05)}
-          .pwa-dot{width:7px;height:7px;border-radius:50%;background:#3b82f6}
-        `;
-        document.head.appendChild(s);
+      let fallback = document.getElementById('pwa-cache-status');
+      if (!fallback) {
+        fallback = document.createElement('div');
+        fallback.id = 'pwa-cache-status';
+        fallback.style.cssText = 'position:fixed;top:88px;right:24px;z-index:1060;max-width:320px;';
+        document.body.appendChild(fallback);
       }
-      return barContainer;
+      return fallback;
+    }
+
+    function setDropdownOpen(open) {
+      const wrapper = document.getElementById('split-download-wrapper');
+      const btn = document.getElementById('split-download-toggle-btn');
+      if (wrapper) wrapper.classList.toggle('is-open', Boolean(open));
+      if (btn) btn.setAttribute('aria-expanded', String(Boolean(open)));
+    }
+
+    function ensureStyles() {
+      if (document.getElementById('pwa-cache-styles')) return;
+      const s = document.createElement('style');
+      s.id = 'pwa-cache-styles';
+      s.textContent = `
+        .pwa-popover-box{display:flex;flex-direction:column;gap:8px;font:inherit;color:inherit}
+        .pwa-track{width:100%;height:6px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden}
+        .pwa-fill{height:100%;width:0%;background:#3b82f6;border-radius:999px;transition:width .2s ease-out}
+        .pwa-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font:inherit;color:inherit}
+        .pwa-sub{font-size:.85em;opacity:.92;font-variant-numeric:tabular-nums;color:inherit}
+        .pwa-desc{font-size:.9em;line-height:1.4;opacity:.95;color:inherit}
+        .pwa-pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);padding:1px 6px;border-radius:6px;font-weight:600;color:inherit}
+        .pwa-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+        .pwa-btn{border:none;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit}
+        .pwa-no{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);color:inherit}
+        .pwa-no:hover{background:rgba(255,255,255,.2)}
+        .pwa-yes,#pwa-refresh-btn{background:#3b82f6;color:#fff}
+        .pwa-yes:hover,#pwa-refresh-btn:hover{background:#2563eb}
+      `;
+      document.head.appendChild(s);
     }
 
     async function measureCacheBytes(cacheName) {
@@ -204,9 +150,8 @@ if ('serviceWorker' in navigator) {
             const resp = await cache.match(req);
             if (resp) {
               const headerLen = Number(resp.headers.get('content-length')) || 0;
-              if (headerLen > 0) {
-                itemSize = headerLen;
-              } else {
+              if (headerLen > 0) itemSize = headerLen;
+              else {
                 try {
                   const blob = await resp.clone().blob();
                   itemSize = blob.size || 0;
@@ -224,10 +169,7 @@ if ('serviceWorker' in navigator) {
     function getManifestAppTargets() {
       return Object.keys(manifestFiles)
         .filter((p) => p.startsWith('/app/'))
-        .map((relPath) => ({
-          relPath,
-          size: Number(manifestFiles[relPath]) || 0
-        }));
+        .map((relPath) => ({ relPath, size: Number(manifestFiles[relPath]) || 0 }));
     }
 
     async function warmAppCache() {
@@ -237,7 +179,6 @@ if ('serviceWorker' in navigator) {
         const targets = getManifestAppTargets();
         if (!targets.length) return;
         const cache = await caches.open(APP_CACHE_NAME);
-
         await Promise.all(
           targets.map(async ({ relPath, size }) => {
             const fullUrl = `${window.location.origin}${relPath}`;
@@ -246,27 +187,64 @@ if ('serviceWorker' in navigator) {
               if (r.ok) {
                 const buf = await r.clone().arrayBuffer();
                 const realBytes = buf.byteLength || size;
-                if (realBytes > 0) {
-                  measuredSizes[relPath] = realBytes;
-                  manifestFiles[relPath] = Math.max(manifestFiles[relPath] || 0, realBytes);
-                }
+                if (realBytes > 0) measuredSizes[relPath] = realBytes;
                 await cache.put(fullUrl, r);
               }
             } catch (_) {}
           })
         );
-      } catch (_) {
-      } finally {
+      } catch (_) {}
+      finally {
         isWarmingApp = false;
       }
     }
 
-    function renderProgress(label, doneBytes, liveTotalBytes, pct, showRefresh) {
+    function renderChoiceDialog(isUpdate) {
       if (!navigator.onLine) return;
-      const c = ensureWidget();
-      const safeTotal = Math.max(liveTotalBytes, doneBytes);
-      const left = Math.max(0, safeTotal - doneBytes);
-      c.innerHTML = `<div class="pwa-card"><div class="pwa-row"><b>${label}</b><b>${pct}%</b></div><div class="pwa-track"><div class="pwa-fill" style="width:${pct}%"></div></div><div class="pwa-row pwa-sub"><span>${formatSize(doneBytes)} / ${formatSize(safeTotal)}</span><span>${formatSize(left)} left</span></div>${showRefresh ? '<div class="pwa-row pwa-sub" style="margin-top:4px"><span>Update ready.</span><button id="pwa-refresh-btn" class="pwa-btn" type="button">Refresh</button></div>' : ''}</div>`;
+      ensureStyles();
+      currentView = isUpdate ? 'update' : 'prompt';
+      const total = getStableTotalBytes();
+      const sizeText = total > 0 ? formatSize(total) : 'Size pending';
+      const title = isUpdate ? 'Update Offline Cache?' : 'Download for Offline Use?';
+      const body = isUpdate
+        ? `New page/file changes are available (<span class="pwa-pill">${sizeText}</span> bundle). Download update?`
+        : `Download offline bundle (<span class="pwa-pill">${sizeText}</span>). Proceed?`;
+
+      const host = getHostContainer();
+      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-row"><b>${title}</b></div><div class="pwa-desc">${body}</div><div class="pwa-btns"><button type="button" class="pwa-btn pwa-no">No</button><button type="button" class="pwa-btn pwa-yes">Yes</button></div></div>`;
+
+      host.querySelector('.pwa-no').addEventListener('click', () => {
+        if (isUpdate && bundleVersion) {
+          localStorage.setItem(SEEN_VERSION_KEY, bundleVersion);
+        } else {
+          localStorage.setItem(OPT_IN_KEY, 'no');
+        }
+        setDropdownOpen(false);
+      });
+
+      host.querySelector('.pwa-yes').addEventListener('click', async () => {
+        localStorage.setItem(OPT_IN_KEY, 'yes');
+        if (bundleVersion) localStorage.setItem(SEEN_VERSION_KEY, bundleVersion);
+        if (pendingUpdateReg?.waiting) {
+          pendingUpdateReg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        }
+        await startDownloadFlow(isUpdate);
+      });
+    }
+
+    function renderProgress(label, doneBytes, totalBytes, pct, showRefresh) {
+      if (!navigator.onLine) return;
+      ensureStyles();
+      currentView = 'progress';
+      const hasKnownTotal = totalBytes > 0;
+      const safeDone = hasKnownTotal ? Math.min(doneBytes, totalBytes) : doneBytes;
+      const totalLabel = hasKnownTotal ? formatSize(totalBytes) : 'Unknown';
+      const leftLabel = hasKnownTotal ? `${formatSize(Math.max(0, totalBytes - safeDone))} left` : 'Calculating total...';
+      const displayPct = hasKnownTotal ? pct : Math.min(pct, 50);
+
+      const host = getHostContainer();
+      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-row"><b>${label}</b><b>${displayPct}%</b></div><div class="pwa-track"><div class="pwa-fill" style="width:${displayPct}%"></div></div><div class="pwa-row pwa-sub"><span>${formatSize(safeDone)} / ${totalLabel}</span><span>${leftLabel}</span></div>${showRefresh ? '<div class="pwa-row pwa-sub" style="margin-top:4px"><span>Update ready.</span><button id="pwa-refresh-btn" class="pwa-btn" type="button">Refresh</button></div>' : ''}</div>`;
+
       document.getElementById('pwa-refresh-btn')?.addEventListener('click', () => window.location.reload());
     }
 
@@ -275,38 +253,32 @@ if ('serviceWorker' in navigator) {
       const precacheKey = keys.find((k) => k.includes('workbox-precache'));
       const precacheStats = precacheKey ? await measureCacheBytes(precacheKey) : { bytes: 0, count: 0 };
       const appStats = keys.includes(APP_CACHE_NAME) ? await measureCacheBytes(APP_CACHE_NAME) : { bytes: 0, count: 0 };
-
       const doneBytes = precacheStats.bytes + appStats.bytes;
       const doneCount = precacheStats.count + appStats.count;
-      const knownTotal = getKnownTotalBytes();
-      const liveTotalBytes = Math.max(knownTotal, doneBytes);
+      const totalBytes = getStableTotalBytes();
       const knownCount = Math.max(totalCount, doneCount);
-
       let pct = 0;
-      if (liveTotalBytes > 0) pct = Math.min(Math.round((doneBytes / liveTotalBytes) * 100), 99);
+      if (totalBytes > 0) pct = Math.min(Math.round((doneBytes / totalBytes) * 100), 99);
       else if (knownCount > 0) pct = Math.min(Math.round((doneCount / knownCount) * 100), 99);
-
-      return { doneBytes, liveTotalBytes, pct };
+      return { doneBytes, totalBytes, pct };
     }
 
     function startMonitor(isUpdate) {
       if (!navigator.onLine) return;
       swInstalled = false;
       const label = isUpdate ? 'Downloading update...' : 'Saving for offline use...';
-      renderProgress(label, 0, Math.max(getKnownTotalBytes(), 1), 0, false);
+      renderProgress(label, 0, getStableTotalBytes(), 0, false);
       clearInterval(checkInterval);
-
       const tick = async () => {
         try {
-          const { doneBytes, liveTotalBytes, pct } = await computeProgressSnapshot();
+          const { doneBytes, totalBytes, pct } = await computeProgressSnapshot();
           if (swInstalled && !isWarmingApp) {
-            await finishMonitor(isUpdate, liveTotalBytes);
+            await finishMonitor(isUpdate, totalBytes);
             return;
           }
-          renderProgress(label, doneBytes, liveTotalBytes, pct, false);
+          renderProgress(label, doneBytes, totalBytes, pct, false);
         } catch (_) {}
       };
-
       tick();
       checkInterval = setInterval(tick, 400);
     }
@@ -314,93 +286,76 @@ if ('serviceWorker' in navigator) {
     async function finishMonitor(isUpdate, explicitTotal) {
       clearInterval(checkInterval);
       const snap = await computeProgressSnapshot();
-      const finalBytes = Math.max(explicitTotal || 0, snap.liveTotalBytes, snap.doneBytes);
-      renderProgress(
-        isUpdate ? 'Update cached!' : 'Ready for offline use!',
-        finalBytes,
-        finalBytes,
-        100,
-        isUpdate
-      );
+      const finalTotal = explicitTotal > 0 ? explicitTotal : (snap.totalBytes > 0 ? snap.totalBytes : snap.doneBytes);
+      renderProgress(isUpdate ? 'Update cached!' : 'Ready for offline use!', finalTotal, finalTotal, 100, isUpdate);
+      localStorage.setItem('pwa_fully_cached', 'true');
       if (!isUpdate) {
-        localStorage.setItem('pwa_fully_cached', 'true');
-        setTimeout(() => document.getElementById('pwa-cache-status')?.remove(), 2400);
+        setTimeout(() => setDropdownOpen(false), 2200);
       }
     }
 
-    function registerSW(existingOptIn) {
-      if (!localStorage.getItem('pwa_fully_cached')) startMonitor(false);
-      navigator.serviceWorker
-        .register('/sw.js', { updateViaCache: 'none' })
-        .then((reg) => {
-          const hadCtrl = Boolean(navigator.serviceWorker.controller);
-          const onInstalled = async () => {
-            swInstalled = true;
-            if (!isWarmingApp) await finishMonitor(hadCtrl);
-          };
-
-          if (reg.installing) {
-            reg.installing.addEventListener('statechange', (e) => {
-              if (e.target.state === 'installed') onInstalled();
-            });
-          } else if (reg.active) {
-            onInstalled();
-          }
-
-          reg.addEventListener('updatefound', () => {
-            const nw = reg.installing;
-            if (!nw) return;
-            if (hadCtrl) startMonitor(true);
-            nw.addEventListener('statechange', () => {
-              if (nw.state === 'installed') onInstalled();
-            });
-          });
-
-          if (existingOptIn && navigator.onLine) reg.update().catch(() => {});
-        })
-        .catch((err) => console.error('SW Registration Failed:', err));
-    }
-
-    function renderMini() {
-      if (!navigator.onLine) return;
-      const approxTotal = getKnownTotalBytes();
-      const c = ensureWidget();
-      c.innerHTML = `<button type="button" class="pwa-mini"><span class="pwa-dot"></span><span>Offline Download${approxTotal > 0 ? ` (${formatSize(approxTotal)})` : ''}</span></button>`;
-      c.querySelector('.pwa-mini').addEventListener('click', () => {
-        localStorage.removeItem(MINIMIZED_KEY);
-        renderPrompt();
-      });
-    }
-
-    function renderPrompt() {
-      if (!navigator.onLine) return;
-      const approxTotal = getKnownTotalBytes();
-      const c = ensureWidget();
-      c.innerHTML = `<div class="pwa-card"><div class="pwa-row"><b>Download for Offline Use?</b></div><div class="pwa-desc">Download offline bundle (<span class="pwa-pill">${approxTotal > 0 ? formatSize(approxTotal) : 'Unknown size'}</span> initial; updates dynamically as files are tallied).</div><div class="pwa-btns"><button type="button" class="pwa-btn pwa-no">No</button><button type="button" class="pwa-btn pwa-yes">Yes</button></div></div>`;
-      c.querySelector('.pwa-no').addEventListener('click', () => {
-        localStorage.setItem(MINIMIZED_KEY, 'true');
-        renderMini();
-      });
-      c.querySelector('.pwa-yes').addEventListener('click', async () => {
-        localStorage.setItem(OPT_IN_KEY, 'true');
-        localStorage.removeItem(MINIMIZED_KEY);
-        registerSW(false);
-        await warmAppCache();
-        if (swInstalled) await finishMonitor(false);
-      });
-    }
-
-    if (localStorage.getItem(OPT_IN_KEY) === 'true' || localStorage.getItem('pwa_fully_cached') === 'true') {
-      registerSW(true);
+    async function startDownloadFlow(isUpdate) {
+      measuredSizes = {};
+      await refreshManifestMeta();
+      startMonitor(isUpdate);
+      const reg = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
+      const onInstalled = async () => {
+        swInstalled = true;
+        if (!isWarmingApp) await finishMonitor(isUpdate, getStableTotalBytes());
+      };
+      if (reg.installing) {
+        reg.installing.addEventListener('statechange', (e) => {
+          if (e.target.state === 'installed') onInstalled();
+        });
+      } else if (reg.active) {
+        onInstalled();
+      }
       await warmAppCache();
-      if (swInstalled && checkInterval) {
-        const snap = await computeProgressSnapshot();
-        await finishMonitor(false, snap.liveTotalBytes);
+      if (swInstalled && !isWarmingApp) {
+        await finishMonitor(isUpdate, getStableTotalBytes());
+      }
+    }
+
+    window.rorabinaOfflineDialog = {
+      onOpen: async () => {
+        await refreshManifestMeta();
+        if (currentView === 'progress' && checkInterval) return;
+        const hasNewVersion = Boolean(bundleVersion && localStorage.getItem(SEEN_VERSION_KEY) !== bundleVersion);
+        if (localStorage.getItem(OPT_IN_KEY) === 'yes') {
+          renderChoiceDialog(hasNewVersion);
+        } else {
+          renderChoiceDialog(false);
+        }
+      },
+      bindHost: () => {
+        ensureStyles();
+        if (currentView === 'update') renderChoiceDialog(true);
+        else if (currentView === 'prompt') renderChoiceDialog(false);
+      }
+    };
+
+    await refreshManifestMeta();
+
+    const existingReg = await navigator.serviceWorker.getRegistration();
+    const seenVersion = localStorage.getItem(SEEN_VERSION_KEY);
+    const hasUnseenUpdate = Boolean(bundleVersion && seenVersion && seenVersion !== bundleVersion);
+
+    if (localStorage.getItem(OPT_IN_KEY) === 'yes' && !hasUnseenUpdate) {
+      if (existingReg && navigator.onLine) {
+        existingReg.addEventListener('updatefound', () => {
+          pendingUpdateReg = existingReg;
+          renderChoiceDialog(true);
+          setDropdownOpen(true);
+        });
+        existingReg.update().catch(() => {});
+      }
+      if (!localStorage.getItem('pwa_fully_cached')) {
+        await startDownloadFlow(false);
       }
     } else {
-      const reg = await navigator.serviceWorker.getRegistration();
-      if (reg) await reg.unregister();
-      localStorage.getItem(MINIMIZED_KEY) === 'true' ? renderMini() : renderPrompt();
+      if (existingReg) await existingReg.unregister();
+      renderChoiceDialog(hasUnseenUpdate);
+      if (hasUnseenUpdate) setDropdownOpen(true);
     }
   });
 }
