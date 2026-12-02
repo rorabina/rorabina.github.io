@@ -1,11 +1,14 @@
 /**
  * Rorabina Precision Animated Header Setting
  * - Leaves Title 2 completely untouched at its Mobirise-configured position and default font size.
- * - Moves the timestamp subtitle to the bottom of the hero box while keeping its right-side alignment.
+ * - Moves the timestamp subtitle to the bottom of the hero box while keeping its right-side alignment
+ *   aligned with the inner right text edge of the rightmost visible feature card ("Travelogues...").
+ * - Accounts for CSS zoom (e.g. zoom: 0.8) and horizontal carousel card offsets so alignment stays exact.
  * - Isolates the timestamp block from dynamic height/line changes in the animated hero title.
  * - Preserves dynamic date/time content managed by external scripts.
  * - Granular word fade animation with full crossfade between sentence loops.
  */
+
 document.addEventListener("DOMContentLoaded", function () {
   // Strict homepage check
   const path = window.location.pathname;
@@ -40,34 +43,83 @@ document.addEventListener("DOMContentLoaded", function () {
     document.head.appendChild(style);
   }
 
-  // Anchor subtitle at the bottom of the hero box while keeping right-side alignment
+  // Measure the right edge of the inner text inside the "Travelogues..." card in unzoomed CSS px
+  function computeAlignedRightOffset(heroRect) {
+    const zoomScale = parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1;
+    const featuresSection = document.getElementById('features036-fq') || document.querySelector('section[class*="features036"]');
+
+    if (featuresSection) {
+      const paragraphs = Array.from(featuresSection.querySelectorAll('p, .mbr-text'));
+      const travelogueP = paragraphs.find(p => p.textContent && p.textContent.includes('Travelogues uncovering hidden local'));
+      if (travelogueP) {
+        const pRect = travelogueP.getBoundingClientRect();
+        // Only use travelogueP if its card is currently within the visible viewport bounds
+        if (pRect.width > 0 && pRect.right <= heroRect.right + 4 && pRect.left >= heroRect.left - 4) {
+          const cssDelta = (heroRect.right - pRect.right) / zoomScale;
+          return Math.max(24, Math.round(cssDelta));
+        }
+      }
+
+      // If the carousel is scrolled or on mobile, align to the rightmost visible card's inner text
+      const visibleCards = Array.from(featuresSection.querySelectorAll('.item-wrapper, .card-wrapper, .card-box'))
+        .map(card => card.querySelector('p, .mbr-text') || card)
+        .filter(el => {
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.right <= heroRect.right + 4 && r.left >= heroRect.left - 4;
+        });
+
+      if (visibleCards.length > 0) {
+        const rightmostRight = Math.max(...visibleCards.map(el => el.getBoundingClientRect().right));
+        const cssDelta = (heroRect.right - rightmostRight) / zoomScale;
+        return Math.max(24, Math.round(cssDelta));
+      }
+    }
+
+    // Fallback: match standard .container right edge + inner card padding (36px)
+    const refContainer = (featuresSection && featuresSection.querySelector('.container')) || heroSection.querySelector('.container, .container-fluid');
+    if (refContainer) {
+      const cRect = refContainer.getBoundingClientRect();
+      const cssDelta = (heroRect.right - cRect.right) / zoomScale;
+      return Math.max(24, Math.round(cssDelta + 36));
+    }
+
+    return 48;
+  }
+
+  // Compute upward offset so the PST / timestamp line clears the bottom glass nav bar
+  function computeUpwardBottomOffset() {
+    const zoomScale = parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1;
+    const bottomBar = document.getElementById('glass-bottom-nav-pill') || document.getElementById('rorabina-bottom-glass-bar');
+    if (bottomBar) {
+      const barRect = bottomBar.getBoundingClientRect();
+      if (barRect.height > 0) {
+        const unzoomedHeight = barRect.height / zoomScale;
+        return Math.max(115, Math.round(unzoomedHeight + 36));
+      }
+    }
+    return 115;
+  }
+
+  // Anchor subtitle higher above the bottom of the hero box while keeping right-side alignment
   function placeSubtitleAtBottom() {
+    const heroRect = heroSection.getBoundingClientRect();
+    const rightOffset = computeAlignedRightOffset(heroRect);
+    const bottomOffset = computeUpwardBottomOffset();
     const allElements = heroSection.querySelectorAll('*');
+
     allElements.forEach(el => {
       if (el.textContent && (el.textContent.includes('Site Last Updated') || el.textContent.includes('Rabina Standard Time'))) {
         if (!el.classList.contains('mbr-section-title') && !el.contains(headerElement) && !headerElement.contains(el)) {
           let targetBlock = el.closest('p') || el.closest('div') || el;
           if (!targetBlock.contains(headerElement)) {
-            const heroRect = heroSection.getBoundingClientRect();
-            const currentRect = targetBlock.getBoundingClientRect();
-
-            // Capture initial right offset once before moving to heroSection
-            if (!targetBlock.dataset.rorabinaRightOffset) {
-              const rightGap = Math.max(24, Math.round(heroRect.right - currentRect.right));
-              targetBlock.dataset.rorabinaRightOffset = String(rightGap);
-            }
-
-            // Detach from inner column/wrapper so bottom offset anchors to heroSection, not a mid-box wrapper
             if (targetBlock.parentNode !== heroSection) {
               heroSection.appendChild(targetBlock);
             }
-
-            const rightOffset = targetBlock.dataset.rorabinaRightOffset;
             targetBlock.style.setProperty('position', 'absolute', 'important');
             targetBlock.style.setProperty('right', `${rightOffset}px`, 'important');
             targetBlock.style.setProperty('left', 'auto', 'important');
             targetBlock.style.setProperty('top', 'auto', 'important');
-            targetBlock.style.setProperty('bottom', '60px', 'important');
+            targetBlock.style.setProperty('bottom', `${bottomOffset}px`, 'important');
             targetBlock.style.setProperty('transform', 'none', 'important');
             targetBlock.style.setProperty('margin', '0', 'important');
             targetBlock.style.setProperty('z-index', '5', 'important');
@@ -80,6 +132,7 @@ document.addEventListener("DOMContentLoaded", function () {
   window.addEventListener('load', function () {
     placeSubtitleAtBottom();
     requestAnimationFrame(placeSubtitleAtBottom);
+    setTimeout(placeSubtitleAtBottom, 200);
   });
   window.addEventListener('resize', placeSubtitleAtBottom);
 
@@ -103,7 +156,6 @@ document.addEventListener("DOMContentLoaded", function () {
     for (let i = 0; i <= chunkIndex; i++) {
       let chunk = activeSentence[i];
       let textContent = chunk.bold ? `<span style="font-weight: bold;">${chunk.text}</span>` : chunk.text;
-      // Apply fade animation ONLY to the newly added word/chunk; previous words stay solid
       if (i === chunkIndex && chunkIndex > 0) {
         html += `<span class="rorabina-new-word">${textContent}</span>`;
       } else {
@@ -115,20 +167,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function runAnimation() {
     const activeSentence = currentSentenceIndex === 0 ? sentence1 : sentence2;
-
     if (currentChunkIndex < activeSentence.length) {
       headerElement.innerHTML = renderSentenceWithGranularFade(activeSentence, currentChunkIndex);
       currentChunkIndex++;
       setTimeout(runAnimation, 1400);
     } else {
       setTimeout(() => {
-        headerElement.style.opacity = "0"; // Full block fade out
+        headerElement.style.opacity = "0";
         setTimeout(() => {
           currentChunkIndex = 0;
           currentSentenceIndex = currentSentenceIndex === 0 ? 1 : 0;
           const nextSentence = currentSentenceIndex === 0 ? sentence1 : sentence2;
           headerElement.innerHTML = nextSentence[0].bold ? `<span style="font-weight: bold;">${nextSentence[0].text}</span>` : nextSentence[0].text;
-          headerElement.style.opacity = "1"; // Full block fade in
+          headerElement.style.opacity = "1";
           currentChunkIndex = 1;
           setTimeout(runAnimation, 1400);
         }, 500);
