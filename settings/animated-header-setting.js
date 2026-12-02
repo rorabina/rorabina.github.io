@@ -1,8 +1,8 @@
 /**
- * Rorabina Precision Animated Header Setting
- * - Leaves Title 2 untouched.
- * - Positions h1.mbr-section-title toward top-left without squeezing its width or breaking animations.
- * - Positions h5.mbr-section-subtitle toward bottom-right without crushing text.
+ * Rorabina Animated Header Setting
+ * - Places the hero title cleanly at top-left, diagonally opposite the bottom-right subtitle.
+ * - Keeps the bottom-right subtitle at its current position without crushing text.
+ * - Runs a smooth word-by-word fade/crossfade animation while preserving even word spacing.
  * - Accounts for CSS zoom (e.g. zoom: 0.8) and split glass navbars.
  */
 
@@ -80,13 +80,15 @@ document.addEventListener("DOMContentLoaded", function () {
     titleContainer.style.setProperty("left", `${leftOffset}px`, "important");
     titleContainer.style.setProperty("right", "auto", "important");
     titleContainer.style.setProperty("bottom", "auto", "important");
-    titleContainer.style.setProperty("width", `${maxTitleWidth}px`, "important");
-    titleContainer.style.setProperty("max-width", `calc(100% - ${leftOffset * 2}px)`, "important");
+    titleContainer.style.setProperty("width", "auto", "important");
+    titleContainer.style.setProperty("max-width", `${maxTitleWidth}px`, "important");
     titleContainer.style.setProperty("margin", "0", "important");
     titleContainer.style.setProperty("text-align", "left", "important");
     titleContainer.style.setProperty("z-index", "5", "important");
 
     headerElement.style.setProperty("text-align", "left", "important");
+    headerElement.style.setProperty("word-spacing", "normal", "important");
+    headerElement.style.setProperty("letter-spacing", "normal", "important");
   }
 
   function placeSubtitleAtBottomRight() {
@@ -110,12 +112,70 @@ document.addEventListener("DOMContentLoaded", function () {
     subtitleElement.style.setProperty("z-index", "5", "important");
   }
 
+  function startWordFadeAnimation(el) {
+    if (el.dataset.rorabinaWordAnimInit === "true") return;
+    el.dataset.rorabinaWordAnimInit = "true";
+
+    const originalText = (el.textContent || "").replace(/\s+/g, " ").trim();
+    if (!originalText) return;
+
+    if (!document.getElementById("rorabina-hero-word-anim-style")) {
+      const style = document.createElement("style");
+      style.id = "rorabina-hero-word-anim-style";
+      style.textContent = `
+        .rorabina-hero-word {
+          display: inline;
+          opacity: 1;
+          transition: opacity 0.45s ease;
+          word-spacing: normal !important;
+          letter-spacing: normal !important;
+        }
+        .rorabina-hero-word.is-fading-out {
+          opacity: 0.15;
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
+    const words = originalText.split(" ");
+    el.textContent = "";
+    const wordSpans = [];
+
+    words.forEach((word, idx) => {
+      const span = document.createElement("span");
+      span.className = "rorabina-hero-word";
+      span.textContent = word;
+      el.appendChild(span);
+      wordSpans.push(span);
+
+      if (idx < words.length - 1) {
+        el.appendChild(document.createTextNode(" "));
+      }
+    });
+
+    function runCycle() {
+      wordSpans.forEach((span, index) => {
+        setTimeout(() => {
+          span.classList.add("is-fading-out");
+          setTimeout(() => {
+            span.classList.remove("is-fading-out");
+          }, 420);
+        }, index * 110);
+      });
+    }
+
+    setTimeout(runCycle, 900);
+    setInterval(runCycle, Math.max(4200, words.length * 110 + 2600));
+  }
+
   function syncLayoutPositions() {
     placeTitleAtTopLeft();
     placeSubtitleAtBottomRight();
   }
 
+  startWordFadeAnimation(headerElement);
   syncLayoutPositions();
+
   window.addEventListener("resize", syncLayoutPositions);
   window.addEventListener("load", () => {
     syncLayoutPositions();
