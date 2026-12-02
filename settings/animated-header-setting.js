@@ -5,7 +5,7 @@
  *   when a new line appears below them.
  * - Keeps Android portrait mode at its current working setting.
  * - Reverts Android landscape mode back to its pre-update x and y coordinates.
- * - On Windows wide view, avoids moving too far to the top and matches left padding to the right padding
+ * - On wide view, aligns the animated header's left padding directly to the right padding
  *   of the time string.
  * - Moves the timestamp subtitle to the bottom of the hero box while keeping its right-side alignment
  *   aligned with the inner right text edge of the rightmost visible feature card ("Travelogues...").
@@ -230,7 +230,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // Revert Android landscape x setting back to pre-update baseline
       lockedLeftPx = localLeft;
     } else {
-      // Windows wide view: align left padding directly with the right padding of the time string
+      // Wide view: align left padding directly with the right padding of the time string
       lockedLeftPx = localLeft;
     }
 
