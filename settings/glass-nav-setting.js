@@ -145,7 +145,6 @@
       line-height: 1 !important;
     }
 
-    /* Keep top-bar icon sizing consistent with nav bar icons */
     #${TOP_BAR_ID} .split-nav-item .split-item-icon,
     #${TOP_BAR_ID} .split-nav-item .split-item-icon * {
       font-size: 20px !important;
@@ -173,10 +172,6 @@
     .glass-nav-pill ul ul,
     .split-more-dropdown,
     .split-download-dropdown {
-      margin-top: 8px !important;
-      top: 100% !important;
-      right: 0 !important;
-      left: auto !important;
       padding: 12px !important;
       border-radius: 20px !important;
       background: rgba(255, 255, 255, 0.04) !important;
@@ -191,6 +186,10 @@
     .split-more-dropdown {
       display: none;
       position: absolute !important;
+      top: 100% !important;
+      margin-top: 8px !important;
+      right: 0 !important;
+      left: auto !important;
       min-width: 190px !important;
     }
 
@@ -207,8 +206,13 @@
     .split-download-dropdown {
       display: none;
       position: absolute !important;
-      min-width: 280px !important;
-      max-width: 340px !important;
+      top: calc(100% + 8px) !important;
+      margin-top: 0 !important;
+      right: 0 !important;
+      left: auto !important;
+      width: 260px !important;
+      min-width: 240px !important;
+      max-width: calc(100vw - 36px) !important;
       white-space: normal !important;
     }
 
@@ -287,6 +291,19 @@
         const kebab = cssProp.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
         target.style.setProperty(kebab, val, 'important');
       }
+    });
+  }
+
+  function renderFallbackChoice(dropdownEl) {
+    if (!dropdownEl) return;
+    dropdownEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;font:inherit;color:inherit"><div style="font-weight:700">Download for Offline Use?</div><div style="font-size:.9em;line-height:1.4;opacity:.95">Download offline bundle.</div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px"><button type="button" class="split-dl-no" style="border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.12);color:inherit;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">No</button><button type="button" class="split-dl-yes" style="border:none;background:#3b82f6;color:#fff;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">Yes</button></div></div>`;
+    dropdownEl.querySelector('.split-dl-no')?.addEventListener('click', () => {
+      document.getElementById('split-download-wrapper')?.classList.remove('is-open');
+      document.getElementById('split-download-toggle-btn')?.setAttribute('aria-expanded', 'false');
+    });
+    dropdownEl.querySelector('.split-dl-yes')?.addEventListener('click', () => {
+      localStorage.setItem('pwa_offline_opt_in', 'yes');
+      window.rorabinaOfflineDialog?.onOpen?.();
     });
   }
 
@@ -381,7 +398,6 @@
       topRight.appendChild(appBtn);
     }
 
-    // Icon-only offline cache toggle directly to the left of the hamburger menu
     const downloadWrapper = document.createElement('div');
     downloadWrapper.className = 'split-download-wrapper';
     downloadWrapper.id = 'split-download-wrapper';
@@ -400,6 +416,7 @@
     downloadDropdown.id = 'split-download-dropdown';
     downloadDropdown.className = 'split-download-dropdown';
     copyTypography(sampleDropItem || sampleLink, downloadDropdown, sampleLink);
+    renderFallbackChoice(downloadDropdown);
 
     downloadBtn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -408,7 +425,10 @@
       document.querySelectorAll('.split-more-wrapper.is-open').forEach((w) => w.classList.remove('is-open'));
       downloadWrapper.classList.toggle('is-open', willOpen);
       downloadBtn.setAttribute('aria-expanded', String(willOpen));
-      if (willOpen) window.rorabinaOfflineDialog?.onOpen?.();
+      if (willOpen) {
+        if (!downloadDropdown.innerHTML.trim()) renderFallbackChoice(downloadDropdown);
+        window.rorabinaOfflineDialog?.onOpen?.();
+      }
     });
 
     document.addEventListener('click', (e) => {
