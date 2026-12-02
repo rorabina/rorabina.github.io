@@ -1,19 +1,15 @@
 /**
  * Rorabina Precision Animated Header Setting
  * - Leaves Title 2 completely untouched at its Mobirise-configured position and default font size.
- * - Moves the animated hero text block to the top-left of the hero section.
- * - Moves the timestamp subtitle to the bottom-right of the hero box, opposite the top-left title.
- * - Keeps word and letter spacing even and consistent on both Android and desktop, before and after animations.
- * - Accounts for CSS zoom (e.g. zoom: 0.8) and horizontal carousel card offsets so alignment stays exact.
- * - Preserves dynamic date/time content managed by external scripts.
+ * - Positions the animated hero title block toward the top-left without breaking word-fade animations.
+ * - Positions the timestamp subtitle toward the bottom-right without crushing or clipping the text.
+ * - Accounts for CSS zoom (e.g. zoom: 0.8) and horizontal carousel card offsets.
  */
 
 document.addEventListener("DOMContentLoaded", function () {
-  // Strict homepage check
   const path = window.location.pathname;
   if (!path.endsWith("index.html") && path !== "/" && path !== "") return;
 
-  // Target the main header title
   const headerElement = document.querySelector(".mbr-section-title");
   if (!headerElement) return;
 
@@ -24,30 +20,6 @@ document.addEventListener("DOMContentLoaded", function () {
     heroSection.style.position = "relative";
   }
 
-  const originalComputed = window.getComputedStyle(headerElement);
-  const originalWordSpacing =
-    originalComputed.wordSpacing && originalComputed.wordSpacing !== "0px"
-      ? originalComputed.wordSpacing
-      : "normal";
-  const originalLetterSpacing = originalComputed.letterSpacing || "normal";
-
-  function lockEvenSpacing(rootEl) {
-    if (!rootEl) return;
-    const targets = [rootEl, ...rootEl.querySelectorAll("*")];
-    targets.forEach((el) => {
-      el.style.setProperty("word-spacing", originalWordSpacing, "important");
-      el.style.setProperty("letter-spacing", originalLetterSpacing, "important");
-      el.style.setProperty("text-align", "left", "important");
-      el.style.setProperty("text-justify", "none", "important");
-
-      const display = window.getComputedStyle(el).display;
-      if (display === "flex" || display === "inline-flex" || display === "grid" || display === "inline-grid") {
-        el.style.setProperty("gap", "0px", "important");
-        el.style.setProperty("justify-content", "flex-start", "important");
-      }
-    });
-  }
-
   function getEffectiveZoom() {
     const htmlZoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || "1") || 1;
     const bodyZoom = parseFloat(window.getComputedStyle(document.body).zoom || "1") || 1;
@@ -55,18 +27,17 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function findSubtitleElement(section, titleEl) {
-    const candidates = Array.from(
-      section.querySelectorAll(".mbr-section-subtitle, .mbr-text, p, small, span, div")
-    ).filter((el) => {
+    const explicitClock = section.querySelector("#pst-clock, .pst-clock, .mbr-section-subtitle");
+    if (explicitClock && !titleEl.contains(explicitClock)) {
+      return explicitClock;
+    }
+
+    const candidates = Array.from(section.querySelectorAll("p, small, span, div")).filter((el) => {
       if (el === titleEl || titleEl.contains(el) || el.contains(titleEl)) return false;
       if (el.closest(".mbr-section-title")) return false;
       const txt = (el.textContent || "").trim();
       if (!txt) return false;
-      return (
-        /(?:PST|PDT|UTC|GMT|EST|EDT|CST|CDT|MST|MDT|\d{1,2}:\d{2}|am|pm|mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(
-          txt
-        ) || el.matches(".mbr-section-subtitle, .mbr-text")
-      );
+      return /(?:Rabina Standard Time|Site Last Updated|PST|PDT|UTC|GMT)/i.test(txt);
     });
 
     return (
@@ -88,11 +59,11 @@ document.addEventListener("DOMContentLoaded", function () {
       const barRect = topBar.getBoundingClientRect();
       const overlap = (barRect.bottom - sectionRect.top) / zoom;
       if (overlap > 0) {
-        topOffset = Math.round(overlap + 16);
+        topOffset = Math.round(overlap + 18);
       }
     }
 
-    const leftOffset = window.innerWidth <= 768 ? 20 : 32;
+    const leftOffset = window.innerWidth <= 768 ? 20 : 36;
     return { topOffset, leftOffset };
   }
 
@@ -110,7 +81,7 @@ document.addEventListener("DOMContentLoaded", function () {
         return Math.max(20, Math.round(rightEdgeDist));
       }
     }
-    return window.innerWidth <= 768 ? 20 : 32;
+    return window.innerWidth <= 768 ? 20 : 36;
   }
 
   function computeUpwardBottomOffset() {
@@ -123,7 +94,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const barRect = bottomBar.getBoundingClientRect();
       const overlap = (sectionRect.bottom - barRect.top) / zoom;
       if (overlap > 0) {
-        bottomOffset = Math.round(overlap + 16);
+        bottomOffset = Math.round(overlap + 18);
       }
     }
     return bottomOffset;
@@ -137,25 +108,28 @@ document.addEventListener("DOMContentLoaded", function () {
     titleContainer.style.setProperty("right", "auto", "important");
     titleContainer.style.setProperty("bottom", "auto", "important");
     titleContainer.style.setProperty("width", "auto", "important");
-    titleContainer.style.setProperty("max-width", "min(620px, calc(100% - 64px))", "important");
+    titleContainer.style.setProperty("max-width", "min(640px, calc(100% - 72px))", "important");
     titleContainer.style.setProperty("margin", "0", "important");
     titleContainer.style.setProperty("text-align", "left", "important");
     titleContainer.style.setProperty("z-index", "5", "important");
 
     headerElement.style.setProperty("text-align", "left", "important");
-    lockEvenSpacing(headerElement);
   }
 
   function placeSubtitleAtBottomRight() {
     if (!subtitleElement) return;
     const rightOffset = computeAlignedRightOffset();
     const bottomOffset = computeUpwardBottomOffset();
+    const maxAllowedWidth = Math.max(240, heroSection.clientWidth - rightOffset - 24);
 
     subtitleElement.style.setProperty("position", "absolute", "important");
     subtitleElement.style.setProperty("right", `${rightOffset}px`, "important");
     subtitleElement.style.setProperty("bottom", `${bottomOffset}px`, "important");
     subtitleElement.style.setProperty("left", "auto", "important");
     subtitleElement.style.setProperty("top", "auto", "important");
+    subtitleElement.style.setProperty("width", "auto", "important");
+    subtitleElement.style.setProperty("max-width", `${maxAllowedWidth}px`, "important");
+    subtitleElement.style.setProperty("white-space", "normal", "important");
     subtitleElement.style.setProperty("margin", "0", "important");
     subtitleElement.style.setProperty("text-align", "right", "important");
     subtitleElement.style.setProperty("z-index", "5", "important");
@@ -169,16 +143,6 @@ document.addEventListener("DOMContentLoaded", function () {
   syncLayoutPositions();
   window.addEventListener("resize", syncLayoutPositions);
   window.addEventListener("load", syncLayoutPositions);
-
-  const headerObserver = new MutationObserver(() => {
-    lockEvenSpacing(headerElement);
-  });
-  headerObserver.observe(headerElement, {
-    childList: true,
-    characterData: true,
-    subtree: true,
-    attributes: true
-  });
 
   if (subtitleElement) {
     const subtitleObserver = new MutationObserver(placeSubtitleAtBottomRight);
