@@ -28,7 +28,8 @@
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     const OPT_IN_KEY = 'pwa_offline_opt_in';
-    const SEEN_VERSION_KEY = 'pwa_seen_bundle_version';
+    const FULLY_CACHED_KEY = 'pwa_fully_cached';
+    const CACHED_VERSION_KEY = 'pwa_cached_bundle_version';
     const APP_CACHE_NAME = 'rorabina-web-utilities-app';
 
     let checkInterval = null;
@@ -40,7 +41,7 @@ if ('serviceWorker' in navigator) {
     let isWarmingApp = false;
     let swInstalled = false;
     let pendingUpdateReg = null;
-    let currentView = 'prompt';
+    let currentView = 'prompt'; // 'prompt' | 'update' | 'ready' | 'progress'
 
     const normalizePath = (p) => {
       if (!p || p === '/') return '/index.html';
@@ -80,6 +81,20 @@ if ('serviceWorker' in navigator) {
       if (manifestTotalBytes > 0) return manifestTotalBytes;
       const sumManifest = Object.values(manifestFiles).reduce((a, b) => a + (Number(b) || 0), 0);
       return sumManifest > 0 ? sumManifest : 0;
+    }
+
+    // Badge stays visible until the new version is actually downloaded and cached
+    function hasAvailableUpdate() {
+      if (pendingUpdateReg?.waiting || pendingUpdateReg?.installing) return true;
+      if (!bundleVersion) return false;
+      const cachedVer = localStorage.getItem(CACHED_VERSION_KEY) || '';
+      return localStorage.getItem(FULLY_CACHED_KEY) === 'true' && cachedVer && cachedVer !== bundleVersion;
+    }
+
+    function syncUpdateBadge() {
+      const btn = document.getElementById('split-download-toggle-btn');
+      if (!btn) return;
+      btn.classList.toggle('has-update', hasAvailableUpdate());
     }
 
     function getHostContainer() {
@@ -198,8 +213,17 @@ if ('serviceWorker' in navigator) {
       }
     }
 
+    function renderReadyState() {
+      ensureStyles();
+      syncUpdateBadge();
+      currentView = 'ready';
+      const host = getHostContainer();
+      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-row"><b>Ready for offline use!</b></div></div>`;
+    }
+
     function renderChoiceDialog(isUpdate) {
       ensureStyles();
+      syncUpdateBadge();
       currentView = isUpdate ? 'update' : 'prompt';
       const total = getStableTotalBytes();
       const sizePart = total > 0 ? ` (<span class="pwa-pill">${formatSize(total)}</span>)` : '';
@@ -212,17 +236,15 @@ if ('serviceWorker' in navigator) {
       host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-row"><b>${title}</b></div><div class="pwa-desc">${body}</div><div class="pwa-btns"><button type="button" class="pwa-btn pwa-no">No</button><button type="button" class="pwa-btn pwa-yes">Yes</button></div></div>`;
 
       host.querySelector('.pwa-no').addEventListener('click', () => {
-        if (isUpdate && bundleVersion) {
-          localStorage.setItem(SEEN_VERSION_KEY, bundleVersion);
-        } else {
+        if (!isUpdate) {
           localStorage.setItem(OPT_IN_KEY, 'no');
         }
+        syncUpdateBadge();
         setDropdownOpen(false);
       });
 
       host.querySelector('.pwa-yes').addEventListener('click', async () => {
         localStorage.setItem(OPT_IN_KEY, 'yes');
-        if (bundleVersion) localStorage.setItem(SEEN_VERSION_KEY, bundleVersion);
         if (pendingUpdateReg?.waiting) {
           pendingUpdateReg.waiting.postMessage({ type: 'SKIP_WAITING' });
         }
@@ -283,10 +305,14 @@ if ('serviceWorker' in navigator) {
       clearInterval(checkInterval);
       const snap = await computeProgressSnapshot();
       const finalTotal = explicitTotal > 0 ? explicitTotal : (snap.totalBytes > 0 ? snap.totalBytes : snap.doneBytes);
+      localStorage.setItem(FULLY_CACHED_KEY, 'true');
+      if (bundleVersion) localStorage.setItem(CACHED_VERSION_KEY, bundleVersion);
+      pendingUpdateReg = null;
+      syncUpdateBadge();
       renderProgress(isUpdate ? 'Update cached!' : 'Ready for offline use!', finalTotal, finalTotal, 100, isUpdate);
-      localStorage.setItem('pwa_fully_cached', 'true');
       if (!isUpdate) {
-        setTimeout(() => setDropdownOpen(false), 2200);
+        currentView = 'ready';
+        setTimeout(() => setDropdownOpen(false), 1800);
       }
     }
 
@@ -295,6 +321,7 @@ if ('serviceWorker' in navigator) {
       await refreshManifestMeta();
       startMonitor(isUpdate);
       const reg = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
+      pendingUpdateReg = reg;
       const onInstalled = async () => {
         swInstalled = true;
         if (!isWarmingApp) await finishMonitor(isUpdate, getStableTotalBytes());
@@ -315,39 +342,52 @@ if ('serviceWorker' in navigator) {
     window.rorabinaOfflineDialog = {
       onOpen: async () => {
         await refreshManifestMeta();
+        syncUpdateBadge();
         if (currentView === 'progress' && checkInterval) return;
-        const hasNewVersion = Boolean(bundleVersion && localStorage.getItem(SEEN_VERSION_KEY) !== bundleVersion);
-        renderChoiceDialog(localStorage.getItem(OPT_IN_KEY) === 'yes' && hasNewVersion);
+        if (hasAvailableUpdate()) {
+          renderChoiceDialog(true);
+        } else if (localStorage.getItem(FULLY_CACHED_KEY) === 'true') {
+          renderReadyState();
+        } else {
+          renderChoiceDialog(false);
+        }
       },
       bindHost: () => {
         ensureStyles();
+        syncUpdateBadge();
         if (currentView === 'update') renderChoiceDialog(true);
-        else if (currentView === 'prompt') renderChoiceDialog(false);
+        else if (currentView === 'ready' || localStorage.getItem(FULLY_CACHED_KEY) === 'true') renderReadyState();
+        else renderChoiceDialog(false);
       }
     };
 
     await refreshManifestMeta();
 
     const existingReg = await navigator.serviceWorker.getRegistration();
-    const seenVersion = localStorage.getItem(SEEN_VERSION_KEY);
-    const hasUnseenUpdate = Boolean(bundleVersion && seenVersion && seenVersion !== bundleVersion);
+    pendingUpdateReg = existingReg || null;
+    const isAlreadyCached = localStorage.getItem(FULLY_CACHED_KEY) === 'true';
 
-    if (localStorage.getItem(OPT_IN_KEY) === 'yes' && !hasUnseenUpdate) {
+    if (isAlreadyCached) {
+      if (bundleVersion && !localStorage.getItem(CACHED_VERSION_KEY)) {
+        localStorage.setItem(CACHED_VERSION_KEY, bundleVersion);
+      }
       if (existingReg && navigator.onLine) {
         existingReg.addEventListener('updatefound', () => {
           pendingUpdateReg = existingReg;
+          syncUpdateBadge();
           renderChoiceDialog(true);
-          setDropdownOpen(true);
         });
         existingReg.update().catch(() => {});
       }
-      if (!localStorage.getItem('pwa_fully_cached')) {
-        await startDownloadFlow(false);
-      }
+      syncUpdateBadge();
+      if (hasAvailableUpdate()) renderChoiceDialog(true);
+      else renderReadyState();
+    } else if (localStorage.getItem(OPT_IN_KEY) === 'yes') {
+      await startDownloadFlow(false);
     } else {
       if (existingReg) await existingReg.unregister();
-      renderChoiceDialog(hasUnseenUpdate);
-      if (hasUnseenUpdate) setDropdownOpen(true);
+      syncUpdateBadge();
+      renderChoiceDialog(false);
     }
   });
 }
