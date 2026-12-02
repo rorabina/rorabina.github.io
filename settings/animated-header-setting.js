@@ -62,18 +62,26 @@ document.addEventListener("DOMContentLoaded", function () {
       document.getElementById('glass-top-nav-pill') ||
       document.getElementById('rorabina-top-glass-bar');
 
-    let topOffset = 32;
+    let topOffset = 28;
     if (topBar) {
       const barRect = topBar.getBoundingClientRect();
       if (barRect.height > 0) {
         const unzoomedBottomRelative = (barRect.bottom - heroRect.top) / zoomScale;
-        topOffset = Math.max(32, Math.round(unzoomedBottomRelative + 20));
+        topOffset = Math.max(28, Math.round(unzoomedBottomRelative + 16));
       }
     }
 
     const leftOffset = window.innerWidth <= 768 ? 20 : 36;
     const unscaledHeroWidth = heroRect.width / zoomScale;
     const maxTitleWidth = Math.max(320, Math.round(unscaledHeroWidth - leftOffset * 2));
+
+    // Attach directly to heroSection if nested inside a vertically centered flex/row wrapper
+    if (titleContainer.parentNode && titleContainer.parentNode !== heroSection) {
+      const parentCs = window.getComputedStyle(titleContainer.parentNode);
+      if (parentCs.display.includes('flex') || parentCs.alignItems === 'center' || parentCs.justifyContent === 'center') {
+        heroSection.appendChild(titleContainer);
+      }
+    }
 
     titleContainer.style.setProperty('position', 'absolute', 'important');
     titleContainer.style.setProperty('top', `${topOffset}px`, 'important');
@@ -84,10 +92,12 @@ document.addEventListener("DOMContentLoaded", function () {
     titleContainer.style.setProperty('max-width', `${maxTitleWidth}px`, 'important');
     titleContainer.style.setProperty('transform', 'none', 'important');
     titleContainer.style.setProperty('margin', '0', 'important');
+    titleContainer.style.setProperty('padding', '0', 'important');
     titleContainer.style.setProperty('text-align', 'left', 'important');
     titleContainer.style.setProperty('z-index', '5', 'important');
 
     headerElement.style.setProperty('text-align', 'left', 'important');
+    headerElement.style.setProperty('margin', '0', 'important');
     headerElement.style.setProperty('word-spacing', 'normal', 'important');
     headerElement.style.setProperty('letter-spacing', 'normal', 'important');
   }
@@ -227,6 +237,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const activeSentence = currentSentenceIndex === 0 ? sentence1 : sentence2;
     if (currentChunkIndex < activeSentence.length) {
       headerElement.innerHTML = renderSentenceWithGranularFade(activeSentence, currentChunkIndex);
+      placeTitleAtTopLeft();
       currentChunkIndex++;
       setTimeout(runAnimation, 1400);
     } else {
@@ -237,6 +248,7 @@ document.addEventListener("DOMContentLoaded", function () {
           currentSentenceIndex = currentSentenceIndex === 0 ? 1 : 0;
           const nextSentence = currentSentenceIndex === 0 ? sentence1 : sentence2;
           headerElement.innerHTML = nextSentence[0].bold ? `<span style="font-weight: bold;">${nextSentence[0].text}</span>` : nextSentence[0].text;
+          placeTitleAtTopLeft();
           headerElement.style.opacity = "1";
           currentChunkIndex = 1;
           setTimeout(runAnimation, 1400);
