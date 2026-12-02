@@ -127,7 +127,7 @@
       align-items: center !important;
       justify-content: center !important;
       gap: 8px !important;
-      padding: 8px 14px !important;
+      padding: 8px 12px !important;
       border-radius: 999px !important;
       text-decoration: none !important;
       white-space: nowrap !important;
@@ -142,6 +142,13 @@
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
+      line-height: 1 !important;
+    }
+
+    /* Keep top-bar icon sizing consistent with nav bar icons */
+    #${TOP_BAR_ID} .split-nav-item .split-item-icon,
+    #${TOP_BAR_ID} .split-nav-item .split-item-icon * {
+      font-size: 20px !important;
       line-height: 1 !important;
     }
 
