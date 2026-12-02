@@ -196,7 +196,7 @@
     .glass-nav-pill ul ul,
     .split-more-dropdown,
     .split-download-dropdown {
-      padding: 12px !important;
+      padding: 12px 14px !important;
       border-radius: 20px !important;
       background: rgba(255, 255, 255, 0.04) !important;
       background-color: rgba(255, 255, 255, 0.04) !important;
@@ -235,10 +235,11 @@
       margin-top: 0 !important;
       right: 0 !important;
       left: auto !important;
-      width: 240px !important;
-      min-width: 220px !important;
-      max-width: calc(100vw - 32px) !important;
-      white-space: normal !important;
+      width: 310px !important;
+      min-width: 310px !important;
+      max-width: calc(100vw - 28px) !important;
+      box-sizing: border-box !important;
+      white-space: nowrap !important;
     }
 
     .split-download-wrapper.is-open .split-download-dropdown {
@@ -337,7 +338,7 @@
       dropdownEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;font:inherit;color:inherit;white-space:nowrap"><div style="font-weight:700">Ready for offline use!</div></div>`;
       return;
     }
-    dropdownEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;font:inherit;color:inherit"><div style="font-weight:700">Download for Offline Use?</div><div style="font-size:.9em;line-height:1.4;opacity:.95">Download offline bundle.</div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px"><button type="button" class="split-dl-no" style="border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.12);color:inherit;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">No</button><button type="button" class="split-dl-yes" style="border:none;background:#3b82f6;color:#fff;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">Yes</button></div></div>`;
+    dropdownEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;font:inherit;color:inherit;white-space:nowrap"><div style="font-weight:700">Download for Offline Use?</div><div style="font-size:.88em;line-height:1.35;opacity:.95">Download offline bundle.</div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px"><button type="button" class="split-dl-no" style="border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.12);color:inherit;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">No</button><button type="button" class="split-dl-yes" style="border:none;background:#3b82f6;color:#fff;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">Yes</button></div></div>`;
     dropdownEl.querySelector('.split-dl-no')?.addEventListener('click', () => {
       document.getElementById('split-download-wrapper')?.classList.remove('is-open');
       document.getElementById('split-download-toggle-btn')?.setAttribute('aria-expanded', 'false');
