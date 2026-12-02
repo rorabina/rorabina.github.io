@@ -1,8 +1,10 @@
 /**
  * Rorabina Precision Animated Header Setting
  * - Leaves Title 2 completely untouched at its Mobirise-configured position and default font size.
- * - Balances the animated hero title at top-left using the same inset spacing as the bottom-right timestamp.
- * - Preserves the title's natural multi-line wrapping and granular word-fade animation.
+ * - Places the animated hero title higher than center with left padding matching the right padding of the time string.
+ * - Preserves natural multi-line wrapping and the granular word fade animation.
+ * - Moves the timestamp subtitle to the bottom of the hero box while keeping its right-side alignment
+ *   aligned with the inner right text edge of the rightmost visible feature card ("Travelogues...").
  * - Accounts for CSS zoom (e.g. zoom: 0.8) and horizontal carousel card offsets so alignment stays exact.
  * - Isolates the timestamp block from dynamic height/line changes in the animated hero title.
  * - Preserves dynamic date/time content managed by external scripts.
@@ -94,7 +96,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return 48;
   }
 
-  // Compute vertical inset offset matching the clearance above the bottom nav bar
+  // Compute upward offset so the PST / timestamp line clears the bottom glass nav bar
   function computeUpwardBottomOffset() {
     const zoomScale = getZoomScale();
     const bottomBar =
@@ -111,18 +113,44 @@ document.addEventListener("DOMContentLoaded", function () {
     return 115;
   }
 
-  // Place title at top-left using the same inset balance as the bottom-right timestamp
-  function placeTitleAtTopLeft() {
+  // Compute top position higher than vertical center while clearing the top nav bar
+  function computeAboveCenterTopOffset(heroRect) {
+    const zoomScale = getZoomScale();
+    const unscaledHeroHeight = heroRect.height / zoomScale;
+    const topBar =
+      document.getElementById('split-top-nav-bar') ||
+      document.getElementById('glass-top-nav-pill') ||
+      document.getElementById('rorabina-top-glass-bar');
+
+    let minTopBelowBar = 110;
+    if (topBar) {
+      const barRect = topBar.getBoundingClientRect();
+      if (barRect.bottom > 0) {
+        const unzoomedBarBottom = (barRect.bottom - heroRect.top) / zoomScale;
+        minTopBelowBar = Math.max(minTopBelowBar, Math.round(unzoomedBarBottom + 32));
+      }
+    }
+
+    // ~28% down from top of the hero section (comfortably above the 50% vertical center)
+    const aboveCenterTarget = Math.round(unscaledHeroHeight * 0.28);
+    // Keep it safely above the halfway mark even on shorter screens
+    const maxAllowedTop = Math.max(minTopBelowBar, Math.round(unscaledHeroHeight * 0.42));
+
+    return Math.min(maxAllowedTop, Math.max(minTopBelowBar, aboveCenterTarget));
+  }
+
+  // Place title higher than center with left padding matching the time string's right padding
+  function placeTitleHigherLeft() {
     const zoomScale = getZoomScale();
     const heroRect = heroSection.getBoundingClientRect();
-    const edgeInset = computeAlignedRightOffset(heroRect);
-    const verticalInset = computeUpwardBottomOffset();
+    const leftOffset = computeAlignedRightOffset(heroRect);
+    const topOffset = computeAboveCenterTopOffset(heroRect);
     const unscaledHeroWidth = heroRect.width / zoomScale;
-    const maxTitleWidth = Math.max(320, Math.round(unscaledHeroWidth - edgeInset * 2));
+    const maxTitleWidth = Math.max(320, Math.round(unscaledHeroWidth - leftOffset * 2));
 
     titleContainer.style.setProperty('position', 'absolute', 'important');
-    titleContainer.style.setProperty('top', `${verticalInset}px`, 'important');
-    titleContainer.style.setProperty('left', `${edgeInset}px`, 'important');
+    titleContainer.style.setProperty('top', `${topOffset}px`, 'important');
+    titleContainer.style.setProperty('left', `${leftOffset}px`, 'important');
     titleContainer.style.setProperty('right', 'auto', 'important');
     titleContainer.style.setProperty('bottom', 'auto', 'important');
     titleContainer.style.setProperty('width', 'auto', 'important');
@@ -171,7 +199,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function syncHeroLayout() {
-    placeTitleAtTopLeft();
+    placeTitleHigherLeft();
     placeSubtitleAtBottom();
   }
 
@@ -215,7 +243,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const activeSentence = currentSentenceIndex === 0 ? sentence1 : sentence2;
     if (currentChunkIndex < activeSentence.length) {
       headerElement.innerHTML = renderSentenceWithGranularFade(activeSentence, currentChunkIndex);
-      placeTitleAtTopLeft();
+      placeTitleHigherLeft();
       currentChunkIndex++;
       setTimeout(runAnimation, 1400);
     } else {
@@ -226,7 +254,7 @@ document.addEventListener("DOMContentLoaded", function () {
           currentSentenceIndex = currentSentenceIndex === 0 ? 1 : 0;
           const nextSentence = currentSentenceIndex === 0 ? sentence1 : sentence2;
           headerElement.innerHTML = nextSentence[0].bold ? `<span style="font-weight: bold;">${nextSentence[0].text}</span>` : nextSentence[0].text;
-          placeTitleAtTopLeft();
+          placeTitleHigherLeft();
           headerElement.style.opacity = "1";
           currentChunkIndex = 1;
           setTimeout(runAnimation, 1400);
@@ -235,7 +263,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-  // Initialize starting state and top-left placement immediately
+  // Initialize starting state and layout placement immediately
   currentSentenceIndex = 0;
   currentChunkIndex = 0;
   headerElement.style.opacity = "1";
