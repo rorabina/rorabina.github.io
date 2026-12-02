@@ -207,10 +207,17 @@
       z-index: 1060 !important;
     }
 
+    .split-more-wrapper,
+    .split-download-wrapper {
+      position: relative !important;
+      display: inline-flex !important;
+      align-items: center !important;
+    }
+
     .split-more-dropdown {
       display: none;
       position: absolute !important;
-      top: calc(100% + 12px) !important;
+      top: calc(100% + 28px) !important;
       margin-top: 0 !important;
       right: 0 !important;
       left: auto !important;
@@ -221,16 +228,10 @@
       display: block !important;
     }
 
-    .split-download-wrapper {
-      position: relative !important;
-      display: inline-flex !important;
-      align-items: center !important;
-    }
-
     .split-download-dropdown {
       display: none;
       position: absolute !important;
-      top: calc(100% + 14px) !important;
+      top: calc(100% + 28px) !important;
       margin-top: 0 !important;
       right: 0 !important;
       left: auto !important;
@@ -318,16 +319,15 @@
     });
   }
 
-  function syncDropdownVerticalOffset(downloadDropdown, moreDropdown) {
-    if (!downloadDropdown || !moreDropdown) return;
-    const moreRect = moreDropdown.getBoundingClientRect();
-    const dlRect = downloadDropdown.getBoundingClientRect();
-    if (moreRect.top > 0 && dlRect.top > 0) {
-      const currentTopOffset = parseFloat(window.getComputedStyle(downloadDropdown).top) || 0;
-      const delta = moreRect.top - dlRect.top;
-      if (Math.abs(delta) > 0.5) {
-        downloadDropdown.style.setProperty('top', `${Math.round(currentTopOffset + delta)}px`, 'important');
-      }
+  function positionDropdownBelowTopBar(wrapperEl, dropdownEl) {
+    const topBar = document.getElementById(TOP_BAR_ID);
+    if (!topBar || !wrapperEl || !dropdownEl) return;
+    const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
+    const topBarRect = topBar.getBoundingClientRect();
+    const wrapperRect = wrapperEl.getBoundingClientRect();
+    const offsetPx = Math.round((topBarRect.bottom - wrapperRect.top) / zoom) + 10;
+    if (offsetPx > 0) {
+      dropdownEl.style.setProperty('top', `${offsetPx}px`, 'important');
     }
   }
 
@@ -495,7 +495,7 @@
       if (willOpen) {
         if (!downloadDropdown.innerHTML.trim()) renderFallbackChoice(downloadDropdown);
         window.rorabinaOfflineDialog?.onOpen?.();
-        requestAnimationFrame(() => syncDropdownVerticalOffset(downloadDropdown, moreDropdown));
+        positionDropdownBelowTopBar(downloadWrapper, downloadDropdown);
       }
     });
 
@@ -506,6 +506,9 @@
       downloadBtn.setAttribute('aria-expanded', 'false');
       const isOpen = moreWrapper.classList.toggle('is-open');
       moreBtn.setAttribute('aria-expanded', String(isOpen));
+      if (isOpen) {
+        positionDropdownBelowTopBar(moreWrapper, moreDropdown);
+      }
     };
 
     moreBtn.addEventListener('click', toggleMore);
