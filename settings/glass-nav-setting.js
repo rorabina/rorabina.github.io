@@ -151,6 +151,30 @@
       line-height: 1 !important;
     }
 
+    .split-update-badge {
+      display: none;
+      position: absolute !important;
+      top: 1px !important;
+      right: 1px !important;
+      min-width: 14px !important;
+      height: 14px !important;
+      padding: 0 3px !important;
+      border-radius: 999px !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 9px !important;
+      font-weight: 800 !important;
+      line-height: 1 !important;
+      color: currentColor !important;
+      background: rgba(255, 255, 255, 0.14) !important;
+      border: 1px solid currentColor !important;
+      pointer-events: none !important;
+    }
+
+    #split-download-toggle-btn.has-update .split-update-badge {
+      display: inline-flex !important;
+    }
+
     .split-mobirise-burger {
       display: inline-flex !important;
       flex-direction: column !important;
@@ -186,8 +210,8 @@
     .split-more-dropdown {
       display: none;
       position: absolute !important;
-      top: 100% !important;
-      margin-top: 8px !important;
+      top: calc(100% + 8px) !important;
+      margin-top: 0 !important;
       right: 0 !important;
       left: auto !important;
       min-width: 190px !important;
@@ -208,11 +232,11 @@
       position: absolute !important;
       top: calc(100% + 8px) !important;
       margin-top: 0 !important;
-      right: 0 !important;
-      left: auto !important;
-      width: 260px !important;
-      min-width: 240px !important;
-      max-width: calc(100vw - 36px) !important;
+      left: 0 !important;
+      right: auto !important;
+      width: 240px !important;
+      min-width: 220px !important;
+      max-width: calc(100vw - 32px) !important;
       white-space: normal !important;
     }
 
@@ -296,6 +320,10 @@
 
   function renderFallbackChoice(dropdownEl) {
     if (!dropdownEl) return;
+    if (localStorage.getItem('pwa_fully_cached') === 'true') {
+      dropdownEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;font:inherit;color:inherit"><div style="font-weight:700">Ready for offline use!</div></div>`;
+      return;
+    }
     dropdownEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;font:inherit;color:inherit"><div style="font-weight:700">Download for Offline Use?</div><div style="font-size:.9em;line-height:1.4;opacity:.95">Download offline bundle.</div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px"><button type="button" class="split-dl-no" style="border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.12);color:inherit;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">No</button><button type="button" class="split-dl-yes" style="border:none;background:#3b82f6;color:#fff;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">Yes</button></div></div>`;
     dropdownEl.querySelector('.split-dl-no')?.addEventListener('click', () => {
       document.getElementById('split-download-wrapper')?.classList.remove('is-open');
@@ -410,7 +438,7 @@
     downloadBtn.setAttribute('title', offlineTrigger?.text || 'Save Offline');
     downloadBtn.setAttribute('aria-expanded', 'false');
     copyTypography(offlineTrigger?.sourceEl || sampleLink, downloadBtn, sampleLink);
-    downloadBtn.innerHTML = offlineTrigger?.iconHtml || '<span class="split-item-icon">⬇</span>';
+    downloadBtn.innerHTML = `${offlineTrigger?.iconHtml || '<span class="split-item-icon">⬇</span>'}<span class="split-update-badge" aria-hidden="true">1</span>`;
 
     const downloadDropdown = document.createElement('div');
     downloadDropdown.id = 'split-download-dropdown';
