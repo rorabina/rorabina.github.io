@@ -3,10 +3,10 @@
  * - Leaves Title 2 completely untouched at its Mobirise-configured position and default font size.
  * - Keeps horizontal alignment fixed and locks vertical top baseline so earlier lines never shift upward
  *   when a new line appears below them.
- * - In wide views (desktop & Android landscape), moves the animated header slightly toward the upper-left
- *   with left padding equal to the right padding of the time string.
- * - In Android portrait mode, adjusts the animated header slightly to the left with left padding equal
- *   to the right padding of the time string.
+ * - Keeps Android portrait mode at its current working setting.
+ * - Reverts Android landscape mode back to its pre-update x and y coordinates.
+ * - On Windows wide view, avoids moving too far to the top and matches left padding to the right padding
+ *   of the time string.
  * - Moves the timestamp subtitle to the bottom of the hero box while keeping its right-side alignment
  *   aligned with the inner right text edge of the rightmost visible feature card ("Travelogues...").
  * - Accounts for CSS zoom (e.g. zoom: 0.8) and horizontal carousel card offsets so alignment stays exact.
@@ -61,6 +61,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function isAndroidPortrait() {
     return window.innerHeight > window.innerWidth && window.innerWidth <= 991.98;
+  }
+
+  function isAndroidLandscape() {
+    return window.innerWidth > window.innerHeight && window.innerWidth <= 991.98;
   }
 
   // Measure the right edge of the inner text inside the "Travelogues..." card in unzoomed CSS px
@@ -174,6 +178,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const heroRect = heroSection.getBoundingClientRect();
     const matchingPadding = computeAlignedRightOffset(heroRect);
     const portraitMode = isAndroidPortrait();
+    const landscapeMode = isAndroidLandscape();
 
     // Measure full multi-line height of both sentences so height never jumps as lines wrap
     const full1 = sentence1.map(c => (c.bold ? `<strong>${c.text}</strong>` : c.text)).join("");
@@ -202,20 +207,32 @@ document.addEventListener("DOMContentLoaded", function () {
       headerElement.style.setProperty('min-height', `${stableMinHeight}px`, 'important');
     }
 
-    if (lockedTopPx === null) {
-      const hRect = headerElement.getBoundingClientRect();
-      const pRect = parentEl.getBoundingClientRect();
-      const baseTop = Math.round((hRect.top - pRect.top) / zoomScale);
-      // Wide views (desktop & Android landscape): nudge slightly toward upper-left
-      const upperLeftNudge = portraitMode ? 0 : -Math.max(24, Math.round(matchingPadding * 0.75));
-      lockedTopPx = baseTop + upperLeftNudge;
-    }
-
     const pRect = parentEl.getBoundingClientRect();
+    const hRect = headerElement.getBoundingClientRect();
+    const baseTop = Math.round((hRect.top - pRect.top) / zoomScale);
     const desiredHeroLeft = heroRect.left + matchingPadding * zoomScale;
     const localLeft = Math.round((desiredHeroLeft - pRect.left) / zoomScale);
-    // Android portrait: shift slightly further left while staying anchored at matchingPadding from hero left edge
-    lockedLeftPx = portraitMode ? Math.min(localLeft, localLeft - 8) : localLeft;
+
+    if (lockedTopPx === null) {
+      if (portraitMode || landscapeMode) {
+        // Android portrait keeps current setting; Android landscape reverts to pre-update y baseline
+        lockedTopPx = baseTop;
+      } else {
+        // Windows wide view: gentle upward adjustment without going too far to the top
+        lockedTopPx = baseTop - 10;
+      }
+    }
+
+    if (portraitMode) {
+      // Keep Android portrait setting intact
+      lockedLeftPx = Math.min(localLeft, localLeft - 8);
+    } else if (landscapeMode) {
+      // Revert Android landscape x setting back to pre-update baseline
+      lockedLeftPx = localLeft;
+    } else {
+      // Windows wide view: align left padding directly with the right padding of the time string
+      lockedLeftPx = localLeft;
+    }
 
     headerElement.style.setProperty('position', 'relative', 'important');
     headerElement.style.setProperty('top', `${lockedTopPx}px`, 'important');
