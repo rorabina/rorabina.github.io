@@ -1,7 +1,8 @@
 /**
- * Rorabina Hero Title Word-Fade Animation
- * - Applies the granular word fade and sentence loop animation to .mbr-section-title.
- * - Does not alter x or y positioning of the title or any other element.
+ * Rorabina Hero Title Animation & Bottom-Right Timestamp Placement
+ * - Animates .mbr-section-title in place without modifying its x or y coordinates.
+ * - Places the hero timestamp/clock text at the bottom-right of the hero section,
+ *   accounting for CSS zoom and bottom navbar clearance.
  */
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -10,6 +11,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
   const headerElement = document.querySelector(".mbr-section-title");
   if (!headerElement) return;
+
+  const heroSection = headerElement.closest("section");
+  if (!heroSection) return;
+
+  if (window.getComputedStyle(heroSection).position === "static") {
+    heroSection.style.setProperty("position", "relative", "important");
+  }
 
   if (!document.getElementById("rorabina-word-fade-style")) {
     const style = document.createElement("style");
@@ -28,6 +36,61 @@ document.addEventListener("DOMContentLoaded", function () {
     `;
     document.head.appendChild(style);
   }
+
+  function getZoomScale() {
+    return parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1;
+  }
+
+  function placeHeroTimeBottomRight() {
+    const zoom = getZoomScale();
+    const heroRect = heroSection.getBoundingClientRect();
+    const rightOffset = window.innerWidth <= 991.98 ? 20 : 36;
+    const bottomBar =
+      document.getElementById("split-bottom-nav-bar") ||
+      document.getElementById("glass-bottom-nav-pill") ||
+      document.getElementById("rorabina-bottom-glass-bar");
+    const barHeight = bottomBar ? bottomBar.getBoundingClientRect().height / zoom : 78;
+    const bottomOffset = Math.max(105, Math.round(barHeight + 32));
+    const maxWidth = Math.max(260, Math.round(heroRect.width / zoom - rightOffset * 2));
+
+    const candidates = Array.from(
+      heroSection.querySelectorAll("h5.mbr-section-subtitle, .mbr-section-subtitle, .pst-live-clock, p, div, span")
+    ).filter((el) => {
+      if (el === headerElement || headerElement.contains(el) || el.contains(headerElement)) return false;
+      const txt = (el.textContent || "").trim();
+      if (!txt) return false;
+      return /(?:Site Last Updated|Rabina Standard Time|PST|UTC\+8)/i.test(txt);
+    });
+
+    const leafTimeEl = candidates.find(
+      (el) => !candidates.some((other) => other !== el && el.contains(other))
+    );
+    if (!leafTimeEl) return;
+
+    const targetBlock = leafTimeEl.closest("h5, p") || leafTimeEl;
+    if (targetBlock.parentNode && targetBlock.parentNode !== heroSection) {
+      heroSection.appendChild(targetBlock);
+    }
+
+    targetBlock.style.setProperty("position", "absolute", "important");
+    targetBlock.style.setProperty("right", `${rightOffset}px`, "important");
+    targetBlock.style.setProperty("bottom", `${bottomOffset}px`, "important");
+    targetBlock.style.setProperty("left", "auto", "important");
+    targetBlock.style.setProperty("top", "auto", "important");
+    targetBlock.style.setProperty("max-width", `${maxWidth}px`, "important");
+    targetBlock.style.setProperty("margin", "0", "important");
+    targetBlock.style.setProperty("transform", "none", "important");
+    targetBlock.style.setProperty("text-align", "right", "important");
+    targetBlock.style.setProperty("z-index", "5", "important");
+  }
+
+  window.addEventListener("load", () => {
+    placeHeroTimeBottomRight();
+    requestAnimationFrame(placeHeroTimeBottomRight);
+    setTimeout(placeHeroTimeBottomRight, 200);
+  });
+  window.addEventListener("resize", placeHeroTimeBottomRight);
+  placeHeroTimeBottomRight();
 
   const sentence1 = [
     { text: "A central space for ideas, ", bold: true },
