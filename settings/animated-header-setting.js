@@ -1,7 +1,7 @@
 /**
  * Rorabina Precision Animated Header Setting
  * - Leaves Title 2 completely untouched at its Mobirise-configured position and default font size.
- * - Places the animated hero title higher than center with left padding matching the right padding of the time string.
+ * - Places the animated hero title higher up toward the top-left with left padding matching the right padding of the time string.
  * - Preserves natural multi-line wrapping and the granular word fade animation.
  * - Moves the timestamp subtitle to the bottom of the hero box while keeping its right-side alignment
  *   aligned with the inner right text edge of the rightmost visible feature card ("Travelogues...").
@@ -63,14 +63,12 @@ document.addEventListener("DOMContentLoaded", function () {
       const travelogueP = paragraphs.find(p => p.textContent && p.textContent.includes('Travelogues uncovering hidden local'));
       if (travelogueP) {
         const pRect = travelogueP.getBoundingClientRect();
-        // Only use travelogueP if its card is currently within the visible viewport bounds
         if (pRect.width > 0 && pRect.right <= heroRect.right + 4 && pRect.left >= heroRect.left - 4) {
           const cssDelta = (heroRect.right - pRect.right) / zoomScale;
           return Math.max(24, Math.round(cssDelta));
         }
       }
 
-      // If the carousel is scrolled or on mobile, align to the rightmost visible card's inner text
       const visibleCards = Array.from(featuresSection.querySelectorAll('.item-wrapper, .card-wrapper, .card-box'))
         .map(card => card.querySelector('p, .mbr-text') || card)
         .filter(el => {
@@ -85,7 +83,6 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     }
 
-    // Fallback: match standard .container right edge + inner card padding (36px)
     const refContainer = (featuresSection && featuresSection.querySelector('.container')) || heroSection.querySelector('.container, .container-fluid');
     if (refContainer) {
       const cRect = refContainer.getBoundingClientRect();
@@ -113,7 +110,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return 115;
   }
 
-  // Compute top position higher than vertical center while clearing the top nav bar
+  // Place title cleanly in the upper hero band (well above center and above the bottom time string)
   function computeAboveCenterTopOffset(heroRect) {
     const zoomScale = getZoomScale();
     const unscaledHeroHeight = heroRect.height / zoomScale;
@@ -122,24 +119,20 @@ document.addEventListener("DOMContentLoaded", function () {
       document.getElementById('glass-top-nav-pill') ||
       document.getElementById('rorabina-top-glass-bar');
 
-    let minTopBelowBar = 110;
+    let topClearance = 120;
     if (topBar) {
       const barRect = topBar.getBoundingClientRect();
       if (barRect.bottom > 0) {
         const unzoomedBarBottom = (barRect.bottom - heroRect.top) / zoomScale;
-        minTopBelowBar = Math.max(minTopBelowBar, Math.round(unzoomedBarBottom + 32));
+        topClearance = Math.max(topClearance, Math.round(unzoomedBarBottom + 44));
       }
     }
 
-    // ~28% down from top of the hero section (comfortably above the 50% vertical center)
-    const aboveCenterTarget = Math.round(unscaledHeroHeight * 0.28);
-    // Keep it safely above the halfway mark even on shorter screens
-    const maxAllowedTop = Math.max(minTopBelowBar, Math.round(unscaledHeroHeight * 0.42));
-
-    return Math.min(maxAllowedTop, Math.max(minTopBelowBar, aboveCenterTarget));
+    // Keep within the upper band (~18% of hero height) so it sits well above center and far above the bottom timestamp
+    const upperBandTop = Math.round(unscaledHeroHeight * 0.18);
+    return Math.max(topClearance, Math.min(upperBandTop, Math.round(unscaledHeroHeight * 0.24)));
   }
 
-  // Place title higher than center with left padding matching the time string's right padding
   function placeTitleHigherLeft() {
     const zoomScale = getZoomScale();
     const heroRect = heroSection.getBoundingClientRect();
@@ -168,7 +161,6 @@ document.addEventListener("DOMContentLoaded", function () {
     headerElement.style.setProperty('letter-spacing', 'normal', 'important');
   }
 
-  // Anchor subtitle higher above the bottom of the hero box while keeping right-side alignment
   function placeSubtitleAtBottom() {
     const heroRect = heroSection.getBoundingClientRect();
     const rightOffset = computeAlignedRightOffset(heroRect);
@@ -263,7 +255,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-  // Initialize starting state and layout placement immediately
   currentSentenceIndex = 0;
   currentChunkIndex = 0;
   headerElement.style.opacity = "1";
