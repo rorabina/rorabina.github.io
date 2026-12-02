@@ -1,7 +1,8 @@
 /**
  * Rorabina Precision Animated Header Setting
  * - Leaves Title 2 completely untouched at its Mobirise-configured position and default font size.
- * - Keeps horizontal alignment fixed and prevents earlier lines from shifting vertically when new text/lines appear.
+ * - Keeps horizontal alignment fixed and locks vertical top baseline so earlier lines never shift upward
+ *   when a new line appears below them.
  * - Moves the timestamp subtitle to the bottom of the hero box while keeping its right-side alignment
  *   aligned with the inner right text edge of the rightmost visible feature card ("Travelogues...").
  * - Accounts for CSS zoom (e.g. zoom: 0.8) and horizontal carousel card offsets so alignment stays exact.
@@ -161,6 +162,49 @@ document.addEventListener("DOMContentLoaded", function () {
 
   let currentSentenceIndex = 0;
   let currentChunkIndex = 0;
+  let lockedTopPx = null;
+
+  function lockVerticalBaseline() {
+    const zoomScale = parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1;
+    const parentEl = headerElement.parentElement;
+    if (!parentEl) return;
+
+    // Measure full multi-line height of both sentences so height never jumps as lines wrap
+    const full1 = sentence1.map(c => (c.bold ? `<strong>${c.text}</strong>` : c.text)).join("");
+    const full2 = sentence2.map(c => (c.bold ? `<strong>${c.text}</strong>` : c.text)).join("");
+
+    const probe = headerElement.cloneNode(false);
+    probe.style.position = 'fixed';
+    probe.style.visibility = 'hidden';
+    probe.style.pointerEvents = 'none';
+    probe.style.left = '-9999px';
+    probe.style.top = '0';
+    probe.style.width = `${headerElement.getBoundingClientRect().width / zoomScale}px`;
+    probe.style.minHeight = '0';
+    probe.style.height = 'auto';
+
+    probe.innerHTML = full1;
+    document.body.appendChild(probe);
+    const h1 = probe.getBoundingClientRect().height / zoomScale;
+
+    probe.innerHTML = full2;
+    const h2 = probe.getBoundingClientRect().height / zoomScale;
+    document.body.removeChild(probe);
+
+    const stableMinHeight = Math.ceil(Math.max(h1, h2));
+    if (stableMinHeight > 0) {
+      headerElement.style.setProperty('min-height', `${stableMinHeight}px`, 'important');
+    }
+
+    if (lockedTopPx === null) {
+      const hRect = headerElement.getBoundingClientRect();
+      const pRect = parentEl.getBoundingClientRect();
+      lockedTopPx = Math.round((hRect.top - pRect.top) / zoomScale);
+    }
+
+    headerElement.style.setProperty('position', 'relative', 'important');
+    headerElement.style.setProperty('top', `${lockedTopPx}px`, 'important');
+  }
 
   function renderSentenceWithGranularFade(activeSentence, chunkIndex) {
     let html = "";
@@ -177,6 +221,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function runAnimation() {
+    lockVerticalBaseline();
     const activeSentence = currentSentenceIndex === 0 ? sentence1 : sentence2;
     if (currentChunkIndex < activeSentence.length) {
       headerElement.innerHTML = renderSentenceWithGranularFade(activeSentence, currentChunkIndex);
@@ -190,6 +235,7 @@ document.addEventListener("DOMContentLoaded", function () {
           currentSentenceIndex = currentSentenceIndex === 0 ? 1 : 0;
           const nextSentence = currentSentenceIndex === 0 ? sentence1 : sentence2;
           headerElement.innerHTML = nextSentence[0].bold ? `<span style="font-weight: bold;">${nextSentence[0].text}</span>` : nextSentence[0].text;
+          lockVerticalBaseline();
           headerElement.style.opacity = "1";
           currentChunkIndex = 1;
           setTimeout(runAnimation, 1400);
