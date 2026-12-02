@@ -1,7 +1,7 @@
 /**
  * Rorabina Precision Animated Header Setting
  * - Leaves Title 2 completely untouched at its Mobirise-configured position and default font size.
- * - Positions the animated hero title block toward the top-left without breaking word-fade animations.
+ * - Positions the hero title block toward the top-left without breaking word-fade animations.
  * - Positions the timestamp subtitle toward the bottom-right without crushing or clipping the text.
  * - Accounts for CSS zoom (e.g. zoom: 0.8) and horizontal carousel card offsets.
  */
@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (!heroSection) return;
 
   if (window.getComputedStyle(heroSection).position === "static") {
-    heroSection.style.position = "relative";
+    heroSection.style.setProperty("position", "relative", "important");
   }
 
   function getEffectiveZoom() {
@@ -108,7 +108,7 @@ document.addEventListener("DOMContentLoaded", function () {
     titleContainer.style.setProperty("right", "auto", "important");
     titleContainer.style.setProperty("bottom", "auto", "important");
     titleContainer.style.setProperty("width", "auto", "important");
-    titleContainer.style.setProperty("max-width", "min(640px, calc(100% - 72px))", "important");
+    titleContainer.style.setProperty("max-width", "min(680px, calc(100% - 72px))", "important");
     titleContainer.style.setProperty("margin", "0", "important");
     titleContainer.style.setProperty("text-align", "left", "important");
     titleContainer.style.setProperty("z-index", "5", "important");
@@ -118,9 +118,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function placeSubtitleAtBottomRight() {
     if (!subtitleElement) return;
+    const zoom = getEffectiveZoom();
     const rightOffset = computeAlignedRightOffset();
     const bottomOffset = computeUpwardBottomOffset();
-    const maxAllowedWidth = Math.max(240, heroSection.clientWidth - rightOffset - 24);
+    const unscaledHeroWidth = heroSection.getBoundingClientRect().width / zoom;
+    const maxAllowedWidth = Math.max(320, Math.round(unscaledHeroWidth - rightOffset - 24));
 
     subtitleElement.style.setProperty("position", "absolute", "important");
     subtitleElement.style.setProperty("right", `${rightOffset}px`, "important");
@@ -142,7 +144,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
   syncLayoutPositions();
   window.addEventListener("resize", syncLayoutPositions);
-  window.addEventListener("load", syncLayoutPositions);
+  window.addEventListener("load", () => {
+    syncLayoutPositions();
+    setTimeout(syncLayoutPositions, 250);
+  });
 
   if (subtitleElement) {
     const subtitleObserver = new MutationObserver(placeSubtitleAtBottomRight);
