@@ -1,24 +1,29 @@
 /**
- * Rorabina Hero Title Animation & Bottom-Right Timestamp Placement
- * - Animates .mbr-section-title in place without modifying its x or y coordinates.
- * - Places the hero timestamp/clock text at the bottom-right of the hero section,
- *   accounting for CSS zoom and bottom navbar clearance.
+ * Rorabina Precision Animated Header Setting
+ * - Leaves Title 2 completely untouched at its Mobirise-configured position and default font size.
+ * - Moves the timestamp subtitle to the bottom of the hero box while keeping its right-side alignment.
+ * - Isolates the timestamp block from dynamic height/line changes in the animated hero title.
+ * - Preserves dynamic date/time content managed by external scripts.
+ * - Granular word fade animation with full crossfade between sentence loops.
  */
-
 document.addEventListener("DOMContentLoaded", function () {
+  // Strict homepage check
   const path = window.location.pathname;
-  if (!path.endsWith("index.html") && path !== "/" && path !== "") return;
+  if (!path.endsWith('index.html') && path !== '/' && path !== '') return;
 
+  // Target the main header title
   const headerElement = document.querySelector(".mbr-section-title");
   if (!headerElement) return;
 
-  const heroSection = headerElement.closest("section");
+  const heroSection = headerElement.closest('section');
   if (!heroSection) return;
 
-  if (window.getComputedStyle(heroSection).position === "static") {
-    heroSection.style.setProperty("position", "relative", "important");
+  // Ensure heroSection spans full height and acts as the bottom positioning anchor
+  if (window.getComputedStyle(heroSection).position === 'static') {
+    heroSection.style.position = 'relative';
   }
 
+  // Inject CSS solely for the granular word fade animation
   if (!document.getElementById("rorabina-word-fade-style")) {
     const style = document.createElement("style");
     style.id = "rorabina-word-fade-style";
@@ -30,67 +35,53 @@ document.addEventListener("DOMContentLoaded", function () {
       .rorabina-new-word {
         display: inline-block;
         animation: fadeInNewWord 0.6s ease-out forwards;
-        word-spacing: normal;
-        letter-spacing: normal;
       }
     `;
     document.head.appendChild(style);
   }
 
-  function getZoomScale() {
-    return parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1;
-  }
+  // Anchor subtitle at the bottom of the hero box while keeping right-side alignment
+  function placeSubtitleAtBottom() {
+    const allElements = heroSection.querySelectorAll('*');
+    allElements.forEach(el => {
+      if (el.textContent && (el.textContent.includes('Site Last Updated') || el.textContent.includes('Rabina Standard Time'))) {
+        if (!el.classList.contains('mbr-section-title') && !el.contains(headerElement) && !headerElement.contains(el)) {
+          let targetBlock = el.closest('p') || el.closest('div') || el;
+          if (!targetBlock.contains(headerElement)) {
+            const heroRect = heroSection.getBoundingClientRect();
+            const currentRect = targetBlock.getBoundingClientRect();
 
-  function placeHeroTimeBottomRight() {
-    const zoom = getZoomScale();
-    const heroRect = heroSection.getBoundingClientRect();
-    const rightOffset = window.innerWidth <= 991.98 ? 20 : 36;
-    const bottomBar =
-      document.getElementById("split-bottom-nav-bar") ||
-      document.getElementById("glass-bottom-nav-pill") ||
-      document.getElementById("rorabina-bottom-glass-bar");
-    const barHeight = bottomBar ? bottomBar.getBoundingClientRect().height / zoom : 78;
-    const bottomOffset = Math.max(105, Math.round(barHeight + 32));
-    const maxWidth = Math.max(260, Math.round(heroRect.width / zoom - rightOffset * 2));
+            // Capture initial right offset once before moving to heroSection
+            if (!targetBlock.dataset.rorabinaRightOffset) {
+              const rightGap = Math.max(24, Math.round(heroRect.right - currentRect.right));
+              targetBlock.dataset.rorabinaRightOffset = String(rightGap);
+            }
 
-    const candidates = Array.from(
-      heroSection.querySelectorAll("h5.mbr-section-subtitle, .mbr-section-subtitle, .pst-live-clock, p, div, span")
-    ).filter((el) => {
-      if (el === headerElement || headerElement.contains(el) || el.contains(headerElement)) return false;
-      const txt = (el.textContent || "").trim();
-      if (!txt) return false;
-      return /(?:Site Last Updated|Rabina Standard Time|PST|UTC\+8)/i.test(txt);
+            // Detach from inner column/wrapper so bottom offset anchors to heroSection, not a mid-box wrapper
+            if (targetBlock.parentNode !== heroSection) {
+              heroSection.appendChild(targetBlock);
+            }
+
+            const rightOffset = targetBlock.dataset.rorabinaRightOffset;
+            targetBlock.style.setProperty('position', 'absolute', 'important');
+            targetBlock.style.setProperty('right', `${rightOffset}px`, 'important');
+            targetBlock.style.setProperty('left', 'auto', 'important');
+            targetBlock.style.setProperty('top', 'auto', 'important');
+            targetBlock.style.setProperty('bottom', '60px', 'important');
+            targetBlock.style.setProperty('transform', 'none', 'important');
+            targetBlock.style.setProperty('margin', '0', 'important');
+            targetBlock.style.setProperty('z-index', '5', 'important');
+          }
+        }
+      }
     });
-
-    const leafTimeEl = candidates.find(
-      (el) => !candidates.some((other) => other !== el && el.contains(other))
-    );
-    if (!leafTimeEl) return;
-
-    const targetBlock = leafTimeEl.closest("h5, p") || leafTimeEl;
-    if (targetBlock.parentNode && targetBlock.parentNode !== heroSection) {
-      heroSection.appendChild(targetBlock);
-    }
-
-    targetBlock.style.setProperty("position", "absolute", "important");
-    targetBlock.style.setProperty("right", `${rightOffset}px`, "important");
-    targetBlock.style.setProperty("bottom", `${bottomOffset}px`, "important");
-    targetBlock.style.setProperty("left", "auto", "important");
-    targetBlock.style.setProperty("top", "auto", "important");
-    targetBlock.style.setProperty("max-width", `${maxWidth}px`, "important");
-    targetBlock.style.setProperty("margin", "0", "important");
-    targetBlock.style.setProperty("transform", "none", "important");
-    targetBlock.style.setProperty("text-align", "right", "important");
-    targetBlock.style.setProperty("z-index", "5", "important");
   }
 
-  window.addEventListener("load", () => {
-    placeHeroTimeBottomRight();
-    requestAnimationFrame(placeHeroTimeBottomRight);
-    setTimeout(placeHeroTimeBottomRight, 200);
+  window.addEventListener('load', function () {
+    placeSubtitleAtBottom();
+    requestAnimationFrame(placeSubtitleAtBottom);
   });
-  window.addEventListener("resize", placeHeroTimeBottomRight);
-  placeHeroTimeBottomRight();
+  window.addEventListener('resize', placeSubtitleAtBottom);
 
   const sentence1 = [
     { text: "A central space for ideas, ", bold: true },
@@ -110,10 +101,9 @@ document.addEventListener("DOMContentLoaded", function () {
   function renderSentenceWithGranularFade(activeSentence, chunkIndex) {
     let html = "";
     for (let i = 0; i <= chunkIndex; i++) {
-      const chunk = activeSentence[i];
-      const textContent = chunk.bold
-        ? `<span style="font-weight: bold;">${chunk.text}</span>`
-        : chunk.text;
+      let chunk = activeSentence[i];
+      let textContent = chunk.bold ? `<span style="font-weight: bold;">${chunk.text}</span>` : chunk.text;
+      // Apply fade animation ONLY to the newly added word/chunk; previous words stay solid
       if (i === chunkIndex && chunkIndex > 0) {
         html += `<span class="rorabina-new-word">${textContent}</span>`;
       } else {
@@ -125,21 +115,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function runAnimation() {
     const activeSentence = currentSentenceIndex === 0 ? sentence1 : sentence2;
+
     if (currentChunkIndex < activeSentence.length) {
       headerElement.innerHTML = renderSentenceWithGranularFade(activeSentence, currentChunkIndex);
       currentChunkIndex++;
       setTimeout(runAnimation, 1400);
     } else {
       setTimeout(() => {
-        headerElement.style.opacity = "0";
+        headerElement.style.opacity = "0"; // Full block fade out
         setTimeout(() => {
           currentChunkIndex = 0;
           currentSentenceIndex = currentSentenceIndex === 0 ? 1 : 0;
           const nextSentence = currentSentenceIndex === 0 ? sentence1 : sentence2;
-          headerElement.innerHTML = nextSentence[0].bold
-            ? `<span style="font-weight: bold;">${nextSentence[0].text}</span>`
-            : nextSentence[0].text;
-          headerElement.style.opacity = "1";
+          headerElement.innerHTML = nextSentence[0].bold ? `<span style="font-weight: bold;">${nextSentence[0].text}</span>` : nextSentence[0].text;
+          headerElement.style.opacity = "1"; // Full block fade in
           currentChunkIndex = 1;
           setTimeout(runAnimation, 1400);
         }, 500);
@@ -147,6 +136,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
+  // Initialize starting state immediately
   currentSentenceIndex = 0;
   currentChunkIndex = 0;
   headerElement.style.opacity = "1";
