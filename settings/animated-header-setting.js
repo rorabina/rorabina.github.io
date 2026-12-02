@@ -1,195 +1,187 @@
 /**
  * Rorabina Precision Animated Header Setting
  * - Leaves Title 2 completely untouched at its Mobirise-configured position and default font size.
- * - Moves the timestamp subtitle to the bottom of the hero box while keeping its right-side alignment
- *   aligned with the inner right text edge of the rightmost visible feature card ("Travelogues...").
+ * - Moves the animated hero text block to the top-left of the hero section.
+ * - Moves the timestamp subtitle to the bottom-right of the hero box, opposite the top-left title.
+ * - Keeps word and letter spacing even and consistent on both Android and desktop, before and after animations.
  * - Accounts for CSS zoom (e.g. zoom: 0.8) and horizontal carousel card offsets so alignment stays exact.
- * - Isolates the timestamp block from dynamic height/line changes in the animated hero title.
  * - Preserves dynamic date/time content managed by external scripts.
- * - Granular word fade animation with full crossfade between sentence loops.
  */
 
 document.addEventListener("DOMContentLoaded", function () {
   // Strict homepage check
   const path = window.location.pathname;
-  if (!path.endsWith('index.html') && path !== '/' && path !== '') return;
+  if (!path.endsWith("index.html") && path !== "/" && path !== "") return;
 
   // Target the main header title
   const headerElement = document.querySelector(".mbr-section-title");
   if (!headerElement) return;
 
-  const heroSection = headerElement.closest('section');
+  const heroSection = headerElement.closest("section");
   if (!heroSection) return;
 
-  // Ensure heroSection spans full height and acts as the bottom positioning anchor
-  if (window.getComputedStyle(heroSection).position === 'static') {
-    heroSection.style.position = 'relative';
+  if (window.getComputedStyle(heroSection).position === "static") {
+    heroSection.style.position = "relative";
   }
 
-  // Inject CSS solely for the granular word fade animation
-  if (!document.getElementById("rorabina-word-fade-style")) {
-    const style = document.createElement("style");
-    style.id = "rorabina-word-fade-style";
-    style.innerHTML = `
-      @keyframes fadeInNewWord {
-        from { opacity: 0; transform: translateY(4px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
-      .rorabina-new-word {
-        display: inline-block;
-        animation: fadeInNewWord 0.6s ease-out forwards;
-      }
-    `;
-    document.head.appendChild(style);
-  }
+  const originalComputed = window.getComputedStyle(headerElement);
+  const originalWordSpacing =
+    originalComputed.wordSpacing && originalComputed.wordSpacing !== "0px"
+      ? originalComputed.wordSpacing
+      : "normal";
+  const originalLetterSpacing = originalComputed.letterSpacing || "normal";
 
-  // Measure the right edge of the inner text inside the "Travelogues..." card in unzoomed CSS px
-  function computeAlignedRightOffset(heroRect) {
-    const zoomScale = parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1;
-    const featuresSection = document.getElementById('features036-fq') || document.querySelector('section[class*="features036"]');
+  function lockEvenSpacing(rootEl) {
+    if (!rootEl) return;
+    const targets = [rootEl, ...rootEl.querySelectorAll("*")];
+    targets.forEach((el) => {
+      el.style.setProperty("word-spacing", originalWordSpacing, "important");
+      el.style.setProperty("letter-spacing", originalLetterSpacing, "important");
+      el.style.setProperty("text-align", "left", "important");
+      el.style.setProperty("text-justify", "none", "important");
 
-    if (featuresSection) {
-      const paragraphs = Array.from(featuresSection.querySelectorAll('p, .mbr-text'));
-      const travelogueP = paragraphs.find(p => p.textContent && p.textContent.includes('Travelogues uncovering hidden local'));
-      if (travelogueP) {
-        const pRect = travelogueP.getBoundingClientRect();
-        // Only use travelogueP if its card is currently within the visible viewport bounds
-        if (pRect.width > 0 && pRect.right <= heroRect.right + 4 && pRect.left >= heroRect.left - 4) {
-          const cssDelta = (heroRect.right - pRect.right) / zoomScale;
-          return Math.max(24, Math.round(cssDelta));
-        }
-      }
-
-      // If the carousel is scrolled or on mobile, align to the rightmost visible card's inner text
-      const visibleCards = Array.from(featuresSection.querySelectorAll('.item-wrapper, .card-wrapper, .card-box'))
-        .map(card => card.querySelector('p, .mbr-text') || card)
-        .filter(el => {
-          const r = el.getBoundingClientRect();
-          return r.width > 0 && r.right <= heroRect.right + 4 && r.left >= heroRect.left - 4;
-        });
-
-      if (visibleCards.length > 0) {
-        const rightmostRight = Math.max(...visibleCards.map(el => el.getBoundingClientRect().right));
-        const cssDelta = (heroRect.right - rightmostRight) / zoomScale;
-        return Math.max(24, Math.round(cssDelta));
-      }
-    }
-
-    // Fallback: match standard .container right edge + inner card padding (36px)
-    const refContainer = (featuresSection && featuresSection.querySelector('.container')) || heroSection.querySelector('.container, .container-fluid');
-    if (refContainer) {
-      const cRect = refContainer.getBoundingClientRect();
-      const cssDelta = (heroRect.right - cRect.right) / zoomScale;
-      return Math.max(24, Math.round(cssDelta + 36));
-    }
-
-    return 48;
-  }
-
-  // Compute upward offset so the PST / timestamp line clears the bottom glass nav bar
-  function computeUpwardBottomOffset() {
-    const zoomScale = parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1;
-    const bottomBar = document.getElementById('glass-bottom-nav-pill') || document.getElementById('rorabina-bottom-glass-bar');
-    if (bottomBar) {
-      const barRect = bottomBar.getBoundingClientRect();
-      if (barRect.height > 0) {
-        const unzoomedHeight = barRect.height / zoomScale;
-        return Math.max(115, Math.round(unzoomedHeight + 36));
-      }
-    }
-    return 115;
-  }
-
-  // Anchor subtitle higher above the bottom of the hero box while keeping right-side alignment
-  function placeSubtitleAtBottom() {
-    const heroRect = heroSection.getBoundingClientRect();
-    const rightOffset = computeAlignedRightOffset(heroRect);
-    const bottomOffset = computeUpwardBottomOffset();
-    const allElements = heroSection.querySelectorAll('*');
-
-    allElements.forEach(el => {
-      if (el.textContent && (el.textContent.includes('Site Last Updated') || el.textContent.includes('Rabina Standard Time'))) {
-        if (!el.classList.contains('mbr-section-title') && !el.contains(headerElement) && !headerElement.contains(el)) {
-          let targetBlock = el.closest('p') || el.closest('div') || el;
-          if (!targetBlock.contains(headerElement)) {
-            if (targetBlock.parentNode !== heroSection) {
-              heroSection.appendChild(targetBlock);
-            }
-            targetBlock.style.setProperty('position', 'absolute', 'important');
-            targetBlock.style.setProperty('right', `${rightOffset}px`, 'important');
-            targetBlock.style.setProperty('left', 'auto', 'important');
-            targetBlock.style.setProperty('top', 'auto', 'important');
-            targetBlock.style.setProperty('bottom', `${bottomOffset}px`, 'important');
-            targetBlock.style.setProperty('transform', 'none', 'important');
-            targetBlock.style.setProperty('margin', '0', 'important');
-            targetBlock.style.setProperty('z-index', '5', 'important');
-          }
-        }
+      const display = window.getComputedStyle(el).display;
+      if (display === "flex" || display === "inline-flex" || display === "grid" || display === "inline-grid") {
+        el.style.setProperty("gap", "0px", "important");
+        el.style.setProperty("justify-content", "flex-start", "important");
       }
     });
   }
 
-  window.addEventListener('load', function () {
-    placeSubtitleAtBottom();
-    requestAnimationFrame(placeSubtitleAtBottom);
-    setTimeout(placeSubtitleAtBottom, 200);
-  });
-  window.addEventListener('resize', placeSubtitleAtBottom);
+  function getEffectiveZoom() {
+    const htmlZoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || "1") || 1;
+    const bodyZoom = parseFloat(window.getComputedStyle(document.body).zoom || "1") || 1;
+    return htmlZoom * bodyZoom || 1;
+  }
 
-  const sentence1 = [
-    { text: "A central space for ideas, ", bold: true },
-    { text: "media, ", bold: false },
-    { text: "and projects.", bold: false }
-  ];
+  function findSubtitleElement(section, titleEl) {
+    const candidates = Array.from(
+      section.querySelectorAll(".mbr-section-subtitle, .mbr-text, p, small, span, div")
+    ).filter((el) => {
+      if (el === titleEl || titleEl.contains(el) || el.contains(titleEl)) return false;
+      if (el.closest(".mbr-section-title")) return false;
+      const txt = (el.textContent || "").trim();
+      if (!txt) return false;
+      return (
+        /(?:PST|PDT|UTC|GMT|EST|EDT|CST|CDT|MST|MDT|\d{1,2}:\d{2}|am|pm|mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(
+          txt
+        ) || el.matches(".mbr-section-subtitle, .mbr-text")
+      );
+    });
 
-  const sentence2 = [
-    { text: "Exploring design, ", bold: true },
-    { text: "technology, ", bold: false },
-    { text: "and the big picture.", bold: false }
-  ];
+    return (
+      candidates.find((el) => !candidates.some((other) => other !== el && el.contains(other))) || null
+    );
+  }
 
-  let currentSentenceIndex = 0;
-  let currentChunkIndex = 0;
+  const titleContainer =
+    headerElement.closest(".mbr-col-md-10, .mbr-col-md-12, .col-12, .col-md-10, .col-md-8") || headerElement;
+  const subtitleElement = findSubtitleElement(heroSection, headerElement);
 
-  function renderSentenceWithGranularFade(activeSentence, chunkIndex) {
-    let html = "";
-    for (let i = 0; i <= chunkIndex; i++) {
-      let chunk = activeSentence[i];
-      let textContent = chunk.bold ? `<span style="font-weight: bold;">${chunk.text}</span>` : chunk.text;
-      if (i === chunkIndex && chunkIndex > 0) {
-        html += `<span class="rorabina-new-word">${textContent}</span>`;
-      } else {
-        html += textContent;
+  function computeTopLeftOffset() {
+    const zoom = getEffectiveZoom();
+    const topBar = document.getElementById("split-top-nav-bar");
+    const sectionRect = heroSection.getBoundingClientRect();
+
+    let topOffset = 28;
+    if (topBar) {
+      const barRect = topBar.getBoundingClientRect();
+      const overlap = (barRect.bottom - sectionRect.top) / zoom;
+      if (overlap > 0) {
+        topOffset = Math.round(overlap + 16);
       }
     }
-    return html;
+
+    const leftOffset = window.innerWidth <= 768 ? 20 : 32;
+    return { topOffset, leftOffset };
   }
 
-  function runAnimation() {
-    const activeSentence = currentSentenceIndex === 0 ? sentence1 : sentence2;
-    if (currentChunkIndex < activeSentence.length) {
-      headerElement.innerHTML = renderSentenceWithGranularFade(activeSentence, currentChunkIndex);
-      currentChunkIndex++;
-      setTimeout(runAnimation, 1400);
-    } else {
-      setTimeout(() => {
-        headerElement.style.opacity = "0";
-        setTimeout(() => {
-          currentChunkIndex = 0;
-          currentSentenceIndex = currentSentenceIndex === 0 ? 1 : 0;
-          const nextSentence = currentSentenceIndex === 0 ? sentence1 : sentence2;
-          headerElement.innerHTML = nextSentence[0].bold ? `<span style="font-weight: bold;">${nextSentence[0].text}</span>` : nextSentence[0].text;
-          headerElement.style.opacity = "1";
-          currentChunkIndex = 1;
-          setTimeout(runAnimation, 1400);
-        }, 500);
-      }, 4500);
+  function computeAlignedRightOffset() {
+    const zoom = getEffectiveZoom();
+    const sectionRect = heroSection.getBoundingClientRect();
+    const card =
+      heroSection.querySelector(".carousel-item.active .card, .item.active, .card-wrapper, .mbr-card") ||
+      heroSection.querySelector(".card, .item");
+
+    if (card) {
+      const cardRect = card.getBoundingClientRect();
+      const rightEdgeDist = (sectionRect.right - cardRect.right) / zoom;
+      if (Number.isFinite(rightEdgeDist) && rightEdgeDist >= 0) {
+        return Math.max(20, Math.round(rightEdgeDist));
+      }
     }
+    return window.innerWidth <= 768 ? 20 : 32;
   }
 
-  // Initialize starting state immediately
-  currentSentenceIndex = 0;
-  currentChunkIndex = 0;
-  headerElement.style.opacity = "1";
-  runAnimation();
+  function computeUpwardBottomOffset() {
+    const zoom = getEffectiveZoom();
+    const bottomBar = document.getElementById("split-bottom-nav-bar");
+    const sectionRect = heroSection.getBoundingClientRect();
+
+    let bottomOffset = 28;
+    if (bottomBar) {
+      const barRect = bottomBar.getBoundingClientRect();
+      const overlap = (sectionRect.bottom - barRect.top) / zoom;
+      if (overlap > 0) {
+        bottomOffset = Math.round(overlap + 16);
+      }
+    }
+    return bottomOffset;
+  }
+
+  function placeTitleAtTopLeft() {
+    const { topOffset, leftOffset } = computeTopLeftOffset();
+    titleContainer.style.setProperty("position", "absolute", "important");
+    titleContainer.style.setProperty("top", `${topOffset}px`, "important");
+    titleContainer.style.setProperty("left", `${leftOffset}px`, "important");
+    titleContainer.style.setProperty("right", "auto", "important");
+    titleContainer.style.setProperty("bottom", "auto", "important");
+    titleContainer.style.setProperty("width", "auto", "important");
+    titleContainer.style.setProperty("max-width", "min(620px, calc(100% - 64px))", "important");
+    titleContainer.style.setProperty("margin", "0", "important");
+    titleContainer.style.setProperty("text-align", "left", "important");
+    titleContainer.style.setProperty("z-index", "5", "important");
+
+    headerElement.style.setProperty("text-align", "left", "important");
+    lockEvenSpacing(headerElement);
+  }
+
+  function placeSubtitleAtBottomRight() {
+    if (!subtitleElement) return;
+    const rightOffset = computeAlignedRightOffset();
+    const bottomOffset = computeUpwardBottomOffset();
+
+    subtitleElement.style.setProperty("position", "absolute", "important");
+    subtitleElement.style.setProperty("right", `${rightOffset}px`, "important");
+    subtitleElement.style.setProperty("bottom", `${bottomOffset}px`, "important");
+    subtitleElement.style.setProperty("left", "auto", "important");
+    subtitleElement.style.setProperty("top", "auto", "important");
+    subtitleElement.style.setProperty("margin", "0", "important");
+    subtitleElement.style.setProperty("text-align", "right", "important");
+    subtitleElement.style.setProperty("z-index", "5", "important");
+  }
+
+  function syncLayoutPositions() {
+    placeTitleAtTopLeft();
+    placeSubtitleAtBottomRight();
+  }
+
+  syncLayoutPositions();
+  window.addEventListener("resize", syncLayoutPositions);
+  window.addEventListener("load", syncLayoutPositions);
+
+  const headerObserver = new MutationObserver(() => {
+    lockEvenSpacing(headerElement);
+  });
+  headerObserver.observe(headerElement, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+    attributes: true
+  });
+
+  if (subtitleElement) {
+    const subtitleObserver = new MutationObserver(placeSubtitleAtBottomRight);
+    subtitleObserver.observe(subtitleElement, { childList: true, characterData: true, subtree: true });
+  }
 });
