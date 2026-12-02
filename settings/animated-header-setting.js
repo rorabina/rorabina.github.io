@@ -5,8 +5,8 @@
  *   when a new line appears below them.
  * - Keeps Android portrait mode at its current working setting.
  * - Reverts Android landscape mode back to its pre-update x and y coordinates.
- * - On wide view, aligns the animated header's left padding directly to the right padding
- *   of the time string.
+ * - On wide view, moves the animated header slightly left and matches its left padding to the right
+ *   padding of the time string.
  * - Moves the timestamp subtitle to the bottom of the hero box while keeping its right-side alignment
  *   aligned with the inner right text edge of the rightmost visible feature card ("Travelogues...").
  * - Accounts for CSS zoom (e.g. zoom: 0.8) and horizontal carousel card offsets so alignment stays exact.
@@ -34,6 +34,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // Lock fixed horizontal alignment and prevent vertical line-shift when new words/lines render
   headerElement.style.setProperty('text-align', 'left', 'important');
+  headerElement.style.setProperty('padding-left', '0px', 'important');
   if (headerElement.parentElement) {
     headerElement.parentElement.style.setProperty('text-align', 'left', 'important');
   }
@@ -210,8 +211,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const pRect = parentEl.getBoundingClientRect();
     const hRect = headerElement.getBoundingClientRect();
     const baseTop = Math.round((hRect.top - pRect.top) / zoomScale);
+    const parentPadLeft = parseFloat(window.getComputedStyle(parentEl).paddingLeft) || 0;
     const desiredHeroLeft = heroRect.left + matchingPadding * zoomScale;
-    const localLeft = Math.round((desiredHeroLeft - pRect.left) / zoomScale);
+    const localLeft = Math.round((desiredHeroLeft - pRect.left - parentPadLeft) / zoomScale);
 
     if (lockedTopPx === null) {
       if (portraitMode || landscapeMode) {
@@ -228,10 +230,10 @@ document.addEventListener("DOMContentLoaded", function () {
       lockedLeftPx = Math.min(localLeft, localLeft - 8);
     } else if (landscapeMode) {
       // Revert Android landscape x setting back to pre-update baseline
-      lockedLeftPx = localLeft;
+      lockedLeftPx = Math.round((desiredHeroLeft - pRect.left) / zoomScale);
     } else {
-      // Wide view: align left padding directly with the right padding of the time string
-      lockedLeftPx = localLeft;
+      // Wide view: nudge slightly left so left padding matches the right padding of the time string
+      lockedLeftPx = localLeft - 12;
     }
 
     headerElement.style.setProperty('position', 'relative', 'important');
