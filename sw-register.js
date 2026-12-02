@@ -83,12 +83,17 @@ if ('serviceWorker' in navigator) {
       return sumManifest > 0 ? sumManifest : 0;
     }
 
-    // Badge stays visible until the new version is actually downloaded and cached
+    function isInitialDownloadNeeded() {
+      return localStorage.getItem(FULLY_CACHED_KEY) !== 'true';
+    }
+
+    // Badge shows during initial download and whenever a new bundle/SW update is available
     function hasAvailableUpdate() {
+      if (isInitialDownloadNeeded()) return true;
       if (pendingUpdateReg?.waiting || pendingUpdateReg?.installing) return true;
       if (!bundleVersion) return false;
       const cachedVer = localStorage.getItem(CACHED_VERSION_KEY) || '';
-      return localStorage.getItem(FULLY_CACHED_KEY) === 'true' && cachedVer && cachedVer !== bundleVersion;
+      return Boolean(cachedVer && cachedVer !== bundleVersion);
     }
 
     function syncUpdateBadge() {
@@ -110,7 +115,7 @@ if ('serviceWorker' in navigator) {
       if (!fallback) {
         fallback = document.createElement('div');
         fallback.id = 'pwa-cache-status';
-        fallback.style.cssText = 'position:fixed;top:88px;right:24px;z-index:1060;max-width:300px;';
+        fallback.style.cssText = 'position:fixed;top:88px;right:24px;z-index:1060;width:310px;';
         document.body.appendChild(fallback);
       }
       return fallback;
@@ -128,15 +133,16 @@ if ('serviceWorker' in navigator) {
       const s = document.createElement('style');
       s.id = 'pwa-cache-styles';
       s.textContent = `
-        .pwa-popover-box{display:flex;flex-direction:column;gap:8px;font:inherit;color:inherit}
+        .pwa-popover-box{display:flex;flex-direction:column;gap:8px;width:100%;box-sizing:border-box;font:inherit;color:inherit}
+        .pwa-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:inherit}
         .pwa-track{width:100%;height:6px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden}
         .pwa-fill{height:100%;width:0%;background:#3b82f6;border-radius:999px;transition:width .2s ease-out}
-        .pwa-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font:inherit;color:inherit}
-        .pwa-sub{font-size:.85em;opacity:.92;font-variant-numeric:tabular-nums;color:inherit}
-        .pwa-desc{font-size:.9em;line-height:1.4;opacity:.95;color:inherit}
+        .pwa-row{display:flex;justify-content:space-between;align-items:center;gap:10px;white-space:nowrap;font:inherit;color:inherit}
+        .pwa-sub{font-size:.82em;opacity:.92;white-space:nowrap;font-variant-numeric:tabular-nums;color:inherit}
+        .pwa-desc{font-size:.88em;line-height:1.35;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit}
         .pwa-pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);padding:1px 6px;border-radius:6px;font-weight:600;color:inherit}
         .pwa-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
-        .pwa-btn{border:none;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit}
+        .pwa-btn{border:none;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
         .pwa-no{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);color:inherit}
         .pwa-no:hover{background:rgba(255,255,255,.2)}
         .pwa-yes,#pwa-refresh-btn{background:#3b82f6;color:#fff}
@@ -218,7 +224,7 @@ if ('serviceWorker' in navigator) {
       syncUpdateBadge();
       currentView = 'ready';
       const host = getHostContainer();
-      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-row"><b>Ready for offline use!</b></div></div>`;
+      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-title">Ready for offline use!</div></div>`;
     }
 
     function renderChoiceDialog(isUpdate) {
@@ -229,11 +235,11 @@ if ('serviceWorker' in navigator) {
       const sizePart = total > 0 ? ` (<span class="pwa-pill">${formatSize(total)}</span>)` : '';
       const title = isUpdate ? 'Update Offline Cache?' : 'Download for Offline Use?';
       const body = isUpdate
-        ? `New page/file changes are available${sizePart}. Download update.`
-        : `Download offline bundle${sizePart}.`;
+        ? `New changes available${sizePart}.`
+        : `Offline bundle size${sizePart}.`;
 
       const host = getHostContainer();
-      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-row"><b>${title}</b></div><div class="pwa-desc">${body}</div><div class="pwa-btns"><button type="button" class="pwa-btn pwa-no">No</button><button type="button" class="pwa-btn pwa-yes">Yes</button></div></div>`;
+      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-title">${title}</div><div class="pwa-desc">${body}</div><div class="pwa-btns"><button type="button" class="pwa-btn pwa-no">No</button><button type="button" class="pwa-btn pwa-yes">Yes</button></div></div>`;
 
       host.querySelector('.pwa-no').addEventListener('click', () => {
         if (!isUpdate) {
@@ -258,11 +264,11 @@ if ('serviceWorker' in navigator) {
       const hasKnownTotal = totalBytes > 0;
       const safeDone = hasKnownTotal ? Math.min(doneBytes, totalBytes) : doneBytes;
       const totalLabel = hasKnownTotal ? formatSize(totalBytes) : 'Unknown';
-      const leftLabel = hasKnownTotal ? `${formatSize(Math.max(0, totalBytes - safeDone))} left` : 'Calculating total...';
+      const leftLabel = hasKnownTotal ? `${formatSize(Math.max(0, totalBytes - safeDone))} left` : 'Calculating...';
       const displayPct = hasKnownTotal ? pct : Math.min(pct, 50);
 
       const host = getHostContainer();
-      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-row"><b>${label}</b><b>${displayPct}%</b></div><div class="pwa-track"><div class="pwa-fill" style="width:${displayPct}%"></div></div><div class="pwa-row pwa-sub"><span>${formatSize(safeDone)} / ${totalLabel}</span><span>${leftLabel}</span></div>${showRefresh ? '<div class="pwa-row pwa-sub" style="margin-top:4px"><span>Update ready.</span><button id="pwa-refresh-btn" class="pwa-btn" type="button">Refresh</button></div>' : ''}</div>`;
+      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-row"><span class="pwa-title">${label}</span><b>${displayPct}%</b></div><div class="pwa-track"><div class="pwa-fill" style="width:${displayPct}%"></div></div><div class="pwa-row pwa-sub"><span>${formatSize(safeDone)} / ${totalLabel}</span><span>${leftLabel}</span></div>${showRefresh ? '<div class="pwa-row pwa-sub" style="margin-top:4px"><span>Update ready.</span><button id="pwa-refresh-btn" class="pwa-btn" type="button">Refresh</button></div>' : ''}</div>`;
 
       document.getElementById('pwa-refresh-btn')?.addEventListener('click', () => window.location.reload());
     }
@@ -344,10 +350,9 @@ if ('serviceWorker' in navigator) {
         await refreshManifestMeta();
         syncUpdateBadge();
         if (currentView === 'progress' && checkInterval) return;
-        if (hasAvailableUpdate()) {
-          renderChoiceDialog(true);
-        } else if (localStorage.getItem(FULLY_CACHED_KEY) === 'true') {
-          renderReadyState();
+        if (localStorage.getItem(FULLY_CACHED_KEY) === 'true') {
+          if (hasAvailableUpdate()) renderChoiceDialog(true);
+          else renderReadyState();
         } else {
           renderChoiceDialog(false);
         }
@@ -356,7 +361,7 @@ if ('serviceWorker' in navigator) {
         ensureStyles();
         syncUpdateBadge();
         if (currentView === 'update') renderChoiceDialog(true);
-        else if (currentView === 'ready' || localStorage.getItem(FULLY_CACHED_KEY) === 'true') renderReadyState();
+        else if (currentView === 'ready' || (localStorage.getItem(FULLY_CACHED_KEY) === 'true' && !hasAvailableUpdate())) renderReadyState();
         else renderChoiceDialog(false);
       }
     };
