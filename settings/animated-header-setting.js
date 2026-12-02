@@ -1,13 +1,11 @@
 /**
  * Rorabina Precision Animated Header Setting
  * - Leaves Title 2 completely untouched at its Mobirise-configured position and default font size.
- * - Moves the animated hero title block to the top-left of the hero section, opposite the bottom-right timestamp.
- * - Moves the timestamp subtitle to the bottom of the hero box while keeping its right-side alignment
- *   aligned with the inner right text edge of the rightmost visible feature card ("Travelogues...").
+ * - Balances the animated hero title at top-left using the same inset spacing as the bottom-right timestamp.
+ * - Preserves the title's natural multi-line wrapping and granular word-fade animation.
  * - Accounts for CSS zoom (e.g. zoom: 0.8) and horizontal carousel card offsets so alignment stays exact.
  * - Isolates the timestamp block from dynamic height/line changes in the animated hero title.
  * - Preserves dynamic date/time content managed by external scripts.
- * - Granular word fade animation with full crossfade between sentence loops.
  */
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -53,55 +51,6 @@ document.addEventListener("DOMContentLoaded", function () {
     return parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1;
   }
 
-  // Compute top-left position for the animated title clear of the top nav pill
-  function placeTitleAtTopLeft() {
-    const zoomScale = getZoomScale();
-    const heroRect = heroSection.getBoundingClientRect();
-    const topBar =
-      document.getElementById('split-top-nav-bar') ||
-      document.getElementById('glass-top-nav-pill') ||
-      document.getElementById('rorabina-top-glass-bar');
-
-    let topOffset = 28;
-    if (topBar) {
-      const barRect = topBar.getBoundingClientRect();
-      if (barRect.height > 0) {
-        const unzoomedBottomRelative = (barRect.bottom - heroRect.top) / zoomScale;
-        topOffset = Math.max(28, Math.round(unzoomedBottomRelative + 16));
-      }
-    }
-
-    const leftOffset = window.innerWidth <= 768 ? 20 : 36;
-    const unscaledHeroWidth = heroRect.width / zoomScale;
-    const maxTitleWidth = Math.max(320, Math.round(unscaledHeroWidth - leftOffset * 2));
-
-    // Attach directly to heroSection if nested inside a vertically centered flex/row wrapper
-    if (titleContainer.parentNode && titleContainer.parentNode !== heroSection) {
-      const parentCs = window.getComputedStyle(titleContainer.parentNode);
-      if (parentCs.display.includes('flex') || parentCs.alignItems === 'center' || parentCs.justifyContent === 'center') {
-        heroSection.appendChild(titleContainer);
-      }
-    }
-
-    titleContainer.style.setProperty('position', 'absolute', 'important');
-    titleContainer.style.setProperty('top', `${topOffset}px`, 'important');
-    titleContainer.style.setProperty('left', `${leftOffset}px`, 'important');
-    titleContainer.style.setProperty('right', 'auto', 'important');
-    titleContainer.style.setProperty('bottom', 'auto', 'important');
-    titleContainer.style.setProperty('width', 'auto', 'important');
-    titleContainer.style.setProperty('max-width', `${maxTitleWidth}px`, 'important');
-    titleContainer.style.setProperty('transform', 'none', 'important');
-    titleContainer.style.setProperty('margin', '0', 'important');
-    titleContainer.style.setProperty('padding', '0', 'important');
-    titleContainer.style.setProperty('text-align', 'left', 'important');
-    titleContainer.style.setProperty('z-index', '5', 'important');
-
-    headerElement.style.setProperty('text-align', 'left', 'important');
-    headerElement.style.setProperty('margin', '0', 'important');
-    headerElement.style.setProperty('word-spacing', 'normal', 'important');
-    headerElement.style.setProperty('letter-spacing', 'normal', 'important');
-  }
-
   // Measure the right edge of the inner text inside the "Travelogues..." card in unzoomed CSS px
   function computeAlignedRightOffset(heroRect) {
     const zoomScale = getZoomScale();
@@ -145,7 +94,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return 48;
   }
 
-  // Compute upward offset so the PST / timestamp line clears the bottom glass nav bar
+  // Compute vertical inset offset matching the clearance above the bottom nav bar
   function computeUpwardBottomOffset() {
     const zoomScale = getZoomScale();
     const bottomBar =
@@ -160,6 +109,35 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     }
     return 115;
+  }
+
+  // Place title at top-left using the same inset balance as the bottom-right timestamp
+  function placeTitleAtTopLeft() {
+    const zoomScale = getZoomScale();
+    const heroRect = heroSection.getBoundingClientRect();
+    const edgeInset = computeAlignedRightOffset(heroRect);
+    const verticalInset = computeUpwardBottomOffset();
+    const unscaledHeroWidth = heroRect.width / zoomScale;
+    const maxTitleWidth = Math.max(320, Math.round(unscaledHeroWidth - edgeInset * 2));
+
+    titleContainer.style.setProperty('position', 'absolute', 'important');
+    titleContainer.style.setProperty('top', `${verticalInset}px`, 'important');
+    titleContainer.style.setProperty('left', `${edgeInset}px`, 'important');
+    titleContainer.style.setProperty('right', 'auto', 'important');
+    titleContainer.style.setProperty('bottom', 'auto', 'important');
+    titleContainer.style.setProperty('width', 'auto', 'important');
+    titleContainer.style.setProperty('max-width', `${maxTitleWidth}px`, 'important');
+    titleContainer.style.setProperty('transform', 'none', 'important');
+    titleContainer.style.setProperty('margin', '0', 'important');
+    titleContainer.style.setProperty('padding', '0', 'important');
+    titleContainer.style.setProperty('text-align', 'left', 'important');
+    titleContainer.style.setProperty('z-index', '5', 'important');
+
+    headerElement.style.setProperty('text-align', 'left', 'important');
+    headerElement.style.setProperty('white-space', 'normal', 'important');
+    headerElement.style.setProperty('margin', '0', 'important');
+    headerElement.style.setProperty('word-spacing', 'normal', 'important');
+    headerElement.style.setProperty('letter-spacing', 'normal', 'important');
   }
 
   // Anchor subtitle higher above the bottom of the hero box while keeping right-side alignment
