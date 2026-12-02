@@ -210,7 +210,7 @@
     .split-more-dropdown {
       display: none;
       position: absolute !important;
-      top: calc(100% + 8px) !important;
+      top: calc(100% + 12px) !important;
       margin-top: 0 !important;
       right: 0 !important;
       left: auto !important;
@@ -230,10 +230,10 @@
     .split-download-dropdown {
       display: none;
       position: absolute !important;
-      top: calc(100% + 8px) !important;
+      top: calc(100% + 14px) !important;
       margin-top: 0 !important;
-      left: 0 !important;
-      right: auto !important;
+      right: 0 !important;
+      left: auto !important;
       width: 240px !important;
       min-width: 220px !important;
       max-width: calc(100vw - 32px) !important;
