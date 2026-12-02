@@ -87,7 +87,6 @@ if ('serviceWorker' in navigator) {
       return localStorage.getItem(FULLY_CACHED_KEY) !== 'true';
     }
 
-    // Badge shows during initial download and whenever a new bundle/SW update is available
     function hasAvailableUpdate() {
       if (isInitialDownloadNeeded()) return true;
       if (pendingUpdateReg?.waiting || pendingUpdateReg?.installing) return true;
@@ -100,6 +99,12 @@ if ('serviceWorker' in navigator) {
       const btn = document.getElementById('split-download-toggle-btn');
       if (!btn) return;
       btn.classList.toggle('has-update', hasAvailableUpdate());
+    }
+
+    function syncDropdownCompactMode(isReadyOnly) {
+      const dropdown = document.getElementById('split-download-dropdown');
+      if (!dropdown) return;
+      dropdown.classList.toggle('is-ready-compact', Boolean(isReadyOnly));
     }
 
     function getHostContainer() {
@@ -115,7 +120,7 @@ if ('serviceWorker' in navigator) {
       if (!fallback) {
         fallback = document.createElement('div');
         fallback.id = 'pwa-cache-status';
-        fallback.style.cssText = 'position:fixed;top:88px;right:24px;z-index:1060;width:310px;';
+        fallback.style.cssText = 'position:fixed;top:88px;right:24px;z-index:1060;';
         document.body.appendChild(fallback);
       }
       return fallback;
@@ -133,14 +138,15 @@ if ('serviceWorker' in navigator) {
       const s = document.createElement('style');
       s.id = 'pwa-cache-styles';
       s.textContent = `
-        .pwa-popover-box{display:flex;flex-direction:column;gap:8px;width:100%;box-sizing:border-box;font:inherit;color:inherit}
-        .pwa-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:inherit}
+        .pwa-popover-box{display:flex;flex-direction:column;gap:8px;width:100%;box-sizing:border-box;font:inherit;color:inherit;white-space:nowrap}
+        .pwa-title{white-space:nowrap;font-weight:700 !important;color:inherit}
+        .pwa-ready-text{white-space:nowrap;font-weight:400 !important;color:inherit}
         .pwa-track{width:100%;height:6px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden}
         .pwa-fill{height:100%;width:0%;background:#3b82f6;border-radius:999px;transition:width .2s ease-out}
-        .pwa-row{display:flex;justify-content:space-between;align-items:center;gap:10px;white-space:nowrap;font:inherit;color:inherit}
+        .pwa-row{display:flex;justify-content:space-between;align-items:center;gap:12px;white-space:nowrap;font:inherit;color:inherit}
         .pwa-sub{font-size:.82em;opacity:.92;white-space:nowrap;font-variant-numeric:tabular-nums;color:inherit}
-        .pwa-desc{font-size:.88em;line-height:1.35;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit}
-        .pwa-pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);padding:1px 6px;border-radius:6px;font-weight:600;color:inherit}
+        .pwa-desc{display:flex;align-items:center;gap:6px;font-size:.88em;line-height:1.35;opacity:.95;white-space:nowrap;color:inherit}
+        .pwa-pill{flex-shrink:0;white-space:nowrap;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);padding:1px 6px;border-radius:6px;font-weight:600;color:inherit}
         .pwa-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
         .pwa-btn{border:none;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
         .pwa-no{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);color:inherit}
@@ -222,21 +228,23 @@ if ('serviceWorker' in navigator) {
     function renderReadyState() {
       ensureStyles();
       syncUpdateBadge();
+      syncDropdownCompactMode(true);
       currentView = 'ready';
       const host = getHostContainer();
-      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-title">Ready for offline use!</div></div>`;
+      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-ready-text">Ready for offline use!</div></div>`;
     }
 
     function renderChoiceDialog(isUpdate) {
       ensureStyles();
       syncUpdateBadge();
+      syncDropdownCompactMode(false);
       currentView = isUpdate ? 'update' : 'prompt';
       const total = getStableTotalBytes();
-      const sizePart = total > 0 ? ` (<span class="pwa-pill">${formatSize(total)}</span>)` : '';
+      const sizePill = total > 0 ? `<span class="pwa-pill">${formatSize(total)}</span>` : '';
       const title = isUpdate ? 'Update Offline Cache?' : 'Download for Offline Use?';
       const body = isUpdate
-        ? `New changes available${sizePart}.`
-        : `Offline bundle size${sizePart}.`;
+        ? `<span>New changes available</span>${sizePill}`
+        : `<span>Offline bundle size</span>${sizePill}`;
 
       const host = getHostContainer();
       host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-title">${title}</div><div class="pwa-desc">${body}</div><div class="pwa-btns"><button type="button" class="pwa-btn pwa-no">No</button><button type="button" class="pwa-btn pwa-yes">Yes</button></div></div>`;
@@ -258,17 +266,19 @@ if ('serviceWorker' in navigator) {
       });
     }
 
-    function renderProgress(label, doneBytes, totalBytes, pct, showRefresh) {
+    function renderProgress(label, doneBytes, totalBytes, pct, showRefresh, isBoldTitle = true) {
       ensureStyles();
+      syncDropdownCompactMode(false);
       currentView = 'progress';
       const hasKnownTotal = totalBytes > 0;
       const safeDone = hasKnownTotal ? Math.min(doneBytes, totalBytes) : doneBytes;
       const totalLabel = hasKnownTotal ? formatSize(totalBytes) : 'Unknown';
       const leftLabel = hasKnownTotal ? `${formatSize(Math.max(0, totalBytes - safeDone))} left` : 'Calculating...';
       const displayPct = hasKnownTotal ? pct : Math.min(pct, 50);
+      const titleClass = isBoldTitle ? 'pwa-title' : 'pwa-ready-text';
 
       const host = getHostContainer();
-      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-row"><span class="pwa-title">${label}</span><b>${displayPct}%</b></div><div class="pwa-track"><div class="pwa-fill" style="width:${displayPct}%"></div></div><div class="pwa-row pwa-sub"><span>${formatSize(safeDone)} / ${totalLabel}</span><span>${leftLabel}</span></div>${showRefresh ? '<div class="pwa-row pwa-sub" style="margin-top:4px"><span>Update ready.</span><button id="pwa-refresh-btn" class="pwa-btn" type="button">Refresh</button></div>' : ''}</div>`;
+      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-row"><span class="${titleClass}">${label}</span><b>${displayPct}%</b></div><div class="pwa-track"><div class="pwa-fill" style="width:${displayPct}%"></div></div><div class="pwa-row pwa-sub"><span>${formatSize(safeDone)} / ${totalLabel}</span><span>${leftLabel}</span></div>${showRefresh ? '<div class="pwa-row pwa-sub" style="margin-top:4px"><span>Update ready.</span><button id="pwa-refresh-btn" class="pwa-btn" type="button">Refresh</button></div>' : ''}</div>`;
 
       document.getElementById('pwa-refresh-btn')?.addEventListener('click', () => window.location.reload());
     }
@@ -291,7 +301,7 @@ if ('serviceWorker' in navigator) {
     function startMonitor(isUpdate) {
       swInstalled = false;
       const label = isUpdate ? 'Downloading update...' : 'Saving for offline use...';
-      renderProgress(label, 0, getStableTotalBytes(), 0, false);
+      renderProgress(label, 0, getStableTotalBytes(), 0, false, true);
       clearInterval(checkInterval);
       const tick = async () => {
         try {
@@ -300,7 +310,7 @@ if ('serviceWorker' in navigator) {
             await finishMonitor(isUpdate, totalBytes);
             return;
           }
-          renderProgress(label, doneBytes, totalBytes, pct, false);
+          renderProgress(label, doneBytes, totalBytes, pct, false, true);
         } catch (_) {}
       };
       tick();
@@ -315,10 +325,11 @@ if ('serviceWorker' in navigator) {
       if (bundleVersion) localStorage.setItem(CACHED_VERSION_KEY, bundleVersion);
       pendingUpdateReg = null;
       syncUpdateBadge();
-      renderProgress(isUpdate ? 'Update cached!' : 'Ready for offline use!', finalTotal, finalTotal, 100, isUpdate);
       if (!isUpdate) {
-        currentView = 'ready';
+        renderReadyState();
         setTimeout(() => setDropdownOpen(false), 1800);
+      } else {
+        renderProgress('Update cached!', finalTotal, finalTotal, 100, true, true);
       }
     }
 
