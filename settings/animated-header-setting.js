@@ -4,9 +4,9 @@
  * - Keeps horizontal alignment fixed and locks vertical top baseline so earlier lines never shift upward
  *   when a new line appears below them.
  * - Keeps Android portrait mode at its current working setting.
- * - Reverts Android landscape mode back to its pre-update x and y coordinates.
- * - On wide view, moves the animated header slightly left and matches its left padding to the right
- *   padding of the time string.
+ * - Moves the animated header slightly closer to the left on Android landscape.
+ * - On Windows wide view, aligns the animated header's left padding with the right padding
+ *   of the time string without over-pulling to the left near the nav bar edge.
  * - Moves the timestamp subtitle to the bottom of the hero box while keeping its right-side alignment
  *   aligned with the inner right text edge of the rightmost visible feature card ("Travelogues...").
  * - Accounts for CSS zoom (e.g. zoom: 0.8) and horizontal carousel card offsets so alignment stays exact.
@@ -216,24 +216,19 @@ document.addEventListener("DOMContentLoaded", function () {
     const localLeft = Math.round((desiredHeroLeft - pRect.left - parentPadLeft) / zoomScale);
 
     if (lockedTopPx === null) {
-      if (portraitMode || landscapeMode) {
-        // Android portrait keeps current setting; Android landscape reverts to pre-update y baseline
-        lockedTopPx = baseTop;
-      } else {
-        // Windows wide view: gentle upward adjustment without going too far to the top
-        lockedTopPx = baseTop - 10;
-      }
+      lockedTopPx = baseTop;
     }
 
     if (portraitMode) {
       // Keep Android portrait setting intact
       lockedLeftPx = Math.min(localLeft, localLeft - 8);
     } else if (landscapeMode) {
-      // Revert Android landscape x setting back to pre-update baseline
-      lockedLeftPx = Math.round((desiredHeroLeft - pRect.left) / zoomScale);
+      // Android landscape: move slightly closer to the left
+      const landscapeLeftShift = Math.max(12, Math.round(matchingPadding * 0.35));
+      lockedLeftPx = localLeft - landscapeLeftShift;
     } else {
-      // Wide view: nudge slightly left so left padding matches the right padding of the time string
-      lockedLeftPx = localLeft - 12;
+      // Windows wide view: match left padding to the right padding of the time string without over-pulling
+      lockedLeftPx = localLeft;
     }
 
     headerElement.style.setProperty('position', 'relative', 'important');
