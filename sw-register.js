@@ -40,7 +40,7 @@ if ('serviceWorker' in navigator) {
     let isWarmingApp = false;
     let swInstalled = false;
     let pendingUpdateReg = null;
-    let currentView = 'prompt'; // 'prompt' | 'update' | 'progress'
+    let currentView = 'prompt';
 
     const normalizePath = (p) => {
       if (!p || p === '/') return '/index.html';
@@ -76,7 +76,6 @@ if ('serviceWorker' in navigator) {
       } catch (_) {}
     }
 
-    // Keep total size anchored to manifest/initial total so downloaded vs. total do not inflate 1:1
     function getStableTotalBytes() {
       if (manifestTotalBytes > 0) return manifestTotalBytes;
       const sumManifest = Object.values(manifestFiles).reduce((a, b) => a + (Number(b) || 0), 0);
@@ -96,7 +95,7 @@ if ('serviceWorker' in navigator) {
       if (!fallback) {
         fallback = document.createElement('div');
         fallback.id = 'pwa-cache-status';
-        fallback.style.cssText = 'position:fixed;top:88px;right:24px;z-index:1060;max-width:320px;';
+        fallback.style.cssText = 'position:fixed;top:88px;right:24px;z-index:1060;max-width:300px;';
         document.body.appendChild(fallback);
       }
       return fallback;
@@ -200,15 +199,14 @@ if ('serviceWorker' in navigator) {
     }
 
     function renderChoiceDialog(isUpdate) {
-      if (!navigator.onLine) return;
       ensureStyles();
       currentView = isUpdate ? 'update' : 'prompt';
       const total = getStableTotalBytes();
-      const sizeText = total > 0 ? formatSize(total) : 'Size pending';
+      const sizePart = total > 0 ? ` (<span class="pwa-pill">${formatSize(total)}</span>)` : '';
       const title = isUpdate ? 'Update Offline Cache?' : 'Download for Offline Use?';
       const body = isUpdate
-        ? `New page/file changes are available (<span class="pwa-pill">${sizeText}</span> bundle). Download update?`
-        : `Download offline bundle (<span class="pwa-pill">${sizeText}</span>). Proceed?`;
+        ? `New page/file changes are available${sizePart}. Download update.`
+        : `Download offline bundle${sizePart}.`;
 
       const host = getHostContainer();
       host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-row"><b>${title}</b></div><div class="pwa-desc">${body}</div><div class="pwa-btns"><button type="button" class="pwa-btn pwa-no">No</button><button type="button" class="pwa-btn pwa-yes">Yes</button></div></div>`;
@@ -233,7 +231,6 @@ if ('serviceWorker' in navigator) {
     }
 
     function renderProgress(label, doneBytes, totalBytes, pct, showRefresh) {
-      if (!navigator.onLine) return;
       ensureStyles();
       currentView = 'progress';
       const hasKnownTotal = totalBytes > 0;
@@ -264,7 +261,6 @@ if ('serviceWorker' in navigator) {
     }
 
     function startMonitor(isUpdate) {
-      if (!navigator.onLine) return;
       swInstalled = false;
       const label = isUpdate ? 'Downloading update...' : 'Saving for offline use...';
       renderProgress(label, 0, getStableTotalBytes(), 0, false);
@@ -321,11 +317,7 @@ if ('serviceWorker' in navigator) {
         await refreshManifestMeta();
         if (currentView === 'progress' && checkInterval) return;
         const hasNewVersion = Boolean(bundleVersion && localStorage.getItem(SEEN_VERSION_KEY) !== bundleVersion);
-        if (localStorage.getItem(OPT_IN_KEY) === 'yes') {
-          renderChoiceDialog(hasNewVersion);
-        } else {
-          renderChoiceDialog(false);
-        }
+        renderChoiceDialog(localStorage.getItem(OPT_IN_KEY) === 'yes' && hasNewVersion);
       },
       bindHost: () => {
         ensureStyles();
