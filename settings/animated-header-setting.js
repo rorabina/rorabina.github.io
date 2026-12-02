@@ -3,6 +3,7 @@
  * - Leaves Title 2 completely untouched at its Mobirise-configured position and default font size.
  * - Keeps horizontal alignment fixed and locks vertical top baseline so earlier lines never shift upward
  *   when a new line appears below them.
+ * - Restores the Android portrait left-padding adjustment while keeping wide/landscape placement untouched.
  * - Moves the timestamp subtitle to the bottom of the hero box while keeping its right-side alignment
  *   aligned with the inner right text edge of the rightmost visible feature card ("Travelogues...").
  * - Accounts for CSS zoom (e.g. zoom: 0.8) and horizontal carousel card offsets so alignment stays exact.
@@ -53,6 +54,10 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     `;
     document.head.appendChild(style);
+  }
+
+  function isAndroidPortrait() {
+    return window.innerHeight > window.innerWidth && window.innerWidth <= 991.98;
   }
 
   // Measure the right edge of the inner text inside the "Travelogues..." card in unzoomed CSS px
@@ -141,13 +146,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  window.addEventListener('load', function () {
-    placeSubtitleAtBottom();
-    requestAnimationFrame(placeSubtitleAtBottom);
-    setTimeout(placeSubtitleAtBottom, 200);
-  });
-  window.addEventListener('resize', placeSubtitleAtBottom);
-
   const sentence1 = [
     { text: "A central space for ideas, ", bold: true },
     { text: "media, ", bold: false },
@@ -163,11 +161,16 @@ document.addEventListener("DOMContentLoaded", function () {
   let currentSentenceIndex = 0;
   let currentChunkIndex = 0;
   let lockedTopPx = null;
+  let lockedLeftPx = null;
 
   function lockVerticalBaseline() {
     const zoomScale = parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1;
     const parentEl = headerElement.parentElement;
     if (!parentEl) return;
+
+    const heroRect = heroSection.getBoundingClientRect();
+    const matchingPadding = computeAlignedRightOffset(heroRect);
+    const portraitMode = isAndroidPortrait();
 
     // Measure full multi-line height of both sentences so height never jumps as lines wrap
     const full1 = sentence1.map(c => (c.bold ? `<strong>${c.text}</strong>` : c.text)).join("");
@@ -196,15 +199,43 @@ document.addEventListener("DOMContentLoaded", function () {
       headerElement.style.setProperty('min-height', `${stableMinHeight}px`, 'important');
     }
 
+    const pRect = parentEl.getBoundingClientRect();
+    const hRect = headerElement.getBoundingClientRect();
+
     if (lockedTopPx === null) {
-      const hRect = headerElement.getBoundingClientRect();
-      const pRect = parentEl.getBoundingClientRect();
       lockedTopPx = Math.round((hRect.top - pRect.top) / zoomScale);
     }
 
     headerElement.style.setProperty('position', 'relative', 'important');
     headerElement.style.setProperty('top', `${lockedTopPx}px`, 'important');
+
+    if (portraitMode) {
+      const desiredHeroLeft = heroRect.left + matchingPadding * zoomScale;
+      const localLeft = Math.round((desiredHeroLeft - pRect.left) / zoomScale);
+      lockedLeftPx = Math.min(localLeft, localLeft - 8);
+      headerElement.style.setProperty('left', `${lockedLeftPx}px`, 'important');
+    } else {
+      headerElement.style.removeProperty('left');
+    }
   }
+
+  function syncHeroElements() {
+    placeSubtitleAtBottom();
+    lockVerticalBaseline();
+  }
+
+  window.addEventListener('load', function () {
+    lockedTopPx = null;
+    lockedLeftPx = null;
+    syncHeroElements();
+    requestAnimationFrame(syncHeroElements);
+    setTimeout(syncHeroElements, 200);
+  });
+  window.addEventListener('resize', function () {
+    lockedTopPx = null;
+    lockedLeftPx = null;
+    syncHeroElements();
+  });
 
   function renderSentenceWithGranularFade(activeSentence, chunkIndex) {
     let html = "";
