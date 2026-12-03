@@ -23,10 +23,7 @@ function collectLocalFiles(baseDir, urlPrefix) {
         const rel = path.relative(baseDir, fullPath).split(path.sep).join('/');
         const cleanPrefix = urlPrefix.replace(/^\/+|\/+$/g, '');
         const webPath = `/${cleanPrefix}/${rel}`;
-        results.push({
-          path: webPath,
-          size: fs.statSync(fullPath).size
-        });
+        results.push({ path: webPath, size: fs.statSync(fullPath).size });
       }
     }
   }
@@ -76,7 +73,7 @@ module.exports = async function generateServiceWorker() {
     inlineWorkboxRuntime: true,
     ignoreURLParametersMatching: [/./],
     clientsClaim: true,
-    skipWaiting: true,
+    skipWaiting: false,
     cleanupOutdatedCaches: true,
     runtimeCaching: [
       {
@@ -117,7 +114,6 @@ module.exports = async function generateServiceWorker() {
   });
 
   const files = {};
-
   for (const entry of manifestEntries || []) {
     const normalizedUrl = entry.url.startsWith('/') ? entry.url : '/' + entry.url;
     let entrySize = Number(entry.size) || 0;
@@ -140,12 +136,7 @@ module.exports = async function generateServiceWorker() {
 
   const finalTotalBytes = Object.values(files).reduce((sum, bytes) => sum + (Number(bytes) || 0), 0);
   const totalCount = Object.keys(files).length;
-
-  const manifestPayload = {
-    totalBytes: finalTotalBytes,
-    count: totalCount,
-    files
-  };
+  const manifestPayload = { totalBytes: finalTotalBytes, count: totalCount, files };
 
   fs.writeFileSync(
     path.join(rootDir, 'precache-manifest.json'),
@@ -158,7 +149,11 @@ module.exports = async function generateServiceWorker() {
     const existing = fs
       .readFileSync(swRegisterPath, 'utf8')
       .replace(/^window\.__PWA_BUNDLE_BYTES__\s*=\s*\d+\s*;?\s*\r?\n?/gm, '');
-    fs.writeFileSync(swRegisterPath, `window.__PWA_BUNDLE_BYTES__ = ${finalTotalBytes};\n` + existing, 'utf8');
+    fs.writeFileSync(
+      swRegisterPath,
+      `window.__PWA_BUNDLE_BYTES__ = ${finalTotalBytes};\n` + existing,
+      'utf8'
+    );
   }
 
   console.log(
