@@ -61,6 +61,15 @@
     return 0;
   }
 
+  function formatBundleSize(bytes) {
+    if (!bytes || bytes <= 0) return 'size unavailable';
+    const mb = bytes / (1024 * 1024);
+    if (mb >= 1) {
+      return `${mb.toFixed(1)} MB`;
+    }
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  }
+
   function getDeltaBytes() {
     const bundleBytes = getBundleBytes();
     const installedBytes = readInstalledBytes();
@@ -94,94 +103,38 @@
     return hasAvailableUpdate() && delta >= SMALL_UPDATE_MAX_BYTES;
   }
 
-  // Show (1) badge for initial download, large updates (>= 10 MB),
-  // or completed small background updates waiting for refresh confirmation.
+  // Only show the (1) badge when initial download is needed, a >= 10 MB update awaits confirmation,
+  // or a small (< 10 MB) background download finished and is waiting for refresh confirmation.
   function shouldShowBadge() {
     if (isBackgroundUpdating) return false;
     return isInitialDownloadNeeded() || isLargeUpdate() || pendingRefreshReady;
   }
 
-  function ensureStyles() {
-    if (document.getElementById('rorabina-offline-ui-styles')) return;
+  function ensureNormalReadyFont() {
+    if (document.getElementById('rorabina-ready-font-normal')) return;
     const style = document.createElement('style');
-    style.id = 'rorabina-offline-ui-styles';
+    style.id = 'rorabina-ready-font-normal';
     style.textContent = `
-      .rorabina-offline-badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 18px;
-        height: 18px;
-        padding: 0 5px;
-        margin-left: 6px;
-        border-radius: 999px;
-        background: #d93025;
-        color: #ffffff;
-        font-size: 11px;
-        font-weight: 700;
-        line-height: 1;
-        vertical-align: middle;
-      }
-      .rorabina-offline-popover {
-        position: fixed;
-        top: 68px;
-        right: 16px;
-        z-index: 99999;
-        width: 280px;
-        max-width: calc(100vw - 32px);
-        background: #ffffff;
-        color: #1f2937;
-        border: 1px solid rgba(0, 0, 0, 0.12);
-        border-radius: 12px;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
-        padding: 14px;
-        font-family: inherit;
-      }
-      .rorabina-offline-popover.is-compact {
-        width: 240px;
-        padding: 12px 14px;
-      }
-      .pwa-title {
-        font-size: 14px;
-        font-weight: 600;
-        line-height: 1.4;
-        margin-bottom: 10px;
-      }
-      .pwa-ready-text {
-        font-size: 14px;
+      .pwa-ready-text,
+      [data-pwa-ready="true"],
+      .pwa-popover-box .pwa-ready-text {
         font-weight: 400 !important;
-        line-height: 1.45;
-        margin-bottom: 0;
-      }
-      .pwa-subtext {
-        font-size: 12px;
-        font-weight: 400;
-        color: #4b5563;
-        margin-bottom: 12px;
-        line-height: 1.4;
-      }
-      .pwa-btns {
-        display: flex;
-        justify-content: flex-end;
-        gap: 8px;
-      }
-      .pwa-btn {
-        border: 1px solid #d1d5db;
-        border-radius: 8px;
-        padding: 6px 12px;
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
-        background: #f9fafb;
-        color: #111827;
-      }
-      .pwa-btn.pwa-yes {
-        background: #111827;
-        border-color: #111827;
-        color: #ffffff;
       }
     `;
     (document.head || document.documentElement).appendChild(style);
+  }
+
+  function normalizeReadyTextElements() {
+    ensureNormalReadyFont();
+    document.querySelectorAll('*').forEach((el) => {
+      if (el.children.length === 0 && typeof el.textContent === 'string') {
+        const txt = el.textContent.trim();
+        if (txt === 'Ready for offline use!' || txt === 'Download complete. Ready for offline use!') {
+          el.classList.add('pwa-ready-text');
+          el.style.setProperty('font-weight', '400', 'important');
+        }
+      }
+    });
   }
 
   function findDownloadTriggers() {
@@ -200,31 +153,27 @@
     return Array.from(matches);
   }
 
+  // Preserves your existing badge element and placement instead of creating a new red pill
   function syncUpdateBadge() {
-    ensureStyles();
     const show = shouldShowBadge();
     findDownloadTriggers().forEach((trigger) => {
-      let badge = trigger.querySelector('.rorabina-offline-badge');
-      if (show) {
-        if (!badge) {
-          badge = document.createElement('span');
-          badge.className = 'rorabina-offline-badge';
-          badge.textContent = '1';
-          trigger.appendChild(badge);
+      const existingBadge =
+        trigger.querySelector('.badge, .notification-badge, [data-badge], span:not(:first-child)') ||
+        trigger.nextElementSibling;
+      if (existingBadge && existingBadge !== trigger) {
+        existingBadge.style.display = show ? '' : 'none';
+        if (show && (!existingBadge.textContent || existingBadge.textContent.trim() === '')) {
+          existingBadge.textContent = '1';
         }
-      } else if (badge) {
-        badge.remove();
       }
     });
   }
 
   function getHostContainer() {
-    ensureStyles();
     let popover = document.getElementById('rorabina-offline-popover');
     if (!popover) {
       popover = document.createElement('div');
       popover.id = 'rorabina-offline-popover';
-      popover.className = 'rorabina-offline-popover';
       popover.style.display = 'none';
       document.body.appendChild(popover);
     }
@@ -246,25 +195,21 @@
     return dropdownOpen;
   }
 
-  function formatMb(bytes) {
-    const mb = bytes / (1024 * 1024);
-    return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  }
-
   function renderReadyState(justCompleted) {
-    ensureStyles();
+    ensureNormalReadyFont();
     syncUpdateBadge();
     syncDropdownCompactMode(true);
     currentView = 'ready';
     const host = getHostContainer();
+    const msg = justCompleted ? 'Download complete. Ready for offline use!' : 'Ready for offline use!';
     host.innerHTML =
       '<div class="pwa-popover-box">' +
-        `<div class="pwa-ready-text">${justCompleted ? 'Download complete. Ready for offline use!' : 'Ready for offline use!'}</div>` +
+        `<div class="pwa-ready-text" style="font-weight: 400 !important;">${msg}</div>` +
       '</div>';
+    normalizeReadyTextElements();
   }
 
   function renderBackgroundUpdatingStatus() {
-    ensureStyles();
     syncUpdateBadge();
     syncDropdownCompactMode(true);
     currentView = 'background_updating';
@@ -277,7 +222,6 @@
   }
 
   function renderRefreshPrompt() {
-    ensureStyles();
     syncUpdateBadge();
     syncDropdownCompactMode(false);
     currentView = 'refresh_ready';
@@ -313,20 +257,21 @@
   }
 
   function renderChoiceDialog(isUpdate) {
-    ensureStyles();
     syncUpdateBadge();
     syncDropdownCompactMode(false);
     currentView = isUpdate ? 'update' : 'prompt';
-    const sizeBytes = isUpdate ? getDeltaBytes() : getBundleBytes();
-    const sizeText = sizeBytes > 0 ? ` (${formatMb(sizeBytes)})` : '';
-    const promptLabel = isUpdate
-      ? `Update available${sizeText}. Download for offline use?`
-      : `Download site${sizeText} for offline use?`;
+    const totalSizeLabel = formatBundleSize(getBundleBytes());
+    const deltaLabel = formatBundleSize(getDeltaBytes());
+    const titleText = isUpdate ? 'Update Available for Offline Use?' : 'Download for Offline Use?';
+    const subtextText = isUpdate
+      ? `Update size: ${deltaLabel} (Total bundle size: ${totalSizeLabel}).`
+      : `Offline bundle size: ${totalSizeLabel}.`;
 
     const host = getHostContainer();
     host.innerHTML =
       '<div class="pwa-popover-box">' +
-        `<div class="pwa-title">${promptLabel}</div>` +
+        `<div class="pwa-title">${titleText}</div>` +
+        `<div class="pwa-subtext">${subtextText}</div>` +
         '<div class="pwa-btns">' +
           '<button type="button" class="pwa-btn pwa-no">No</button>' +
           '<button type="button" class="pwa-btn pwa-yes">Yes</button>' +
@@ -407,14 +352,13 @@
   function startDownloadFlow(isBackgroundSmallUpdate, showProgressBox) {
     if (showProgressBox) {
       setDropdownOpen(true);
-      ensureStyles();
       syncDropdownCompactMode(true);
       currentView = 'progress';
       const host = getHostContainer();
       host.innerHTML =
         '<div class="pwa-popover-box">' +
           '<div class="pwa-title">Downloading for offline use...</div>' +
-          '<div class="pwa-subtext">Preparing offline cache.</div>' +
+          `<div class="pwa-subtext">Bundle size: ${formatBundleSize(getBundleBytes())}.</div>` +
         '</div>';
     }
 
@@ -543,6 +487,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     bindTriggers();
     syncUpdateBadge();
+    normalizeReadyTextElements();
   });
 
   window.rorabinaOfflineDialog = {
