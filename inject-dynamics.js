@@ -45,7 +45,7 @@ module.exports = function injectDynamics() {
       '    document.documentElement.classList.add("setting-loading");\n' +
       '    setTimeout(function() {\n' +
       '      document.documentElement.classList.remove("setting-loading");\n' +
-      '    }, 350);\n' +
+      '    }, 1000);\n' +
       '  </script>\n' +
       '</head>';
     content = content.replace(/<\/head>/i, antiFoucHead);
