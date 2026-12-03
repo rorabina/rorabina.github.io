@@ -29,9 +29,26 @@ module.exports = function injectDynamics() {
   htmlFiles.forEach(file => {
     let content = fs.readFileSync(file, 'utf8');
 
-    // Clean up legacy animated-header.js and old root *-setting.js script tags
+    // Clean up legacy animated-header.js, old root *-setting.js, and previous anti-FOUC tags
     content = content.replace(/\s*<script src="animated-header\.js"><\/script>\s*/g, '\n');
     content = content.replace(/\s*<script src="[^"/]+-setting\.js"><\/script>\s*/g, '\n');
+    content = content.replace(/\s*<style id="anti-fouc-style">[\s\S]*?<\/style>\s*/g, '\n');
+    content = content.replace(/\s*<script id="anti-fouc-head">[\s\S]*?<\/script>\s*/g, '\n');
+    content = content.replace(/\s*<script id="anti-fouc-reveal">[\s\S]*?<\/script>\s*/g, '\n');
+
+    // 0. Inject pre-paint anti-FOUC gate into <head> before first render
+    const antiFoucHead =
+      '  <style id="anti-fouc-style">\n' +
+      '    html.setting-loading body { opacity: 0 !important; }\n' +
+      '  </style>\n' +
+      '  <script id="anti-fouc-head">\n' +
+      '    document.documentElement.classList.add("setting-loading");\n' +
+      '    setTimeout(function() {\n' +
+      '      document.documentElement.classList.remove("setting-loading");\n' +
+      '    }, 350);\n' +
+      '  </script>\n' +
+      '</head>';
+    content = content.replace(/<\/head>/i, antiFoucHead);
 
     // 1. Inject Web App Manifest link into <head>
     if (!content.includes('rel="manifest"') && !content.includes('href="manifest.json"')) {
@@ -100,6 +117,12 @@ module.exports = function injectDynamics() {
       '})();' +
       '</script>';
     content = content.replace(/NULL3|NUL3/g, countdownHtml);
+
+    // 7. Reveal the page right after all setting scripts and dynamic blocks have executed
+    content = content.replace(
+      /<\/body>/i,
+      '  <script id="anti-fouc-reveal">document.documentElement.classList.remove("setting-loading");</script>\n</body>'
+    );
 
     fs.writeFileSync(file, content, 'utf8');
   });
