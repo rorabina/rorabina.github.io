@@ -107,14 +107,18 @@
       }
     }
 
-    /* Landscape mobile/tablet: arrange single-column cards two side by side without scaling text */
+    /* Landscape mobile/tablet: arrange card rows two side by side without scaling text */
     @media (orientation: landscape) and (max-width: 1199.98px) {
-      section:not([class*="menu"]):not([class*="footer"]) .row {
+      section#features036-fq .row,
+      section:not([class*="menu"]):not([class*="footer"]):not(.mbr-fullscreen) .row:has(.card),
+      section:not([class*="menu"]):not([class*="footer"]):not(.mbr-fullscreen) .row:has(.item) {
         display: flex !important;
         flex-wrap: wrap !important;
       }
 
-      section:not([class*="menu"]):not([class*="footer"]) .row > [class*="col-"] {
+      section#features036-fq .row > [class*="col-"],
+      section:not([class*="menu"]):not([class*="footer"]):not(.mbr-fullscreen) .row:has(.card) > [class*="col-"],
+      section:not([class*="menu"]):not([class*="footer"]):not(.mbr-fullscreen) .row:has(.item) > [class*="col-"] {
         flex: 0 0 50% !important;
         max-width: 50% !important;
         box-sizing: border-box !important;
