@@ -13,6 +13,8 @@
       min-height: 100% !important;
       overflow-x: clip !important;
       overflow-y: visible !important;
+      -webkit-text-size-adjust: 100% !important;
+      text-size-adjust: 100% !important;
     }
 
     body {
@@ -20,6 +22,14 @@
       height: auto !important;
       min-height: 100% !important;
       overflow: visible !important;
+      -webkit-text-size-adjust: 100% !important;
+      text-size-adjust: 100% !important;
+    }
+
+    body,
+    body * {
+      -webkit-text-size-adjust: 100% !important;
+      text-size-adjust: 100% !important;
     }
 
     /* Restore full-screen height for Mobirise .mbr-fullscreen blocks (100vh / 0.8 = 125vh), excluding slider3 */
@@ -97,14 +107,8 @@
       }
     }
 
-    /* Android Landscape: keep text & element scale steady and arrange single-column cards two side by side */
-    @media (orientation: landscape) and (max-width: 991.98px) {
-      html,
-      body {
-        -webkit-text-size-adjust: 100% !important;
-        text-size-adjust: 100% !important;
-      }
-
+    /* Landscape mobile/tablet: arrange single-column cards two side by side without scaling text */
+    @media (orientation: landscape) and (max-width: 1199.98px) {
       section:not([class*="menu"]):not([class*="footer"]) .row {
         display: flex !important;
         flex-wrap: wrap !important;
@@ -168,7 +172,7 @@
       style.textContent = cssText;
     }
     const target = document.body || document.head;
-    if (target && style.parentNode !== target) {
+    if (target) {
       target.appendChild(style);
     }
   }
@@ -177,5 +181,9 @@
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', mountStyleAtEnd);
   }
-  window.addEventListener('load', mountStyleAtEnd);
+  window.addEventListener('load', () => {
+    mountStyleAtEnd();
+    setTimeout(mountStyleAtEnd, 250);
+  });
+  window.addEventListener('pageshow', mountStyleAtEnd);
 })();
