@@ -9,6 +9,7 @@
   const cssText = `
     html {
       zoom: ${ZOOM_FACTOR} !important;
+      width: 100% !important;
       height: auto !important;
       min-height: 100% !important;
       overflow-x: clip !important;
@@ -19,6 +20,7 @@
 
     body {
       display: block !important;
+      width: 100% !important;
       height: auto !important;
       min-height: 100% !important;
       overflow: visible !important;
@@ -164,6 +166,16 @@
     }
   `;
 
+  function resetMobileViewportScale() {
+    const viewportMeta = document.querySelector('meta[name="viewport"]');
+    if (!viewportMeta) return;
+    const baseContent = 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no';
+    viewportMeta.setAttribute('content', 'width=device-width, initial-scale=1.0');
+    requestAnimationFrame(() => {
+      viewportMeta.setAttribute('content', baseContent);
+    });
+  }
+
   function mountStyleAtEnd() {
     let style = document.getElementById(STYLE_ID);
     if (!style) {
@@ -181,6 +193,19 @@
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', mountStyleAtEnd);
   }
-  window.addEventListener('load', mountStyleAtEnd);
-  window.addEventListener('pageshow', mountStyleAtEnd);
+  window.addEventListener('load', () => {
+    mountStyleAtEnd();
+    resetMobileViewportScale();
+  });
+  window.addEventListener('pageshow', () => {
+    mountStyleAtEnd();
+    resetMobileViewportScale();
+  });
+  window.addEventListener('orientationchange', () => {
+    resetMobileViewportScale();
+    setTimeout(() => {
+      mountStyleAtEnd();
+      resetMobileViewportScale();
+    }, 150);
+  });
 })();
