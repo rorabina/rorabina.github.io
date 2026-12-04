@@ -107,27 +107,14 @@
       }
     }
 
-    /* Android/Mobile Landscape: keep 1:1 zoom on reload so text/elements do not inflate, and arrange cards 2-up */
+    /* Android/Mobile Landscape: arrange card rows two side by side while preserving 0.8 zoom and text scale */
     @media (orientation: landscape) and (max-width: 1199.98px) {
-      html {
-        zoom: 1 !important;
-      }
-
-      section.mbr-fullscreen:not(#slider03-hp):not(.slider3),
-      .mbr-fullscreen:not(#slider03-hp):not(.slider3) {
-        min-height: 100vh !important;
-      }
-
-      section#features036-fq .row,
-      section:not([class*="menu"]):not([class*="footer"]):not(.mbr-fullscreen) .row:has(.card),
-      section:not([class*="menu"]):not([class*="footer"]):not(.mbr-fullscreen) .row:has(.item) {
+      section#features036-fq .row {
         display: flex !important;
         flex-wrap: wrap !important;
       }
 
-      section#features036-fq .row > [class*="col-"],
-      section:not([class*="menu"]):not([class*="footer"]):not(.mbr-fullscreen) .row:has(.card) > [class*="col-"],
-      section:not([class*="menu"]):not([class*="footer"]):not(.mbr-fullscreen) .row:has(.item) > [class*="col-"] {
+      section#features036-fq .row > [class*="col-"] {
         flex: 0 0 50% !important;
         max-width: 50% !important;
         box-sizing: border-box !important;
