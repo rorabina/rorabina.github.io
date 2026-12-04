@@ -1,4 +1,4 @@
-// Standalone Web Setting: 80% Zoom, Section Layout Preservation & Android Landscape 2-Column Adaptation
+// Standalone Web Setting: 80% Zoom, Section Layout Preservation & Consistent Android Portrait/Landscape Scale
 (function applyZoomSetting() {
   // Skip standalone web utilities under /app/ so full-screen clocks/tools stay 1:1
   if (window.location.pathname.startsWith('/app/')) return;
@@ -109,8 +109,19 @@
       }
     }
 
-    /* Android/Mobile Landscape: arrange card rows two side by side while keeping scale steady */
+    /* Android/Mobile Landscape: keep text & element scale consistent with portrait, and arrange cards 2-up */
     @media (orientation: landscape) and (max-width: 1199.98px) {
+      body {
+        font-size: 16px !important;
+      }
+
+      h1, .display-1 { font-size: 2.25rem !important; }
+      h2, .display-2 { font-size: 1.85rem !important; }
+      h3, .display-5 { font-size: 1.35rem !important; }
+      p, .mbr-text, .card-text, a, button, li, span {
+        max-width: 100%;
+      }
+
       section#features036-fq .row {
         display: flex !important;
         flex-wrap: wrap !important;
