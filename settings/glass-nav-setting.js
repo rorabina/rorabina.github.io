@@ -309,7 +309,6 @@
     if (!target) return;
     const primaryCs = source ? window.getComputedStyle(source) : null;
     const fallbackCs = fallbackSource ? window.getComputedStyle(fallbackSource) : null;
-
     const props = [
       ['fontFamily', primaryCs?.fontFamily || fallbackCs?.fontFamily],
       ['fontSize', primaryCs?.fontSize || fallbackCs?.fontSize],
@@ -317,20 +316,53 @@
       ['fontStyle', primaryCs?.fontStyle || fallbackCs?.fontStyle],
       ['letterSpacing', primaryCs?.letterSpacing || fallbackCs?.letterSpacing],
       ['textTransform', primaryCs?.textTransform || fallbackCs?.textTransform],
-      [
-        'color',
-        primaryCs && !isBlackOrDefaultColor(primaryCs.color)
-          ? primaryCs.color
-          : fallbackCs?.color || primaryCs?.color
-      ]
+      ['color', primaryCs && !isBlackOrDefaultColor(primaryCs.color) ? primaryCs.color : fallbackCs?.color || primaryCs?.color]
     ];
-
     props.forEach(([cssProp, val]) => {
       if (val) {
         const kebab = cssProp.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
         target.style.setProperty(kebab, val, 'important');
       }
     });
+  }
+
+  function syncAllNavTypography() {
+    const nav = document.querySelector('nav.navbar');
+    if (!nav) return;
+
+    const brandEl = nav.querySelector('.navbar-brand, a[href*="index.html"], a[href="/"]');
+    const sampleLink = nav.querySelector('.nav-link') || brandEl || nav;
+    const brandTextSource = (brandEl && brandEl.querySelector('span, a')) || sampleLink || brandEl;
+    const sampleDropItem = nav.querySelector('.dropdown-menu .dropdown-item, .dropdown-menu a') || sampleLink;
+
+    const topBar = document.getElementById(TOP_BAR_ID);
+    const bottomBar = document.getElementById(BOTTOM_BAR_ID);
+
+    if (topBar) {
+      const brandGroup = topBar.querySelector('.split-brand-group');
+      const brandLabel = topBar.querySelector('.split-brand-text');
+      if (brandGroup) copyTypography(brandTextSource, brandGroup, sampleLink);
+      if (brandLabel) copyTypography(sampleLink, brandLabel, brandTextSource);
+
+      topBar.querySelectorAll('.split-nav-item').forEach((itemEl) => {
+        copyTypography(sampleLink, itemEl, brandTextSource);
+      });
+
+      topBar.querySelectorAll('.split-more-dropdown a').forEach((linkEl) => {
+        copyTypography(sampleDropItem, linkEl, sampleLink);
+      });
+
+      const downloadDropdown = topBar.querySelector('#split-download-dropdown');
+      if (downloadDropdown) {
+        copyTypography(sampleDropItem || sampleLink, downloadDropdown, sampleLink);
+      }
+    }
+
+    if (bottomBar) {
+      bottomBar.querySelectorAll('.split-nav-item').forEach((linkEl) => {
+        copyTypography(sampleLink, linkEl, brandTextSource);
+      });
+    }
   }
 
   function positionDropdownBelowTopBar(wrapperEl, dropdownEl) {
@@ -367,6 +399,7 @@
   function styleNavbarPill() {
     if (document.getElementById(TOP_BAR_ID) && document.getElementById(BOTTOM_BAR_ID)) {
       document.documentElement.classList.add('split-nav-ready');
+      syncAllNavTypography();
       window.splitNavSizeSync?.();
       window.rorabinaOfflineDialog?.bindHost?.();
       return;
@@ -379,7 +412,6 @@
     const brandImg = brandEl ? brandEl.querySelector('img') : null;
     const brandHref = (brandEl && brandEl.getAttribute('href')) || 'index.html';
     const brandName = 'Rorabina';
-
     const sampleLink = nav.querySelector('.nav-link') || brandEl || nav;
     const brandTextSource = (brandEl && brandEl.querySelector('span, a')) || sampleLink || brandEl;
     const sampleDropItem = nav.querySelector('.dropdown-menu .dropdown-item, .dropdown-menu a') || sampleLink;
@@ -528,6 +560,7 @@
     };
 
     moreBtn.addEventListener('click', toggleMore);
+
     document.addEventListener('click', (e) => {
       if (!moreWrapper.contains(e.target)) {
         moreWrapper.classList.remove('is-open');
@@ -553,6 +586,7 @@
 
     const bottomRow = document.createElement('div');
     bottomRow.className = 'split-bottom-nav';
+
     bottomItems.forEach((item) => {
       const link = document.createElement('a');
       link.className = 'split-nav-item';
@@ -563,19 +597,40 @@
       link.innerHTML = `${item.iconHtml}<span class="split-item-text">${item.text}</span>`;
       bottomRow.appendChild(link);
     });
-    bottomBar.appendChild(bottomRow);
 
+    bottomBar.appendChild(bottomRow);
     document.body.appendChild(topBar);
     document.body.appendChild(bottomBar);
     document.documentElement.classList.add('split-nav-ready');
+    syncAllNavTypography();
     window.splitNavSizeSync?.();
     window.rorabinaOfflineDialog?.bindHost?.();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', styleNavbarPill);
-  } else {
+  function resyncNavOnViewportChange() {
     styleNavbarPill();
+    syncAllNavTypography();
   }
-  window.addEventListener('load', styleNavbarPill);
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', resyncNavOnViewportChange);
+  } else {
+    resyncNavOnViewportChange();
+  }
+  window.addEventListener('load', () => {
+    resyncNavOnViewportChange();
+    setTimeout(syncAllNavTypography, 180);
+  });
+  window.addEventListener('resize', () => {
+    syncAllNavTypography();
+    setTimeout(syncAllNavTypography, 120);
+  });
+  window.addEventListener('orientationchange', () => {
+    syncAllNavTypography();
+    setTimeout(() => {
+      window.splitNavSizeSync?.();
+      syncAllNavTypography();
+    }, 180);
+  });
+  window.addEventListener('pageshow', syncAllNavTypography);
 })();
