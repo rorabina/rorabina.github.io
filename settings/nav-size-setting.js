@@ -40,9 +40,10 @@
       height: 2.5px !important;
     }
 
-    /* Android / Narrow Screens Sizing */
-    @media (max-width: ${MOBILE_BREAKPOINT}px) {
-      #${TOP_BAR_ID}, #${BOTTOM_BAR_ID} {
+    /* Android / Narrow Screens Sizing (including mobile landscape under 0.8 zoom) */
+    @media (max-width: ${MOBILE_BREAKPOINT}px), (orientation: landscape) and (max-height: 560px) {
+      #${TOP_BAR_ID},
+      #${BOTTOM_BAR_ID} {
         width: calc(100% - 24px) !important;
         max-width: none !important;
         min-height: 66px !important;
@@ -67,15 +68,22 @@
   `;
   document.head.appendChild(sizeStyle);
 
+  function isMobileOrHandheldLandscape() {
+    const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
+    const unzoomedWidth = window.innerWidth * zoom;
+    const unzoomedHeight = window.innerHeight * zoom;
+    if (unzoomedWidth <= MOBILE_BREAKPOINT) return true;
+    if (unzoomedWidth > unzoomedHeight && unzoomedHeight <= 560) return true;
+    return false;
+  }
+
   function resolveDesktopBarWidth(nav) {
     const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
     const maxAllowedWidth = Math.max(320, window.innerWidth - 48);
-
     const refContainer =
       document.querySelector('#features036-fq .container') ||
       document.querySelector('section:not([class*="menu"]):not([class*="footer"]):not(.display-7) .container') ||
       document.querySelector('section:not([class*="menu"]):not([class*="footer"]):not(.display-7) .container-fluid');
-
     if (refContainer) {
       const rect = refContainer.getBoundingClientRect();
       if (rect.width > 300) {
@@ -83,7 +91,6 @@
         return `${Math.round(clampedWidth / zoom)}px`;
       }
     }
-
     const navContainer = nav ? nav.querySelector(':scope > .container, :scope > .container-fluid') : null;
     const navRect = navContainer ? navContainer.getBoundingClientRect() : null;
     return navRect && navRect.width > 0
@@ -92,12 +99,17 @@
   }
 
   function syncDesktopBarWidths() {
-    if (window.innerWidth <= MOBILE_BREAKPOINT) return;
-    const nav = document.querySelector('nav.navbar');
     const topBar = document.getElementById(TOP_BAR_ID);
     const bottomBar = document.getElementById(BOTTOM_BAR_ID);
     if (!topBar && !bottomBar) return;
 
+    if (isMobileOrHandheldLandscape()) {
+      if (topBar) topBar.style.removeProperty('width');
+      if (bottomBar) bottomBar.style.removeProperty('width');
+      return;
+    }
+
+    const nav = document.querySelector('nav.navbar');
     const barWidth = resolveDesktopBarWidth(nav);
     if (topBar) topBar.style.setProperty('width', barWidth, 'important');
     if (bottomBar) bottomBar.style.setProperty('width', barWidth, 'important');
@@ -115,4 +127,5 @@
     setTimeout(syncDesktopBarWidths, 200);
   });
   window.addEventListener('resize', syncDesktopBarWidths);
+  window.addEventListener('orientationchange', () => setTimeout(syncDesktopBarWidths, 150));
 })();
