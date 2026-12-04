@@ -5,6 +5,7 @@
 
   const STYLE_ID = 'zoom-setting-styles';
   const ZOOM_FACTOR = 0.8;
+  const LANDSCAPE_RELOAD_ZOOM = 0.64; // 0.8 * 0.8 to offset ~1.25x landscape reload enlargement
 
   const cssText = `
     html {
@@ -107,8 +108,12 @@
       }
     }
 
-    /* Android/Mobile Landscape: arrange card rows two side by side while preserving 0.8 zoom and text scale */
+    /* Android/Mobile Landscape: offset landscape reload enlargement and arrange card rows 2-up */
     @media (orientation: landscape) and (max-width: 1199.98px) {
+      html {
+        zoom: ${LANDSCAPE_RELOAD_ZOOM} !important;
+      }
+
       section#features036-fq .row {
         display: flex !important;
         flex-wrap: wrap !important;
