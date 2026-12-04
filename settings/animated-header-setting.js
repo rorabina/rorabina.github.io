@@ -3,11 +3,11 @@
  * - Leaves Title 2 completely untouched at its Mobirise-configured position and default font size.
  * - Keeps horizontal alignment fixed and locks vertical top baseline so earlier lines never shift upward
  *   when a new line appears below them.
- * - Restores the Android portrait left-padding adjustment while keeping wide/landscape placement untouched.
+ * - Preserves the Android portrait left-padding adjustment while keeping wide/landscape placement untouched.
  * - Moves the timestamp subtitle to the bottom of the hero box while keeping its right-side alignment
  *   aligned with the inner right text edge of the rightmost visible feature card ("Travelogues...").
- * - Accounts for CSS zoom (e.g. zoom: 0.8) and horizontal carousel card offsets so alignment stays exact.
- * - Isolates the timestamp block from dynamic height/line changes in the animated hero title.
+ * - Accounts for CSS zoom (e.g. zoom: 0.8), Android viewport/bfcache returns, and horizontal carousel card offsets.
+ * - Clips horizontal overflow on the hero/document to avoid accidental bottom swipe lines on Android.
  * - Preserves dynamic date/time content managed by external scripts.
  * - Granular word fade animation with full crossfade between sentence loops.
  */
@@ -103,15 +103,23 @@ document.addEventListener("DOMContentLoaded", function () {
     return 48;
   }
 
-  // Compute upward offset so the PST / timestamp line clears the bottom glass nav bar
-  function computeUpwardBottomOffset() {
+  // Compute upward offset so the PST / timestamp line clears the bottom nav bar
+  function computeUpwardBottomOffset(heroRect) {
     const zoomScale = parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1;
-    const bottomBar = document.getElementById('glass-bottom-nav-pill') || document.getElementById('rorabina-bottom-glass-bar');
+    const bottomBar =
+      document.getElementById('split-bottom-nav-bar') ||
+      document.getElementById('glass-bottom-nav-pill') ||
+      document.getElementById('rorabina-bottom-glass-bar');
+
     if (bottomBar) {
       const barRect = bottomBar.getBoundingClientRect();
       if (barRect.height > 0) {
-        const unzoomedHeight = barRect.height / zoomScale;
-        return Math.max(115, Math.round(unzoomedHeight + 36));
+        const unzoomedBarHeight = barRect.height / zoomScale;
+        if (heroRect && heroRect.bottom > 0) {
+          const unzoomedGapFromHeroBottom = (heroRect.bottom - barRect.top) / zoomScale;
+          return Math.max(115, Math.round(unzoomedGapFromHeroBottom + 14), Math.round(unzoomedBarHeight + 28));
+        }
+        return Math.max(115, Math.round(unzoomedBarHeight + 36));
       }
     }
     return 115;
@@ -119,9 +127,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // Anchor subtitle higher above the bottom of the hero box while keeping right-side alignment
   function placeSubtitleAtBottom() {
+    const zoomScale = parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1;
     const heroRect = heroSection.getBoundingClientRect();
     const rightOffset = computeAlignedRightOffset(heroRect);
-    const bottomOffset = computeUpwardBottomOffset();
+    const bottomOffset = computeUpwardBottomOffset(heroRect);
+    const maxWidth = Math.max(220, Math.round(heroRect.width / zoomScale - rightOffset * 2));
+
+    heroSection.style.setProperty('overflow-x', 'clip', 'important');
+    document.documentElement.style.setProperty('overflow-x', 'clip', 'important');
+    document.body.style.setProperty('overflow-x', 'clip', 'important');
+
     const allElements = heroSection.querySelectorAll('*');
 
     allElements.forEach(el => {
@@ -137,6 +152,7 @@ document.addEventListener("DOMContentLoaded", function () {
             targetBlock.style.setProperty('left', 'auto', 'important');
             targetBlock.style.setProperty('top', 'auto', 'important');
             targetBlock.style.setProperty('bottom', `${bottomOffset}px`, 'important');
+            targetBlock.style.setProperty('max-width', `${maxWidth}px`, 'important');
             targetBlock.style.setProperty('transform', 'none', 'important');
             targetBlock.style.setProperty('margin', '0', 'important');
             targetBlock.style.setProperty('z-index', '5', 'important');
@@ -224,18 +240,26 @@ document.addEventListener("DOMContentLoaded", function () {
     lockVerticalBaseline();
   }
 
-  window.addEventListener('load', function () {
+  function resyncHeroOnReturn() {
     lockedTopPx = null;
     lockedLeftPx = null;
     syncHeroElements();
     requestAnimationFrame(syncHeroElements);
-    setTimeout(syncHeroElements, 200);
+    setTimeout(syncHeroElements, 180);
+  }
+
+  window.addEventListener('load', resyncHeroOnReturn);
+  window.addEventListener('resize', resyncHeroOnReturn);
+  window.addEventListener('pageshow', resyncHeroOnReturn);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      resyncHeroOnReturn();
+    }
   });
-  window.addEventListener('resize', function () {
-    lockedTopPx = null;
-    lockedLeftPx = null;
-    syncHeroElements();
-  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', resyncHeroOnReturn);
+    window.visualViewport.addEventListener('scroll', placeSubtitleAtBottom);
+  }
 
   function renderSentenceWithGranularFade(activeSentence, chunkIndex) {
     let html = "";
