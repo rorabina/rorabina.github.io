@@ -6,7 +6,6 @@
   const STYLE_ID = 'zoom-setting-styles';
   const ZOOM_FACTOR = 0.8;
   const LANDSCAPE_ZOOM = 0.64;
-  let resizeTimer = null;
 
   const cssText = `
     html {
@@ -42,20 +41,12 @@
       min-height: 125vh !important;
     }
 
-    /* Keep #features017-jm Embla carousel centered and balanced across narrow & zoomed viewports */
+    /* Counter-zoom #features017-jm to effective 1.0 scale so Embla's offsetWidth & getBoundingClientRect() match 1:1 */
     section#features017-jm {
-      overflow-x: clip !important;
-      max-width: 100% !important;
-      box-sizing: border-box !important;
-    }
-
-    section#features017-jm .container,
-    section#features017-jm .container-fluid,
-    section#features017-jm .embla {
+      zoom: ${1 / ZOOM_FACTOR} !important;
       width: 100% !important;
       max-width: 100% !important;
-      margin-left: auto !important;
-      margin-right: auto !important;
+      overflow-x: clip !important;
       box-sizing: border-box !important;
     }
 
@@ -152,6 +143,10 @@
         zoom: ${LANDSCAPE_ZOOM} !important;
       }
 
+      section#features017-jm {
+        zoom: ${1 / LANDSCAPE_ZOOM} !important;
+      }
+
       section.mbr-fullscreen:not(#slider03-hp):not(.slider3),
       .mbr-fullscreen:not(#slider03-hp):not(.slider3) {
         min-height: 156.25vh !important;
@@ -212,36 +207,6 @@
     }
   `;
 
-  function syncEmblaCarousel() {
-    const emblaEl = document.querySelector('#features017-jm .embla');
-    if (!emblaEl) return;
-    if (typeof window.EmblaCarousel === 'function') {
-      const api = window.EmblaCarousel.getInstance?.(emblaEl) || window.EmblaCarousel(emblaEl);
-      api?.reInit?.();
-    }
-  }
-
-  function triggerCarouselLayoutSync() {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      requestAnimationFrame(() => {
-        window.dispatchEvent(new UIEvent('resize', { bubbles: true, cancelable: false }));
-        syncEmblaCarousel();
-      });
-    }, 80);
-  }
-
-  function observeCarouselResize() {
-    if (typeof ResizeObserver === 'undefined') return;
-    const target = document.getElementById('features017-jm') || document.documentElement;
-    if (!target || target.dataset.zoomResizeObserved === 'true') return;
-    target.dataset.zoomResizeObserved = 'true';
-    const ro = new ResizeObserver(() => {
-      triggerCarouselLayoutSync();
-    });
-    ro.observe(target);
-  }
-
   function resetMobileViewportScale() {
     const viewportMeta = document.querySelector('meta[name="viewport"]');
     if (!viewportMeta) return;
@@ -263,34 +228,27 @@
     if (target && style.parentNode !== target) {
       target.appendChild(style);
     }
-    observeCarouselResize();
   }
 
   mountStyleAtEnd();
-  triggerCarouselLayoutSync();
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      mountStyleAtEnd();
-      triggerCarouselLayoutSync();
-    });
+    document.addEventListener('DOMContentLoaded', mountStyleAtEnd);
   }
   window.addEventListener('load', () => {
     mountStyleAtEnd();
     resetMobileViewportScale();
-    triggerCarouselLayoutSync();
-    setTimeout(triggerCarouselLayoutSync, 350);
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 100);
   });
   window.addEventListener('pageshow', () => {
     mountStyleAtEnd();
     resetMobileViewportScale();
-    triggerCarouselLayoutSync();
   });
   window.addEventListener('orientationchange', () => {
     resetMobileViewportScale();
     setTimeout(() => {
       mountStyleAtEnd();
       resetMobileViewportScale();
-      triggerCarouselLayoutSync();
+      window.dispatchEvent(new Event('resize'));
     }, 150);
   });
 })();
