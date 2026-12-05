@@ -1,4 +1,4 @@
-// Standalone Setting: Default carousel card appearance normally, scaled & re-synced in Android/mobile landscape
+// Standalone Setting: Default carousel card appearance normally, scaled & clamped in Android/mobile landscape
 (function applyCarouselScaleSetting() {
   if (window.location.pathname.startsWith('/app/')) return;
 
@@ -8,6 +8,10 @@
   const cssText = `
     /* Android / Mobile Landscape: scale down carousel cards & fit more side by side */
     @media (orientation: landscape) and (max-width: 1199.98px) {
+      .embla .embla__viewport {
+        overflow: hidden !important;
+      }
+
       .embla .embla__container {
         display: flex !important;
         align-items: flex-start !important;
@@ -117,11 +121,34 @@
     return null;
   }
 
+  function clampEmblaEnd(api) {
+    if (!api || !landscapeQuery.matches) return;
+    const snaps = typeof api.scrollSnapList === 'function' ? api.scrollSnapList() : null;
+    if (!snaps || !snaps.length) return;
+    const lastIndex = snaps.length - 1;
+    const progress = typeof api.scrollProgress === 'function' ? api.scrollProgress() : 0;
+    const selected = typeof api.selectedScrollSnap === 'function' ? api.selectedScrollSnap() : 0;
+
+    if (progress > 1.001 || selected > lastIndex) {
+      api.scrollTo(lastIndex, false);
+    }
+  }
+
+  function attachClampListeners(api) {
+    if (!api || api.__rorabinaClampBound || typeof api.on !== 'function') return;
+    api.__rorabinaClampBound = true;
+    api.on('scroll', () => clampEmblaEnd(api));
+    api.on('settle', () => clampEmblaEnd(api));
+    api.on('select', () => clampEmblaEnd(api));
+  }
+
   function syncEmblaCarousels() {
     document.querySelectorAll('.embla').forEach((el) => {
       const api = findEmblaApi(el);
       if (api) {
         api.reInit();
+        attachClampListeners(api);
+        clampEmblaEnd(api);
       }
     });
   }
@@ -139,7 +166,7 @@
 
   function onReady() {
     mountStyle();
-    scheduleSync(120);
+    scheduleSync(150);
   }
 
   if (document.readyState === 'loading') {
@@ -150,22 +177,22 @@
 
   window.addEventListener('load', () => {
     mountStyle();
-    scheduleSync(250);
-    setTimeout(syncEmblaCarousels, 700);
+    scheduleSync(300);
+    setTimeout(syncEmblaCarousels, 850);
   });
 
   window.addEventListener('pageshow', () => {
     mountStyle();
-    scheduleSync(250);
+    scheduleSync(300);
   });
 
   window.addEventListener('orientationchange', () => {
-    scheduleSync(250);
+    scheduleSync(300);
   });
 
   if (typeof landscapeQuery.addEventListener === 'function') {
-    landscapeQuery.addEventListener('change', () => scheduleSync(220));
+    landscapeQuery.addEventListener('change', () => scheduleSync(250));
   } else if (typeof landscapeQuery.addListener === 'function') {
-    landscapeQuery.addListener(() => scheduleSync(220));
+    landscapeQuery.addListener(() => scheduleSync(250));
   }
 })();
