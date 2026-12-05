@@ -1,23 +1,68 @@
-// Standalone Setting: Keep looping Embla carousels free of trimSnaps gaps & re-synced after zoom/resize
+// Standalone Setting: Capture Embla instances, clear trimSnaps on loop carousels & re-sync after zoom/resize
 (function applyEmblaLoopSetting() {
   if (window.location.pathname.startsWith("/app/")) return;
 
   var syncTimer = null;
+  var capturedApis = [];
+
+  function hookEmblaConstructor() {
+    if (typeof window.EmblaCarousel !== "function" || window.EmblaCarousel.__rorabinaHooked) {
+      return;
+    }
+
+    var OriginalEmbla = window.EmblaCarousel;
+
+    function WrappedEmblaCarousel(root, options, plugins) {
+      var mergedOptions = options;
+      if (mergedOptions && mergedOptions.loop) {
+        mergedOptions = Object.assign({}, mergedOptions, { containScroll: "" });
+      }
+      var api = OriginalEmbla.call(this, root, mergedOptions, plugins);
+      if (api && capturedApis.indexOf(api) === -1) {
+        capturedApis.push(api);
+      }
+      if (root) {
+        root.__rorabinaEmbla = api;
+      }
+      return api;
+    }
+
+    WrappedEmblaCarousel.__rorabinaHooked = true;
+    for (var prop in OriginalEmbla) {
+      if (Object.prototype.hasOwnProperty.call(OriginalEmbla, prop)) {
+        WrappedEmblaCarousel[prop] = OriginalEmbla[prop];
+      }
+    }
+    WrappedEmblaCarousel.prototype = OriginalEmbla.prototype;
+    window.EmblaCarousel = WrappedEmblaCarousel;
+  }
 
   function patchAndReInitEmbla() {
+    hookEmblaConstructor();
+
     if (typeof window.rorabinaReInitEmbla === "function") {
       window.rorabinaReInitEmbla();
     }
 
+    capturedApis.forEach(function (api) {
+      if (api && typeof api.reInit === "function") {
+        api.reInit({ containScroll: "" });
+      }
+    });
+
     document.querySelectorAll(".mbr-embla .embla").forEach(function (emblaRoot) {
       var isLoop = emblaRoot.getAttribute("data-loop") === "true";
       var viewport = emblaRoot.querySelector(".embla__viewport");
-      if (!isLoop || !viewport || typeof window.EmblaCarousel !== "function") return;
+      if (!isLoop) return;
 
       var api =
-        (typeof window.EmblaCarousel.getInstance === "function" &&
+        emblaRoot.__rorabinaEmbla ||
+        (viewport && viewport.__rorabinaEmbla) ||
+        (viewport &&
+          typeof window.EmblaCarousel === "function" &&
+          typeof window.EmblaCarousel.getInstance === "function" &&
           window.EmblaCarousel.getInstance(viewport)) ||
-        viewport.__emblaApi;
+        (viewport && viewport.__emblaApi);
 
       if (api && typeof api.reInit === "function") {
         api.reInit({ containScroll: "" });
@@ -29,8 +74,10 @@
     clearTimeout(syncTimer);
     syncTimer = setTimeout(function () {
       window.requestAnimationFrame(patchAndReInitEmbla);
-    }, 140);
+    }, 160);
   }
+
+  hookEmblaConstructor();
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", scheduleSync);
@@ -40,10 +87,10 @@
 
   window.addEventListener("load", function () {
     scheduleSync();
-    setTimeout(scheduleSync, 400);
+    setTimeout(scheduleSync, 450);
   });
   window.addEventListener("resize", scheduleSync);
   window.addEventListener("orientationchange", function () {
-    setTimeout(scheduleSync, 150);
+    setTimeout(scheduleSync, 180);
   });
 })();
