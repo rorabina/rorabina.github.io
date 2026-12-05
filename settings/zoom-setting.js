@@ -41,20 +41,27 @@
       min-height: 125vh !important;
     }
 
-    /* Keep #features017-jm at zoom: 1 so Embla layout math stays clean while matching visual scale */
-    section#features017-jm {
-      zoom: 1 !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      overflow-x: clip !important;
+    /* Prevent bottom clipping on #features017-jm cards and slide wrappers */
+    section#features017-jm,
+    section#features017-jm .position-relative,
+    section#features017-jm .container,
+    section#features017-jm .container-fluid,
+    section#features017-jm .embla,
+    section#features017-jm .embla__viewport,
+    section#features017-jm .embla__container,
+    section#features017-jm .embla__slide,
+    section#features017-jm .slider-image,
+    section#features017-jm .item,
+    section#features017-jm .item-wrapper,
+    section#features017-jm .card-wrapper {
+      height: auto !important;
+      max-height: none !important;
+      overflow-y: visible !important;
       box-sizing: border-box !important;
     }
 
-    section#features017-jm > .position-relative {
-      transform: scale(${ZOOM_FACTOR}) !important;
-      transform-origin: top center !important;
-      width: ${100 / ZOOM_FACTOR}% !important;
-      margin-left: ${(100 - 100 / ZOOM_FACTOR) / 2}% !important;
+    section#features017-jm {
+      overflow-x: clip !important;
     }
 
     /* Tablet & Desktop (>= 992px): keep hero display headings & timestamp blocks proportionate */
@@ -150,13 +157,6 @@
         zoom: ${LANDSCAPE_ZOOM} !important;
       }
 
-      section#features017-jm > .position-relative {
-        transform: scale(${LANDSCAPE_ZOOM / ZOOM_FACTOR}) !important;
-        transform-origin: top center !important;
-        width: ${100 / (LANDSCAPE_ZOOM / ZOOM_FACTOR)}% !important;
-        margin-left: ${(100 - 100 / (LANDSCAPE_ZOOM / ZOOM_FACTOR)) / 2}% !important;
-      }
-
       section.mbr-fullscreen:not(#slider03-hp):not(.slider3),
       .mbr-fullscreen:not(#slider03-hp):not(.slider3) {
         min-height: 156.25vh !important;
@@ -217,21 +217,6 @@
     }
   `;
 
-  function syncScaledCarouselHeight() {
-    const inner = document.querySelector('#features017-jm > .position-relative');
-    const sec = document.getElementById('features017-jm');
-    if (!inner || !sec) return;
-    inner.style.removeProperty('margin-bottom');
-    const rect = inner.getBoundingClientRect();
-    const unscaledHeight = inner.offsetHeight;
-    if (unscaledHeight > 0 && rect.height > 0) {
-      const diff = rect.height - unscaledHeight;
-      if (diff < 0) {
-        inner.style.setProperty('margin-bottom', `${Math.round(diff)}px`, 'important');
-      }
-    }
-  }
-
   function resetMobileViewportScale() {
     const viewportMeta = document.querySelector('meta[name="viewport"]');
     if (!viewportMeta) return;
@@ -253,7 +238,6 @@
     if (target && style.parentNode !== target) {
       target.appendChild(style);
     }
-    requestAnimationFrame(syncScaledCarouselHeight);
   }
 
   mountStyleAtEnd();
@@ -263,22 +247,17 @@
   window.addEventListener('load', () => {
     mountStyleAtEnd();
     resetMobileViewportScale();
-    setTimeout(() => {
-      syncScaledCarouselHeight();
-      window.dispatchEvent(new Event('resize'));
-    }, 100);
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 100);
   });
   window.addEventListener('pageshow', () => {
     mountStyleAtEnd();
     resetMobileViewportScale();
   });
-  window.addEventListener('resize', syncScaledCarouselHeight);
   window.addEventListener('orientationchange', () => {
     resetMobileViewportScale();
     setTimeout(() => {
       mountStyleAtEnd();
       resetMobileViewportScale();
-      syncScaledCarouselHeight();
       window.dispatchEvent(new Event('resize'));
     }, 150);
   });
