@@ -1,10 +1,9 @@
-// Standalone Setting: Desktop viewport (1280px) in Android/mobile landscape, reverting cleanly on portrait
+// Standalone Setting: Desktop viewport in landscape without inflating narrow phone layouts
 (function applyDesktopViewSetting() {
   if (window.location.pathname.startsWith('/app/')) return;
 
-  const LANDSCAPE_VIEWPORT = 'width=1280, initial-scale=1.0, shrink-to-fit=no';
   const STYLE_ID = 'desktop-view-setting-style';
-  const mediaQuery = window.matchMedia('(orientation: landscape) and (max-width: 1199.98px)');
+  const landscapeQuery = window.matchMedia('(orientation: landscape) and (max-width: 1199.98px)');
 
   let originalViewport = null;
   let settleTimer = null;
@@ -21,6 +20,14 @@
     (document.body || document.head).appendChild(style);
   }
 
+  function getLandscapeViewport() {
+    // Wider screens (tablets/Nest Hub) handle 1280px cleanly; narrow phones use a tighter desktop width
+    const isWideLandscape = window.innerWidth >= 900 || window.screen.width >= 900;
+    return isWideLandscape
+      ? 'width=1280, initial-scale=1.0, shrink-to-fit=no'
+      : 'width=1024, initial-scale=1.0, shrink-to-fit=no';
+  }
+
   function syncViewport() {
     const meta = document.querySelector('meta[name="viewport"]');
     if (!meta) return;
@@ -33,8 +40,8 @@
 
     ensureOverrideStyle();
 
-    const isLandscapeMobile = mediaQuery.matches;
-    const targetContent = isLandscapeMobile ? LANDSCAPE_VIEWPORT : originalViewport;
+    const isLandscapeMobile = landscapeQuery.matches;
+    const targetContent = isLandscapeMobile ? getLandscapeViewport() : originalViewport;
 
     if (meta.getAttribute('content') !== targetContent) {
       meta.setAttribute('content', targetContent);
@@ -65,9 +72,9 @@
     setTimeout(syncViewport, 120);
   });
 
-  if (typeof mediaQuery.addEventListener === 'function') {
-    mediaQuery.addEventListener('change', syncViewport);
-  } else if (typeof mediaQuery.addListener === 'function') {
-    mediaQuery.addListener(syncViewport);
+  if (typeof landscapeQuery.addEventListener === 'function') {
+    landscapeQuery.addEventListener('change', syncViewport);
+  } else if (typeof landscapeQuery.addListener === 'function') {
+    landscapeQuery.addListener(syncViewport);
   }
 })();
