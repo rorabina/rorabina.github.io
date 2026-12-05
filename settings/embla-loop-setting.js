@@ -40,10 +40,10 @@
     window.EmblaCarousel = WrappedEmblaCarousel;
   }
 
-  function syncSingleApi(api) {
+  function syncSingleApi(api, forceJump) {
     if (!api || typeof api.reInit !== "function") return;
     api.reInit({ align: "center", containScroll: "" });
-    if (typeof api.scrollTo === "function") {
+    if (forceJump && typeof api.scrollTo === "function") {
       var targetSnap = typeof api.selectedScrollSnap === "function" ? api.selectedScrollSnap() : 0;
       api.scrollTo(targetSnap, true);
     }
