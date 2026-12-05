@@ -1,3 +1,4 @@
+window.__PWA_BUNDLE_BYTES__ = 0;
 // 1. Preserve & Restore Last Visited Page in PWA Standalone Mode
 (function managePwaState() {
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
@@ -46,6 +47,7 @@ if ('serviceWorker' in navigator) {
     let isWarmingApp = false;
     let swInstalled = false;
     let pendingUpdateReg = null;
+    let isReloadingForUpdate = false;
     let currentView = 'prompt'; // 'prompt' | 'update' | 'ready' | 'progress' | 'refresh'
 
     const normalizePath = (p) => {
@@ -133,11 +135,11 @@ if ('serviceWorker' in navigator) {
 
     function hasAvailableUpdate() {
       if (isInitialDownloadNeeded()) return false;
-      if (changedFilePaths.size > 0) return true;
-      if (pendingUpdateReg?.waiting || pendingUpdateReg?.installing) return true;
-      if (!bundleVersion) return false;
       const cachedVer = localStorage.getItem(CACHED_VERSION_KEY) || '';
-      return Boolean(cachedVer && cachedVer !== bundleVersion);
+      const hasVersionMismatch = Boolean(bundleVersion && cachedVer && cachedVer !== bundleVersion);
+      if (hasVersionMismatch) return true;
+      if (changedFilePaths.size > 0) return true;
+      return false;
     }
 
     function isLargeUpdate() {
@@ -223,6 +225,39 @@ if ('serviceWorker' in navigator) {
         .pwa-yes:hover,#pwa-refresh-btn:hover{background:#2563eb}
       `;
       document.head.appendChild(s);
+    }
+
+    async function activateWaitingWorkerAndReload() {
+      if (isReloadingForUpdate) return;
+      isReloadingForUpdate = true;
+      currentView = 'ready';
+      localStorage.setItem(FULLY_CACHED_KEY, 'true');
+      if (bundleVersion) localStorage.setItem(CACHED_VERSION_KEY, bundleVersion);
+      if (Object.keys(manifestFiles).length) {
+        localStorage.setItem(CACHED_FILES_KEY, JSON.stringify(manifestFiles));
+      }
+      changedFilePaths = new Set();
+      deltaBytes = 0;
+
+      let triggeredReload = false;
+      const doReload = () => {
+        if (triggeredReload) return;
+        triggeredReload = true;
+        window.location.reload();
+      };
+
+      try {
+        const reg = pendingUpdateReg || (await navigator.serviceWorker.getRegistration());
+        const waiting = reg?.waiting;
+        if (waiting) {
+          navigator.serviceWorker.addEventListener('controllerchange', doReload, { once: true });
+          waiting.postMessage({ type: 'SKIP_WAITING' });
+          setTimeout(doReload, 400);
+          return;
+        }
+      } catch (_) {}
+
+      doReload();
     }
 
     async function measureCacheBytes(cacheName, filterPathsSet) {
@@ -315,7 +350,7 @@ if ('serviceWorker' in navigator) {
       host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-title">Update downloaded</div><div class="pwa-desc"><span>Refresh to apply the latest changes.</span></div><div class="pwa-btns"><button type="button" id="pwa-refresh-btn" class="pwa-btn">Refresh</button></div></div>`;
       host.querySelector('#pwa-refresh-btn')?.addEventListener('click', (e) => {
         e.stopPropagation();
-        window.location.reload();
+        activateWaitingWorkerAndReload();
       });
       setDropdownOpen(true);
     }
@@ -418,12 +453,12 @@ if ('serviceWorker' in navigator) {
       }
       changedFilePaths = new Set();
       deltaBytes = 0;
-      pendingUpdateReg = null;
       syncUpdateBadge();
       if (isUpdate) {
         renderUpdateCompletePrompt();
         return;
       }
+      pendingUpdateReg = null;
       renderReadyState(true);
       setTimeout(() => setDropdownOpen(false), 1800);
     }
