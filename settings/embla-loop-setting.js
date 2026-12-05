@@ -1,4 +1,4 @@
-// Standalone Setting: Capture Embla instances, clear trimSnaps on loop carousels & re-sync after zoom/resize
+// Standalone Setting: Keep Embla loop slides unsnapped-trimmed & centered after zoom/orientation changes
 (function applyEmblaLoopSetting() {
   if (window.location.pathname.startsWith("/app/")) return;
 
@@ -15,7 +15,10 @@
     function WrappedEmblaCarousel(root, options, plugins) {
       var mergedOptions = options;
       if (mergedOptions && mergedOptions.loop) {
-        mergedOptions = Object.assign({}, mergedOptions, { containScroll: "" });
+        mergedOptions = Object.assign({}, mergedOptions, {
+          align: mergedOptions.align || "center",
+          containScroll: ""
+        });
       }
       var api = OriginalEmbla.call(this, root, mergedOptions, plugins);
       if (api && capturedApis.indexOf(api) === -1) {
@@ -37,20 +40,25 @@
     window.EmblaCarousel = WrappedEmblaCarousel;
   }
 
+  function snapToCenteredSlide(api) {
+    if (!api) return;
+    window.requestAnimationFrame(function () {
+      var targetIndex =
+        typeof api.selectedScrollSnap === "function" ? api.selectedScrollSnap() : 0;
+      if (typeof api.scrollTo === "function") {
+        api.scrollTo(targetIndex, true);
+      }
+    });
+  }
+
   function syncSingleApi(api) {
     if (!api || typeof api.reInit !== "function") return;
     api.reInit({ containScroll: "" });
-    if (typeof api.selectedScrollSnap === "function" && typeof api.scrollTo === "function") {
-      api.scrollTo(api.selectedScrollSnap(), true);
-    }
+    snapToCenteredSlide(api);
   }
 
   function patchAndReInitEmbla() {
     hookEmblaConstructor();
-
-    if (typeof window.rorabinaReInitEmbla === "function") {
-      window.rorabinaReInitEmbla();
-    }
 
     capturedApis.forEach(function (api) {
       syncSingleApi(api);
@@ -64,10 +72,6 @@
       var api =
         emblaRoot.__rorabinaEmbla ||
         (viewport && viewport.__rorabinaEmbla) ||
-        (viewport &&
-          typeof window.EmblaCarousel === "function" &&
-          typeof window.EmblaCarousel.getInstance === "function" &&
-          window.EmblaCarousel.getInstance(viewport)) ||
         (viewport && viewport.__emblaApi);
 
       syncSingleApi(api);
@@ -78,7 +82,7 @@
     clearTimeout(syncTimer);
     syncTimer = setTimeout(function () {
       window.requestAnimationFrame(patchAndReInitEmbla);
-    }, 160);
+    }, 180);
   }
 
   hookEmblaConstructor();
@@ -92,10 +96,9 @@
   window.addEventListener("rorabina:zoom-applied", scheduleSync);
   window.addEventListener("load", function () {
     scheduleSync();
-    setTimeout(scheduleSync, 450);
+    setTimeout(scheduleSync, 400);
   });
-  window.addEventListener("resize", scheduleSync);
   window.addEventListener("orientationchange", function () {
-    setTimeout(scheduleSync, 180);
+    setTimeout(scheduleSync, 220);
   });
 })();
