@@ -1,4 +1,4 @@
-// Standalone Setting: Original card spacing, bounded landscape image height, wrapped titles & matched site body font size
+// Standalone Setting: Uniform square landscape images, wrapped titles, visible card content & natural spacing
 (function applyCarouselScaleSetting() {
   if (window.location.pathname.startsWith('/app/')) return;
 
@@ -25,7 +25,7 @@
       max-width: 100% !important;
     }
 
-    /* Android / Mobile Landscape: keep natural card spacing, bounded image height & visible wrapped titles */
+    /* Android / Mobile Landscape: uniform square images, wrapped titles, visible card box & natural spacing */
     @media (orientation: landscape) and (max-width: 1199.98px) {
       .embla,
       .embla .embla__viewport {
@@ -35,14 +35,14 @@
 
       .embla .embla__container {
         display: flex !important;
-        align-items: flex-start !important;
+        align-items: stretch !important;
       }
 
       .embla .embla__slide {
-        height: auto !important;
-        align-self: flex-start !important;
         box-sizing: border-box !important;
         min-width: 0 !important;
+        padding-left: 0.35rem !important;
+        padding-right: 0.35rem !important;
       }
 
       .embla .item,
@@ -51,20 +51,24 @@
       .embla .card,
       .embla .card-box,
       .embla .item-content {
-        height: auto !important;
-        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
         min-width: 0 !important;
+        visibility: visible !important;
+        opacity: 1 !important;
       }
 
-      /* Bounded image height so titles & text below remain clearly visible */
+      /* Uniform square image frame & image independent of title length */
       .embla .item-img,
       .embla .image-wrapper,
       .embla .slider-image {
+        position: relative !important;
         width: 100% !important;
-        height: 130px !important;
-        min-height: 130px !important;
-        max-height: 130px !important;
-        margin-bottom: 0.4rem !important;
+        aspect-ratio: 1 / 1 !important;
+        height: auto !important;
+        max-height: 170px !important;
+        margin-bottom: 0.45rem !important;
         padding-bottom: 0 !important;
         overflow: hidden !important;
         flex: 0 0 auto !important;
@@ -75,15 +79,15 @@
       .embla .slider-image img,
       .embla img {
         width: 100% !important;
-        height: 130px !important;
-        min-height: 130px !important;
-        max-height: 130px !important;
+        height: 100% !important;
+        aspect-ratio: 1 / 1 !important;
         object-fit: cover !important;
         display: block !important;
       }
 
       .embla .card-box,
       .embla .item-content {
+        flex: 1 1 auto !important;
         padding-top: 0.35rem !important;
         padding-bottom: 0.5rem !important;
       }
@@ -96,6 +100,9 @@
       .embla h6,
       .embla .mbr-section-title,
       .embla .card-title {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
         font-size: calc(var(${FONT_VAR}, 1rem) * 0.9) !important;
         line-height: 1.25 !important;
         margin-top: 0 !important;
@@ -111,6 +118,9 @@
       .embla .mbr-text,
       .embla .card-text,
       .embla p {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
         font-size: calc(var(${FONT_VAR}, 1rem) * 0.84) !important;
         line-height: 1.3 !important;
         margin-top: 0 !important;
