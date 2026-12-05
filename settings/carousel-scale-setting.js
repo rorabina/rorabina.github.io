@@ -1,4 +1,4 @@
-// Standalone Setting: Uniform square landscape images, wrapped titles, visible card content & natural spacing
+// Standalone Setting: Uniform landscape images, white card surface, visible wrapped titles & matched site body font size
 (function applyCarouselScaleSetting() {
   if (window.location.pathname.startsWith('/app/')) return;
 
@@ -25,7 +25,7 @@
       max-width: 100% !important;
     }
 
-    /* Android / Mobile Landscape: uniform square images, wrapped titles, visible card box & natural spacing */
+    /* Android / Mobile Landscape: keep uniform images, restore white card & show titles below */
     @media (orientation: landscape) and (max-width: 1199.98px) {
       .embla,
       .embla .embla__viewport {
@@ -45,16 +45,18 @@
         padding-right: 0.35rem !important;
       }
 
+      /* Restore white card container & keep content below image visible */
       .embla .item,
       .embla .item-wrapper,
       .embla .card-wrapper,
-      .embla .card,
-      .embla .card-box,
-      .embla .item-content {
+      .embla .card {
         display: flex !important;
         flex-direction: column !important;
         width: 100% !important;
         min-width: 0 !important;
+        background-color: #ffffff !important;
+        border-radius: 12px !important;
+        overflow: hidden !important;
         visibility: visible !important;
         opacity: 1 !important;
       }
@@ -67,8 +69,8 @@
         width: 100% !important;
         aspect-ratio: 1 / 1 !important;
         height: auto !important;
-        max-height: 170px !important;
-        margin-bottom: 0.45rem !important;
+        max-height: 150px !important;
+        margin-bottom: 0 !important;
         padding-bottom: 0 !important;
         overflow: hidden !important;
         flex: 0 0 auto !important;
@@ -85,11 +87,19 @@
         display: block !important;
       }
 
+      /* Card body / title area below the image */
       .embla .card-box,
       .embla .item-content {
+        display: flex !important;
+        flex-direction: column !important;
         flex: 1 1 auto !important;
-        padding-top: 0.35rem !important;
-        padding-bottom: 0.5rem !important;
+        width: 100% !important;
+        min-height: 2.2rem !important;
+        padding: 0.45rem 0.6rem 0.55rem !important;
+        background-color: #ffffff !important;
+        overflow: visible !important;
+        visibility: visible !important;
+        opacity: 1 !important;
       }
 
       .embla h1,
@@ -103,6 +113,7 @@
         display: block !important;
         visibility: visible !important;
         opacity: 1 !important;
+        color: #111111 !important;
         font-size: calc(var(${FONT_VAR}, 1rem) * 0.9) !important;
         line-height: 1.25 !important;
         margin-top: 0 !important;
@@ -121,6 +132,7 @@
         display: block !important;
         visibility: visible !important;
         opacity: 1 !important;
+        color: #232323 !important;
         font-size: calc(var(${FONT_VAR}, 1rem) * 0.84) !important;
         line-height: 1.3 !important;
         margin-top: 0 !important;
