@@ -85,6 +85,7 @@
     scheduleSync();
   }
 
+  window.addEventListener("rorabina:zoom-applied", scheduleSync);
   window.addEventListener("load", function () {
     scheduleSync();
     setTimeout(scheduleSync, 450);
