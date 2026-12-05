@@ -1,18 +1,14 @@
-// Standalone Setting: Balanced carousel typography & compact landscape cards/images
+// Standalone Setting: Equalized title/caption font sizes & compact landscape vertical spacing
 (function applyCarouselScaleSetting() {
   if (window.location.pathname.startsWith('/app/')) return;
 
   const STYLE_ID = 'carousel-scale-setting-styles';
 
   const cssText = `
-    /* Balanced card title & normal-sized body/caption text */
+    /* Match card title font size to normal text/caption font size */
     .embla .mbr-section-title,
     .embla h2,
-    .embla h3 {
-      font-size: 1.15rem !important;
-      line-height: 1.3 !important;
-    }
-
+    .embla h3,
     .embla .mbr-text,
     .embla p {
       font-size: 1rem !important;
@@ -28,11 +24,7 @@
     @media (max-width: 991.98px) {
       .embla .mbr-section-title,
       .embla h2,
-      .embla h3 {
-        font-size: 1.05rem !important;
-        line-height: 1.3 !important;
-      }
-
+      .embla h3,
       .embla .mbr-text,
       .embla p {
         font-size: 0.95rem !important;
@@ -45,12 +37,32 @@
       }
     }
 
-    /* Android / Mobile Landscape: smaller photos & multi-card side-by-side layout */
+    /* Android / Mobile Landscape: keep resized images & multi-card row, remove extra vertical gap */
     @media (orientation: landscape) and (max-width: 1199.98px) {
       .embla .embla__slide {
         flex: 0 0 25% !important;
         min-width: 25% !important;
         max-width: 25% !important;
+        height: auto !important;
+        align-self: flex-start !important;
+      }
+
+      .embla .item,
+      .embla .item-wrapper,
+      .embla .card-wrapper,
+      .embla .item-img,
+      .embla .image-wrapper,
+      .embla .slider-image {
+        height: auto !important;
+        min-height: 0 !important;
+        margin-bottom: 0 !important;
+      }
+
+      .embla .item-img,
+      .embla .image-wrapper,
+      .embla .slider-image {
+        margin-bottom: 0.45rem !important;
+        padding-bottom: 0 !important;
       }
 
       .embla .item-img img,
@@ -61,19 +73,18 @@
         height: 135px !important;
         max-height: 135px !important;
         object-fit: cover !important;
+        display: block !important;
       }
 
       .embla .mbr-section-title,
       .embla h2,
-      .embla h3 {
-        font-size: 0.95rem !important;
-        line-height: 1.25 !important;
-      }
-
+      .embla h3,
       .embla .mbr-text,
       .embla p {
         font-size: 0.88rem !important;
         line-height: 1.35 !important;
+        margin-top: 0 !important;
+        margin-bottom: 0.35rem !important;
       }
     }
   `;
