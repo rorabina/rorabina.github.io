@@ -1,4 +1,4 @@
-// Standalone Setting: Portrait-like track stability in landscape, wrapped titles, larger landscape cards & matched site body font size
+// Standalone Setting: Simple landscape card carousel, true title wrapping, fixed image height & matched site body font size
 (function applyCarouselScaleSetting() {
   if (window.location.pathname.startsWith('/app/')) return;
 
@@ -7,7 +7,7 @@
   const landscapeQuery = window.matchMedia('(orientation: landscape) and (max-width: 1199.98px)');
 
   const cssText = `
-    /* Match carousel titles to the exact normal website text size & wrap automatically */
+    /* Match carousel titles to normal website text size & force wrapping without stretching sibling images */
     .embla h1,
     .embla h2,
     .embla h3,
@@ -18,11 +18,14 @@
     .embla .card-title {
       font-size: var(${FONT_VAR}, 1rem) !important;
       white-space: normal !important;
-      overflow-wrap: anywhere !important;
+      overflow-wrap: break-word !important;
+      word-wrap: break-word !important;
       word-break: break-word !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
     }
 
-    /* Android / Mobile Landscape: larger cards & images without distorting track/slide math */
+    /* Android / Mobile Landscape: simple carousel of cards, wrapped titles, fixed-height images & no end gap */
     @media (orientation: landscape) and (max-width: 1199.98px) {
       .embla,
       .embla .embla__viewport {
@@ -39,6 +42,7 @@
         height: auto !important;
         align-self: flex-start !important;
         box-sizing: border-box !important;
+        min-width: 0 !important;
       }
 
       .embla .item,
@@ -46,20 +50,23 @@
       .embla .card-wrapper,
       .embla .card,
       .embla .card-box,
-      .embla .item-content,
-      .embla .item-img,
-      .embla .image-wrapper,
-      .embla .slider-image {
+      .embla .item-content {
         height: auto !important;
         min-height: 0 !important;
+        min-width: 0 !important;
       }
 
+      /* Lock image wrapper & image height so wrapping titles never stretch the image above */
       .embla .item-img,
       .embla .image-wrapper,
       .embla .slider-image {
+        height: 160px !important;
+        min-height: 160px !important;
+        max-height: 160px !important;
         margin-bottom: 0.45rem !important;
         padding-bottom: 0 !important;
         overflow: hidden !important;
+        flex: 0 0 auto !important;
       }
 
       .embla .item-img img,
@@ -68,6 +75,7 @@
       .embla img {
         width: 100% !important;
         height: 160px !important;
+        min-height: 160px !important;
         max-height: 160px !important;
         object-fit: cover !important;
         display: block !important;
@@ -92,8 +100,11 @@
         margin-top: 0 !important;
         margin-bottom: 0.3rem !important;
         white-space: normal !important;
-        overflow-wrap: anywhere !important;
+        overflow-wrap: break-word !important;
+        word-wrap: break-word !important;
         word-break: break-word !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
       }
 
       .embla .mbr-text,
@@ -105,6 +116,7 @@
         margin-bottom: 0.35rem !important;
         white-space: normal !important;
         overflow-wrap: break-word !important;
+        min-width: 0 !important;
       }
 
       .embla .mbr-section-btn,
