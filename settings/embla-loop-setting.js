@@ -3,7 +3,6 @@
   if (window.location.pathname.startsWith("/app/")) return;
 
   var syncTimer = null;
-  var settleTimer = null;
   var capturedApis = [];
 
   function hookEmblaConstructor() {
@@ -17,7 +16,7 @@
       var mergedOptions = options;
       if (mergedOptions && mergedOptions.loop) {
         mergedOptions = Object.assign({}, mergedOptions, {
-          align: mergedOptions.align || "center",
+          align: "center",
           containScroll: ""
         });
       }
@@ -44,9 +43,6 @@
   function syncSingleApi(api) {
     if (!api || typeof api.reInit !== "function") return;
     api.reInit({ align: "center", containScroll: "" });
-    if (typeof api.selectedScrollSnap === "function" && typeof api.scrollTo === "function") {
-      api.scrollTo(api.selectedScrollSnap(), true);
-    }
   }
 
   function patchAndReInitEmbla() {
@@ -72,29 +68,18 @@
 
   function scheduleSync() {
     clearTimeout(syncTimer);
-    clearTimeout(settleTimer);
     syncTimer = setTimeout(function () {
-      window.requestAnimationFrame(function () {
-        patchAndReInitEmbla();
-        settleTimer = setTimeout(patchAndReInitEmbla, 250);
-      });
-    }, 150);
+      window.requestAnimationFrame(patchAndReInitEmbla);
+    }, 200);
   }
 
   hookEmblaConstructor();
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", scheduleSync);
-  } else {
-    scheduleSync();
-  }
-
   window.addEventListener("rorabina:zoom-applied", scheduleSync);
   window.addEventListener("load", function () {
-    scheduleSync();
-    setTimeout(scheduleSync, 450);
+    setTimeout(scheduleSync, 350);
   });
   window.addEventListener("orientationchange", function () {
-    setTimeout(scheduleSync, 220);
+    setTimeout(scheduleSync, 250);
   });
 })();
