@@ -1,7 +1,8 @@
-// Standalone Setting: Desktop viewport in landscape without inflating narrow phone layouts
+// Standalone Setting: 1280px desktop viewport on wide landscape screens, compact smaller scale on narrow phones
 (function applyDesktopViewSetting() {
   if (window.location.pathname.startsWith('/app/')) return;
 
+  const DESKTOP_VIEWPORT = 'width=1280, initial-scale=1.0, shrink-to-fit=no';
   const STYLE_ID = 'desktop-view-setting-style';
   const landscapeQuery = window.matchMedia('(orientation: landscape) and (max-width: 1199.98px)');
 
@@ -13,19 +14,17 @@
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
-      html[data-rorabina-desktop-view="true"] {
+      /* Wide landscape (tablets / Nest Hub Max): use 1280px desktop viewport at 1x zoom */
+      html[data-rorabina-desktop-mode="wide-desktop"] {
         zoom: 1 !important;
+      }
+
+      /* Narrow phone landscape (< 900px): keep normal viewport width and shrink zoom so elements look smaller */
+      html[data-rorabina-desktop-mode="compact-phone"] {
+        zoom: 0.6 !important;
       }
     `;
     (document.body || document.head).appendChild(style);
-  }
-
-  function getLandscapeViewport() {
-    // Wider screens (tablets/Nest Hub) handle 1280px cleanly; narrow phones use a tighter desktop width
-    const isWideLandscape = window.innerWidth >= 900 || window.screen.width >= 900;
-    return isWideLandscape
-      ? 'width=1280, initial-scale=1.0, shrink-to-fit=no'
-      : 'width=1024, initial-scale=1.0, shrink-to-fit=no';
   }
 
   function syncViewport() {
@@ -40,17 +39,22 @@
 
     ensureOverrideStyle();
 
-    const isLandscapeMobile = landscapeQuery.matches;
-    const targetContent = isLandscapeMobile ? getLandscapeViewport() : originalViewport;
+    const isLandscape = landscapeQuery.matches;
+    const isWideLandscape = isLandscape && (window.innerWidth >= 900 || window.screen.width >= 900);
+
+    const mode = !isLandscape
+      ? 'portrait'
+      : isWideLandscape
+        ? 'wide-desktop'
+        : 'compact-phone';
+
+    const targetContent = isWideLandscape ? DESKTOP_VIEWPORT : originalViewport;
 
     if (meta.getAttribute('content') !== targetContent) {
       meta.setAttribute('content', targetContent);
     }
 
-    document.documentElement.setAttribute(
-      'data-rorabina-desktop-view',
-      isLandscapeMobile ? 'true' : 'false'
-    );
+    document.documentElement.setAttribute('data-rorabina-desktop-mode', mode);
 
     clearTimeout(settleTimer);
     settleTimer = setTimeout(() => {
