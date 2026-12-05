@@ -42,12 +42,20 @@
       min-height: 125vh !important;
     }
 
-    /* Keep #features017-jm Embla carousel container aligned cleanly under CSS zoom */
-    section#features017-jm,
+    /* Keep #features017-jm Embla carousel centered and balanced across narrow & zoomed viewports */
+    section#features017-jm {
+      overflow-x: clip !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
     section#features017-jm .container,
     section#features017-jm .container-fluid,
     section#features017-jm .embla {
+      width: 100% !important;
       max-width: 100% !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
       box-sizing: border-box !important;
     }
 
@@ -204,11 +212,21 @@
     }
   `;
 
+  function syncEmblaCarousel() {
+    const emblaEl = document.querySelector('#features017-jm .embla');
+    if (!emblaEl) return;
+    if (typeof window.EmblaCarousel === 'function') {
+      const api = window.EmblaCarousel.getInstance?.(emblaEl) || window.EmblaCarousel(emblaEl);
+      api?.reInit?.();
+    }
+  }
+
   function triggerCarouselLayoutSync() {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       requestAnimationFrame(() => {
         window.dispatchEvent(new UIEvent('resize', { bubbles: true, cancelable: false }));
+        syncEmblaCarousel();
       });
     }, 80);
   }
