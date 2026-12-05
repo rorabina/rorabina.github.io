@@ -6,7 +6,6 @@
   const STYLE_ID = 'zoom-setting-styles';
   const ZOOM_FACTOR = 0.8;
   const LANDSCAPE_ZOOM = 0.64;
-  let syncTimer = null;
 
   const cssText = `
     html {
@@ -40,6 +39,15 @@
     section.mbr-fullscreen:not(#slider03-hp):not(.slider3),
     .mbr-fullscreen:not(#slider03-hp):not(.slider3) {
       min-height: 125vh !important;
+    }
+
+    /* Counter-zoom #features017-jm to effective 1.0 scale so Embla's offsetWidth & getBoundingClientRect() match 1:1 */
+    section#features017-jm {
+      zoom: ${1 / ZOOM_FACTOR} !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: clip !important;
+      box-sizing: border-box !important;
     }
 
     /* Tablet & Desktop (>= 992px): keep hero display headings & timestamp blocks proportionate */
@@ -135,6 +143,10 @@
         zoom: ${LANDSCAPE_ZOOM} !important;
       }
 
+      section#features017-jm {
+        zoom: ${1 / LANDSCAPE_ZOOM} !important;
+      }
+
       section.mbr-fullscreen:not(#slider03-hp):not(.slider3),
       .mbr-fullscreen:not(#slider03-hp):not(.slider3) {
         min-height: 156.25vh !important;
@@ -153,16 +165,16 @@
     }
 
     /* Prevent Mobirise scroll-reveal / parallax under zoom: 0.8 from hiding lower section & footer contents */
-    section,
-    section .container,
-    section .container-fluid,
-    section .row,
-    section [class*="col-"],
-    section .card,
-    section .card-wrapper,
-    section .item,
-    section .item-wrapper,
-    section .content-wrap,
+    section:not(#features017-jm),
+    section:not(#features017-jm) .container,
+    section:not(#features017-jm) .container-fluid,
+    section:not(#features017-jm) .row,
+    section:not(#features017-jm) [class*="col-"],
+    section:not(#features017-jm) .card,
+    section:not(#features017-jm) .card-wrapper,
+    section:not(#features017-jm) .item,
+    section:not(#features017-jm) .item-wrapper,
+    section:not(#features017-jm) .content-wrap,
     section#features036-fq,
     section#features036-fq *,
     section#footer02-hr,
@@ -195,16 +207,6 @@
     }
   `;
 
-  function notifyZoomApplied() {
-    clearTimeout(syncTimer);
-    syncTimer = setTimeout(() => {
-      requestAnimationFrame(() => {
-        window.dispatchEvent(new UIEvent('resize', { bubbles: true, cancelable: false }));
-        window.dispatchEvent(new CustomEvent('rorabina:zoom-applied'));
-      });
-    }, 120);
-  }
-
   function resetMobileViewportScale() {
     const viewportMeta = document.querySelector('meta[name="viewport"]');
     if (!viewportMeta) return;
@@ -229,33 +231,24 @@
   }
 
   mountStyleAtEnd();
-  notifyZoomApplied();
-
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      mountStyleAtEnd();
-      notifyZoomApplied();
-    });
+    document.addEventListener('DOMContentLoaded', mountStyleAtEnd);
   }
-
   window.addEventListener('load', () => {
     mountStyleAtEnd();
     resetMobileViewportScale();
-    notifyZoomApplied();
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 100);
   });
-
   window.addEventListener('pageshow', () => {
     mountStyleAtEnd();
     resetMobileViewportScale();
-    notifyZoomApplied();
   });
-
   window.addEventListener('orientationchange', () => {
     resetMobileViewportScale();
     setTimeout(() => {
       mountStyleAtEnd();
       resetMobileViewportScale();
-      notifyZoomApplied();
+      window.dispatchEvent(new Event('resize'));
     }, 150);
   });
 })();
