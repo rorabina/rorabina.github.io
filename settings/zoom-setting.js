@@ -42,25 +42,6 @@
       min-height: 125vh !important;
     }
 
-    /* Keep #features017-jm unclipped vertically under CSS zoom */
-    section#features017-jm,
-    section#features017-jm .position-relative,
-    section#features017-jm .container,
-    section#features017-jm .container-fluid,
-    section#features017-jm .embla,
-    section#features017-jm .embla__viewport,
-    section#features017-jm .embla__container,
-    section#features017-jm .embla__slide,
-    section#features017-jm .slider-image,
-    section#features017-jm .item,
-    section#features017-jm .item-wrapper,
-    section#features017-jm .card-wrapper {
-      height: auto !important;
-      max-height: none !important;
-      overflow-y: visible !important;
-      box-sizing: border-box !important;
-    }
-
     /* Tablet & Desktop (>= 992px): keep hero display headings & timestamp blocks proportionate */
     @media (min-width: 992px) and (max-width: 1366px) {
       section:not([class*="menu"]):not([class*="footer"]) h1,
@@ -172,16 +153,16 @@
     }
 
     /* Prevent Mobirise scroll-reveal / parallax under zoom: 0.8 from hiding lower section & footer contents */
-    section:not(#features017-jm),
-    section:not(#features017-jm) .container,
-    section:not(#features017-jm) .container-fluid,
-    section:not(#features017-jm) .row,
-    section:not(#features017-jm) [class*="col-"],
-    section:not(#features017-jm) .card,
-    section:not(#features017-jm) .card-wrapper,
-    section:not(#features017-jm) .item,
-    section:not(#features017-jm) .item-wrapper,
-    section:not(#features017-jm) .content-wrap,
+    section,
+    section .container,
+    section .container-fluid,
+    section .row,
+    section [class*="col-"],
+    section .card,
+    section .card-wrapper,
+    section .item,
+    section .item-wrapper,
+    section .content-wrap,
     section#features036-fq,
     section#features036-fq *,
     section#footer02-hr,
