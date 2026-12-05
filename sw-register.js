@@ -48,6 +48,7 @@ if ('serviceWorker' in navigator) {
     let swInstalled = false;
     let pendingUpdateReg = null;
     let isReloadingForUpdate = false;
+    let userDismissedProgress = false;
     let currentView = 'prompt'; // 'prompt' | 'update' | 'ready' | 'progress' | 'refresh'
 
     const normalizePath = (p) => {
@@ -198,10 +199,24 @@ if ('serviceWorker' in navigator) {
     function setDropdownOpen(open) {
       const wrapper = document.getElementById('split-download-wrapper');
       const btn = document.getElementById('split-download-toggle-btn');
+      const wasOpen = Boolean(wrapper?.classList.contains('is-open'));
       if (wrapper) wrapper.classList.toggle('is-open', Boolean(open));
       if (btn) btn.setAttribute('aria-expanded', String(Boolean(open)));
-      if (open) positionDropdown();
+      if (open) {
+        userDismissedProgress = false;
+        positionDropdown();
+      } else if (wasOpen && currentView === 'progress' && checkInterval) {
+        userDismissedProgress = true;
+      }
     }
+
+    document.addEventListener('click', (e) => {
+      const wrapper = document.getElementById('split-download-wrapper');
+      if (!wrapper || !wrapper.classList.contains('is-open')) return;
+      if (!wrapper.contains(e.target)) {
+        setDropdownOpen(false);
+      }
+    });
 
     function ensureStyles() {
       if (document.getElementById('pwa-cache-styles')) return;
@@ -231,6 +246,7 @@ if ('serviceWorker' in navigator) {
       if (isReloadingForUpdate) return;
       isReloadingForUpdate = true;
       currentView = 'ready';
+      userDismissedProgress = false;
       localStorage.setItem(FULLY_CACHED_KEY, 'true');
       if (bundleVersion) localStorage.setItem(CACHED_VERSION_KEY, bundleVersion);
       if (Object.keys(manifestFiles).length) {
@@ -346,6 +362,7 @@ if ('serviceWorker' in navigator) {
       syncUpdateBadge();
       syncDropdownCompactMode(false);
       currentView = 'refresh';
+      userDismissedProgress = false;
       const host = getHostContainer();
       host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-title">Update downloaded</div><div class="pwa-desc"><span>Refresh to apply the latest changes.</span></div><div class="pwa-btns"><button type="button" id="pwa-refresh-btn" class="pwa-btn">Refresh</button></div></div>`;
       host.querySelector('#pwa-refresh-btn')?.addEventListener('click', (e) => {
@@ -386,7 +403,7 @@ if ('serviceWorker' in navigator) {
       });
     }
 
-    function renderProgress(label, doneBytes, totalBytes, pct) {
+    function renderProgress(label, doneBytes, totalBytes, pct, forceOpen) {
       ensureStyles();
       syncDropdownCompactMode(false);
       currentView = 'progress';
@@ -397,7 +414,9 @@ if ('serviceWorker' in navigator) {
       const displayPct = hasKnownTotal ? pct : 100;
       const host = getHostContainer();
       host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-row"><span class="pwa-title">${label}</span><b>${displayPct}%</b></div><div class="pwa-track"><div class="pwa-fill" style="width:${displayPct}%"></div></div><div class="pwa-row pwa-sub"><span>${formatSize(safeDone)} / ${totalLabel}</span><span>${leftLabel}</span></div></div>`;
-      setDropdownOpen(true);
+      if (forceOpen || !userDismissedProgress) {
+        setDropdownOpen(true);
+      }
     }
 
     async function computeProgressSnapshot(isUpdate) {
@@ -419,11 +438,12 @@ if ('serviceWorker' in navigator) {
 
     function startMonitor(isUpdate, showProgressBox) {
       swInstalled = false;
+      userDismissedProgress = false;
       const label = isUpdate ? 'Downloading update...' : 'Saving for offline use...';
       const initialTotal = isUpdate ? deltaBytes : getStableTotalBytes();
       currentView = 'progress';
       if (showProgressBox) {
-        renderProgress(label, 0, initialTotal, 0);
+        renderProgress(label, 0, initialTotal, 0, true);
       }
       clearInterval(checkInterval);
       const tick = async () => {
@@ -434,7 +454,7 @@ if ('serviceWorker' in navigator) {
             return;
           }
           if (showProgressBox || currentView === 'progress') {
-            renderProgress(label, doneBytes, totalBytes, pct);
+            renderProgress(label, doneBytes, totalBytes, pct, false);
           }
         } catch (_) {}
       };
@@ -445,6 +465,7 @@ if ('serviceWorker' in navigator) {
     async function finishMonitor(isUpdate, explicitTotal) {
       clearInterval(checkInterval);
       checkInterval = null;
+      userDismissedProgress = false;
       await computeProgressSnapshot(isUpdate);
       localStorage.setItem(FULLY_CACHED_KEY, 'true');
       if (bundleVersion) localStorage.setItem(CACHED_VERSION_KEY, bundleVersion);
@@ -465,6 +486,7 @@ if ('serviceWorker' in navigator) {
 
     async function startDownloadFlow(isUpdate, silentSmallUpdate) {
       measuredSizes = {};
+      userDismissedProgress = false;
       await refreshManifestMeta();
       startMonitor(isUpdate, !silentSmallUpdate);
       const reg = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
@@ -488,6 +510,7 @@ if ('serviceWorker' in navigator) {
 
     window.rorabinaOfflineDialog = {
       onOpen: async () => {
+        userDismissedProgress = false;
         await refreshManifestMeta();
         syncUpdateBadge();
         if (currentView === 'refresh') {
@@ -495,7 +518,7 @@ if ('serviceWorker' in navigator) {
           return;
         }
         if (currentView === 'progress' && checkInterval) {
-          renderProgress('Downloading update...', 0, deltaBytes || getStableTotalBytes(), 0);
+          renderProgress('Downloading update...', 0, deltaBytes || getStableTotalBytes(), 0, true);
           return;
         }
         if (isInitialDownloadNeeded()) {
@@ -519,7 +542,7 @@ if ('serviceWorker' in navigator) {
         if (currentView === 'refresh') {
           renderUpdateCompletePrompt();
         } else if (currentView === 'progress' && checkInterval) {
-          renderProgress('Downloading update...', 0, deltaBytes || getStableTotalBytes(), 0);
+          renderProgress('Downloading update...', 0, deltaBytes || getStableTotalBytes(), 0, false);
         } else if (currentView === 'ready' || (!isInitialDownloadNeeded() && !hasAvailableUpdate())) {
           renderReadyState(false);
         } else if (currentView === 'update' && isLargeUpdate()) {
