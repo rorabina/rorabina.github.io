@@ -1499,7 +1499,6 @@ a {
   display: flex;
   justify-content: center;
   align-items: center;
-  display: none;
 }
 @media (max-width: 768px) {
   .cid-vCU1wnDEVk .embla__button {
