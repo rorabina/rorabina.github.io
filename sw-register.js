@@ -46,7 +46,7 @@ if ('serviceWorker' in navigator) {
     let isWarmingApp = false;
     let swInstalled = false;
     let pendingUpdateReg = null;
-    let currentView = 'prompt'; // 'prompt' | 'update' | 'ready' | 'progress'
+    let currentView = 'prompt'; // 'prompt' | 'update' | 'ready' | 'progress' | 'refresh'
 
     const normalizePath = (p) => {
       if (!p || p === '/') return '/index.html';
@@ -82,7 +82,6 @@ if ('serviceWorker' in navigator) {
       if (!prevKeys.length) {
         return { diffPaths, diffBytes: 0, hasPrevSnapshot: false };
       }
-
       for (const [path, newSizeNum] of Object.entries(currentFiles)) {
         const newSize = Number(newSizeNum) || 0;
         const hadPrev = Object.prototype.hasOwnProperty.call(prevFiles, path);
@@ -92,13 +91,11 @@ if ('serviceWorker' in navigator) {
           diffBytes += newSize;
         }
       }
-
       for (const oldPath of prevKeys) {
         if (!Object.prototype.hasOwnProperty.call(currentFiles, oldPath)) {
           diffPaths.add(oldPath);
         }
       }
-
       return { diffPaths, diffBytes, hasPrevSnapshot: true };
     }
 
@@ -116,7 +113,6 @@ if ('serviceWorker' in navigator) {
           totalCount = Object.keys(manifestFiles).length;
           const sum = Object.values(manifestFiles).reduce((a, b) => a + b, 0);
           manifestTotalBytes = Math.max(Number(data?.totalBytes) || 0, sum, 0);
-
           previousManifestFiles = loadSavedManifestFiles();
           const diff = computeManifestDiff(manifestFiles, previousManifestFiles);
           changedFilePaths = diff.diffPaths;
@@ -310,6 +306,20 @@ if ('serviceWorker' in navigator) {
       }
     }
 
+    function renderUpdateCompletePrompt() {
+      ensureStyles();
+      syncUpdateBadge();
+      syncDropdownCompactMode(false);
+      currentView = 'refresh';
+      const host = getHostContainer();
+      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-title">Update downloaded</div><div class="pwa-desc"><span>Refresh to apply the latest changes.</span></div><div class="pwa-btns"><button type="button" id="pwa-refresh-btn" class="pwa-btn">Refresh</button></div></div>`;
+      host.querySelector('#pwa-refresh-btn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        window.location.reload();
+      });
+      setDropdownOpen(true);
+    }
+
     function renderChoiceDialog(isUpdate) {
       ensureStyles();
       syncUpdateBadge();
@@ -318,13 +328,9 @@ if ('serviceWorker' in navigator) {
       const total = isUpdate ? deltaBytes : getStableTotalBytes();
       const sizePill = total > 0 ? `<span class="pwa-pill">${formatSize(total)}</span>` : '';
       const title = isUpdate ? 'Update Offline Cache?' : 'Download for Offline Use?';
-      const body = isUpdate
-        ? `<span>Update size</span>${sizePill}`
-        : `<span>Offline bundle size</span>${sizePill}`;
-
+      const body = isUpdate ? `<span>Update size</span>${sizePill}` : `<span>Offline bundle size</span>${sizePill}`;
       const host = getHostContainer();
       host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-title">${title}</div><div class="pwa-desc">${body}</div><div class="pwa-btns"><button type="button" class="pwa-btn pwa-no">No</button><button type="button" class="pwa-btn pwa-yes">Yes</button></div></div>`;
-
       host.querySelector('.pwa-no').addEventListener('click', (e) => {
         e.stopPropagation();
         if (!isUpdate) {
@@ -333,7 +339,6 @@ if ('serviceWorker' in navigator) {
         syncUpdateBadge();
         setDropdownOpen(false);
       });
-
       host.querySelector('.pwa-yes').addEventListener('click', async (e) => {
         e.stopPropagation();
         if (!isUpdate) {
@@ -355,9 +360,9 @@ if ('serviceWorker' in navigator) {
       const totalLabel = hasKnownTotal ? formatSize(totalBytes) : '1 KB';
       const leftLabel = hasKnownTotal ? `${formatSize(Math.max(0, totalBytes - safeDone))} left` : '0 KB left';
       const displayPct = hasKnownTotal ? pct : 100;
-
       const host = getHostContainer();
       host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-row"><span class="pwa-title">${label}</span><b>${displayPct}%</b></div><div class="pwa-track"><div class="pwa-fill" style="width:${displayPct}%"></div></div><div class="pwa-row pwa-sub"><span>${formatSize(safeDone)} / ${totalLabel}</span><span>${leftLabel}</span></div></div>`;
+      setDropdownOpen(true);
     }
 
     async function computeProgressSnapshot(isUpdate) {
@@ -381,6 +386,7 @@ if ('serviceWorker' in navigator) {
       swInstalled = false;
       const label = isUpdate ? 'Downloading update...' : 'Saving for offline use...';
       const initialTotal = isUpdate ? deltaBytes : getStableTotalBytes();
+      currentView = 'progress';
       if (showProgressBox) {
         renderProgress(label, 0, initialTotal, 0);
       }
@@ -392,7 +398,7 @@ if ('serviceWorker' in navigator) {
             await finishMonitor(isUpdate, totalBytes);
             return;
           }
-          if (showProgressBox) {
+          if (showProgressBox || currentView === 'progress') {
             renderProgress(label, doneBytes, totalBytes, pct);
           }
         } catch (_) {}
@@ -403,6 +409,7 @@ if ('serviceWorker' in navigator) {
 
     async function finishMonitor(isUpdate, explicitTotal) {
       clearInterval(checkInterval);
+      checkInterval = null;
       await computeProgressSnapshot(isUpdate);
       localStorage.setItem(FULLY_CACHED_KEY, 'true');
       if (bundleVersion) localStorage.setItem(CACHED_VERSION_KEY, bundleVersion);
@@ -413,12 +420,12 @@ if ('serviceWorker' in navigator) {
       deltaBytes = 0;
       pendingUpdateReg = null;
       syncUpdateBadge();
-
-      // Auto-show "Ready for offline use!" so it appears even if the dialog was closed mid-download
-      renderReadyState(true);
-      if (!isUpdate) {
-        setTimeout(() => setDropdownOpen(false), 1800);
+      if (isUpdate) {
+        renderUpdateCompletePrompt();
+        return;
       }
+      renderReadyState(true);
+      setTimeout(() => setDropdownOpen(false), 1800);
     }
 
     async function startDownloadFlow(isUpdate, silentSmallUpdate) {
@@ -448,34 +455,37 @@ if ('serviceWorker' in navigator) {
       onOpen: async () => {
         await refreshManifestMeta();
         syncUpdateBadge();
-        if (currentView === 'progress' && checkInterval) return;
-
+        if (currentView === 'refresh') {
+          renderUpdateCompletePrompt();
+          return;
+        }
+        if (currentView === 'progress' && checkInterval) {
+          renderProgress('Downloading update...', 0, deltaBytes || getStableTotalBytes(), 0);
+          return;
+        }
         if (isInitialDownloadNeeded()) {
           renderChoiceDialog(false);
           return;
         }
-
         if (hasAvailableUpdate()) {
           if (isLargeUpdate()) {
-            // 11 MB and up: show Yes/No confirmation with exact update size
             renderChoiceDialog(true);
           } else {
-            // <= 10 MB: no dialog box, start download immediately and auto-show "Ready for offline use!"
-            setDropdownOpen(false);
-            if (pendingUpdateReg?.waiting) {
-              pendingUpdateReg.waiting.postMessage({ type: 'SKIP_WAITING' });
-            }
-            await startDownloadFlow(true, true);
+            currentView = 'progress';
+            await startDownloadFlow(true, false);
           }
           return;
         }
-
         renderReadyState(false);
       },
       bindHost: () => {
         ensureStyles();
         syncUpdateBadge();
-        if (currentView === 'ready' || (!isInitialDownloadNeeded() && !hasAvailableUpdate())) {
+        if (currentView === 'refresh') {
+          renderUpdateCompletePrompt();
+        } else if (currentView === 'progress' && checkInterval) {
+          renderProgress('Downloading update...', 0, deltaBytes || getStableTotalBytes(), 0);
+        } else if (currentView === 'ready' || (!isInitialDownloadNeeded() && !hasAvailableUpdate())) {
           renderReadyState(false);
         } else if (currentView === 'update' && isLargeUpdate()) {
           renderChoiceDialog(true);
@@ -486,11 +496,9 @@ if ('serviceWorker' in navigator) {
     };
 
     await refreshManifestMeta();
-
     const existingReg = await navigator.serviceWorker.getRegistration();
     pendingUpdateReg = existingReg || null;
     const isAlreadyCached = !isInitialDownloadNeeded();
-
     if (isAlreadyCached) {
       if (bundleVersion && !localStorage.getItem(CACHED_VERSION_KEY)) {
         localStorage.setItem(CACHED_VERSION_KEY, bundleVersion);
