@@ -1,8 +1,9 @@
-// Standalone Setting: Default carousel card appearance normally, scaled down in Android/mobile landscape
+// Standalone Setting: Default carousel card appearance normally, scaled & re-synced in Android/mobile landscape
 (function applyCarouselScaleSetting() {
   if (window.location.pathname.startsWith('/app/')) return;
 
   const STYLE_ID = 'carousel-scale-setting-styles';
+  const landscapeQuery = window.matchMedia('(orientation: landscape) and (max-width: 1199.98px)');
 
   const cssText = `
     /* Android / Mobile Landscape: scale down carousel cards & fit more side by side */
@@ -18,6 +19,7 @@
         max-width: 25% !important;
         height: auto !important;
         align-self: flex-start !important;
+        box-sizing: border-box !important;
       }
 
       .embla .item,
@@ -101,10 +103,69 @@
     (document.body || document.head).appendChild(style);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountStyle);
-  } else {
-    mountStyle();
+  function findEmblaApi(el) {
+    if (!el) return null;
+    if (el.emblaApi && typeof el.emblaApi.reInit === 'function') return el.emblaApi;
+    if (el._embla && typeof el._embla.reInit === 'function') return el._embla;
+    if (el.__embla && typeof el.__embla.reInit === 'function') return el.__embla;
+    for (const key of Object.keys(el)) {
+      const val = el[key];
+      if (val && typeof val === 'object' && typeof val.reInit === 'function' && typeof val.scrollTo === 'function') {
+        return val;
+      }
+    }
+    return null;
   }
-  window.addEventListener('load', mountStyle);
+
+  function syncEmblaCarousels() {
+    document.querySelectorAll('.embla').forEach((el) => {
+      const api = findEmblaApi(el);
+      if (api) {
+        api.reInit();
+      }
+    });
+  }
+
+  let syncTimer = null;
+  function scheduleSync(delay = 220) {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => {
+      window.requestAnimationFrame(() => {
+        syncEmblaCarousels();
+        window.dispatchEvent(new UIEvent('resize', { bubbles: true, cancelable: false }));
+      });
+    }, delay);
+  }
+
+  function onReady() {
+    mountStyle();
+    scheduleSync(120);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onReady);
+  } else {
+    onReady();
+  }
+
+  window.addEventListener('load', () => {
+    mountStyle();
+    scheduleSync(250);
+    setTimeout(syncEmblaCarousels, 700);
+  });
+
+  window.addEventListener('pageshow', () => {
+    mountStyle();
+    scheduleSync(250);
+  });
+
+  window.addEventListener('orientationchange', () => {
+    scheduleSync(250);
+  });
+
+  if (typeof landscapeQuery.addEventListener === 'function') {
+    landscapeQuery.addEventListener('change', () => scheduleSync(220));
+  } else if (typeof landscapeQuery.addListener === 'function') {
+    landscapeQuery.addListener(() => scheduleSync(220));
+  }
 })();
