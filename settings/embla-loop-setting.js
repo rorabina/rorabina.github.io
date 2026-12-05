@@ -37,6 +37,14 @@
     window.EmblaCarousel = WrappedEmblaCarousel;
   }
 
+  function syncSingleApi(api) {
+    if (!api || typeof api.reInit !== "function") return;
+    api.reInit({ containScroll: "" });
+    if (typeof api.selectedScrollSnap === "function" && typeof api.scrollTo === "function") {
+      api.scrollTo(api.selectedScrollSnap(), true);
+    }
+  }
+
   function patchAndReInitEmbla() {
     hookEmblaConstructor();
 
@@ -45,9 +53,7 @@
     }
 
     capturedApis.forEach(function (api) {
-      if (api && typeof api.reInit === "function") {
-        api.reInit({ containScroll: "" });
-      }
+      syncSingleApi(api);
     });
 
     document.querySelectorAll(".mbr-embla .embla").forEach(function (emblaRoot) {
@@ -64,9 +70,7 @@
           window.EmblaCarousel.getInstance(viewport)) ||
         (viewport && viewport.__emblaApi);
 
-      if (api && typeof api.reInit === "function") {
-        api.reInit({ containScroll: "" });
-      }
+      syncSingleApi(api);
     });
   }
 
