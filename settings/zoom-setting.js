@@ -41,7 +41,7 @@
       min-height: 125vh !important;
     }
 
-    /* Match visual scale on #features017-jm without breaking Embla layout alignment */
+    /* Keep #features017-jm at zoom: 1 so Embla layout math stays clean while matching visual scale */
     section#features017-jm {
       zoom: 1 !important;
       width: 100% !important;
