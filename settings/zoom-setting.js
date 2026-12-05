@@ -41,13 +41,20 @@
       min-height: 125vh !important;
     }
 
-    /* Counter-zoom #features017-jm to effective 1.0 scale so Embla's offsetWidth & getBoundingClientRect() match 1:1 */
+    /* Match visual scale on #features017-jm without breaking Embla layout alignment */
     section#features017-jm {
-      zoom: ${1 / ZOOM_FACTOR} !important;
+      zoom: 1 !important;
       width: 100% !important;
       max-width: 100% !important;
       overflow-x: clip !important;
       box-sizing: border-box !important;
+    }
+
+    section#features017-jm > .position-relative {
+      transform: scale(${ZOOM_FACTOR}) !important;
+      transform-origin: top center !important;
+      width: ${100 / ZOOM_FACTOR}% !important;
+      margin-left: ${(100 - 100 / ZOOM_FACTOR) / 2}% !important;
     }
 
     /* Tablet & Desktop (>= 992px): keep hero display headings & timestamp blocks proportionate */
@@ -143,8 +150,11 @@
         zoom: ${LANDSCAPE_ZOOM} !important;
       }
 
-      section#features017-jm {
-        zoom: ${1 / LANDSCAPE_ZOOM} !important;
+      section#features017-jm > .position-relative {
+        transform: scale(${LANDSCAPE_ZOOM / ZOOM_FACTOR}) !important;
+        transform-origin: top center !important;
+        width: ${100 / (LANDSCAPE_ZOOM / ZOOM_FACTOR)}% !important;
+        margin-left: ${(100 - 100 / (LANDSCAPE_ZOOM / ZOOM_FACTOR)) / 2}% !important;
       }
 
       section.mbr-fullscreen:not(#slider03-hp):not(.slider3),
@@ -207,6 +217,21 @@
     }
   `;
 
+  function syncScaledCarouselHeight() {
+    const inner = document.querySelector('#features017-jm > .position-relative');
+    const sec = document.getElementById('features017-jm');
+    if (!inner || !sec) return;
+    inner.style.removeProperty('margin-bottom');
+    const rect = inner.getBoundingClientRect();
+    const unscaledHeight = inner.offsetHeight;
+    if (unscaledHeight > 0 && rect.height > 0) {
+      const diff = rect.height - unscaledHeight;
+      if (diff < 0) {
+        inner.style.setProperty('margin-bottom', `${Math.round(diff)}px`, 'important');
+      }
+    }
+  }
+
   function resetMobileViewportScale() {
     const viewportMeta = document.querySelector('meta[name="viewport"]');
     if (!viewportMeta) return;
@@ -228,6 +253,7 @@
     if (target && style.parentNode !== target) {
       target.appendChild(style);
     }
+    requestAnimationFrame(syncScaledCarouselHeight);
   }
 
   mountStyleAtEnd();
@@ -237,17 +263,22 @@
   window.addEventListener('load', () => {
     mountStyleAtEnd();
     resetMobileViewportScale();
-    setTimeout(() => window.dispatchEvent(new Event('resize')), 100);
+    setTimeout(() => {
+      syncScaledCarouselHeight();
+      window.dispatchEvent(new Event('resize'));
+    }, 100);
   });
   window.addEventListener('pageshow', () => {
     mountStyleAtEnd();
     resetMobileViewportScale();
   });
+  window.addEventListener('resize', syncScaledCarouselHeight);
   window.addEventListener('orientationchange', () => {
     resetMobileViewportScale();
     setTimeout(() => {
       mountStyleAtEnd();
       resetMobileViewportScale();
+      syncScaledCarouselHeight();
       window.dispatchEvent(new Event('resize'));
     }, 150);
   });
