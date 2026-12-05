@@ -42,7 +42,7 @@
       min-height: 125vh !important;
     }
 
-    /* Keep #features017-jm unclipped vertically and full-width under CSS zoom */
+    /* Keep #features017-jm unclipped vertically under CSS zoom */
     section#features017-jm,
     section#features017-jm .position-relative,
     section#features017-jm .container,
@@ -59,19 +59,6 @@
       max-height: none !important;
       overflow-y: visible !important;
       box-sizing: border-box !important;
-    }
-
-    section#features017-jm {
-      width: 100% !important;
-      max-width: 100% !important;
-      overflow-x: clip !important;
-    }
-
-    section#features017-jm .embla {
-      width: 100% !important;
-      max-width: 100% !important;
-      margin-left: auto !important;
-      margin-right: auto !important;
     }
 
     /* Tablet & Desktop (>= 992px): keep hero display headings & timestamp blocks proportionate */
