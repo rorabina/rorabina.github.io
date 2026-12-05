@@ -1,67 +1,73 @@
-// Standalone Setting: Equalized title/caption font sizes & compact landscape vertical spacing
+// Standalone Setting: Equal title/caption size & wide-screen-like compact carousel cards
 (function applyCarouselScaleSetting() {
   if (window.location.pathname.startsWith('/app/')) return;
 
   const STYLE_ID = 'carousel-scale-setting-styles';
 
   const cssText = `
-    /* Match card title font size to normal text/caption font size */
-    .embla .mbr-section-title,
+    /* Keep carousel row aligned like wide-screen without tall card stretch */
+    .embla .embla__container {
+      display: flex !important;
+      align-items: flex-start !important;
+    }
+
+    .embla .embla__slide {
+      height: auto !important;
+      align-self: flex-start !important;
+    }
+
+    .embla .item,
+    .embla .item-wrapper,
+    .embla .card-wrapper,
+    .embla .card,
+    .embla .card-box,
+    .embla .item-content {
+      height: auto !important;
+      min-height: 0 !important;
+      margin-bottom: 0 !important;
+    }
+
+    /* Match title font size & line-height to normal text/caption */
+    .embla h1,
     .embla h2,
     .embla h3,
+    .embla h4,
+    .embla h5,
+    .embla h6,
+    .embla .mbr-section-title,
+    .embla .card-title,
     .embla .mbr-text,
+    .embla .card-text,
     .embla p {
-      font-size: 1rem !important;
-      line-height: 1.45 !important;
+      font-size: 0.95rem !important;
+      line-height: 1.4 !important;
+    }
+
+    .embla .mbr-section-btn,
+    .embla .card-btn {
+      margin-top: 0.45rem !important;
+      margin-bottom: 0 !important;
     }
 
     .embla .mbr-section-btn .btn {
-      padding: 0.35rem 0.85rem !important;
-      font-size: 0.85rem !important;
+      padding: 0.32rem 0.75rem !important;
+      font-size: 0.82rem !important;
     }
 
-    /* Mobile / Android portrait tuning */
-    @media (max-width: 991.98px) {
-      .embla .mbr-section-title,
-      .embla h2,
-      .embla h3,
-      .embla .mbr-text,
-      .embla p {
-        font-size: 0.95rem !important;
-        line-height: 1.4 !important;
-      }
-
-      .embla .mbr-section-btn .btn {
-        padding: 0.32rem 0.75rem !important;
-        font-size: 0.8rem !important;
-      }
-    }
-
-    /* Android / Mobile Landscape: keep resized images & multi-card row, remove extra vertical gap */
+    /* Android / Mobile Landscape: compact wide-screen-like multi-card row & shorter cards */
     @media (orientation: landscape) and (max-width: 1199.98px) {
       .embla .embla__slide {
         flex: 0 0 25% !important;
         min-width: 25% !important;
         max-width: 25% !important;
-        height: auto !important;
-        align-self: flex-start !important;
       }
 
-      .embla .item,
-      .embla .item-wrapper,
-      .embla .card-wrapper,
       .embla .item-img,
       .embla .image-wrapper,
       .embla .slider-image {
         height: auto !important;
         min-height: 0 !important;
-        margin-bottom: 0 !important;
-      }
-
-      .embla .item-img,
-      .embla .image-wrapper,
-      .embla .slider-image {
-        margin-bottom: 0.45rem !important;
+        margin-bottom: 0.4rem !important;
         padding-bottom: 0 !important;
       }
 
@@ -70,21 +76,38 @@
       .embla .slider-image img,
       .embla img {
         width: 100% !important;
-        height: 135px !important;
-        max-height: 135px !important;
+        height: 120px !important;
+        max-height: 120px !important;
         object-fit: cover !important;
         display: block !important;
       }
 
-      .embla .mbr-section-title,
+      .embla .card-box,
+      .embla .item-content {
+        padding-top: 0.35rem !important;
+        padding-bottom: 0.45rem !important;
+      }
+
+      .embla h1,
       .embla h2,
       .embla h3,
+      .embla h4,
+      .embla h5,
+      .embla h6,
+      .embla .mbr-section-title,
+      .embla .card-title,
       .embla .mbr-text,
+      .embla .card-text,
       .embla p {
-        font-size: 0.88rem !important;
-        line-height: 1.35 !important;
+        font-size: 0.85rem !important;
+        line-height: 1.32 !important;
         margin-top: 0 !important;
-        margin-bottom: 0.35rem !important;
+        margin-bottom: 0.3rem !important;
+      }
+
+      .embla .mbr-section-btn .btn {
+        padding: 0.25rem 0.65rem !important;
+        font-size: 0.75rem !important;
       }
     }
   `;
