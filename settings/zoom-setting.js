@@ -6,6 +6,7 @@
   const STYLE_ID = 'zoom-setting-styles';
   const ZOOM_FACTOR = 0.8;
   const LANDSCAPE_ZOOM = 0.64;
+  let syncTimer = null;
 
   const cssText = `
     html {
@@ -41,7 +42,7 @@
       min-height: 125vh !important;
     }
 
-    /* Prevent bottom clipping on #features017-jm cards and slide wrappers */
+    /* Keep #features017-jm unclipped vertically and full-width under CSS zoom */
     section#features017-jm,
     section#features017-jm .position-relative,
     section#features017-jm .container,
@@ -61,7 +62,16 @@
     }
 
     section#features017-jm {
+      width: 100% !important;
+      max-width: 100% !important;
       overflow-x: clip !important;
+    }
+
+    section#features017-jm .embla {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
     }
 
     /* Tablet & Desktop (>= 992px): keep hero display headings & timestamp blocks proportionate */
@@ -217,6 +227,20 @@
     }
   `;
 
+  function syncCarouselAfterZoom() {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => {
+      requestAnimationFrame(() => {
+        window.dispatchEvent(new UIEvent('resize', { bubbles: true, cancelable: false }));
+        const emblaEl = document.querySelector('#features017-jm .embla');
+        if (emblaEl && typeof window.EmblaCarousel === 'function') {
+          const api = window.EmblaCarousel.getInstance?.(emblaEl);
+          api?.reInit?.();
+        }
+      });
+    }, 120);
+  }
+
   function resetMobileViewportScale() {
     const viewportMeta = document.querySelector('meta[name="viewport"]');
     if (!viewportMeta) return;
@@ -241,24 +265,33 @@
   }
 
   mountStyleAtEnd();
+  syncCarouselAfterZoom();
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountStyleAtEnd);
+    document.addEventListener('DOMContentLoaded', () => {
+      mountStyleAtEnd();
+      syncCarouselAfterZoom();
+    });
   }
+
   window.addEventListener('load', () => {
     mountStyleAtEnd();
     resetMobileViewportScale();
-    setTimeout(() => window.dispatchEvent(new Event('resize')), 100);
+    syncCarouselAfterZoom();
   });
+
   window.addEventListener('pageshow', () => {
     mountStyleAtEnd();
     resetMobileViewportScale();
+    syncCarouselAfterZoom();
   });
+
   window.addEventListener('orientationchange', () => {
     resetMobileViewportScale();
     setTimeout(() => {
       mountStyleAtEnd();
       resetMobileViewportScale();
-      window.dispatchEvent(new Event('resize'));
+      syncCarouselAfterZoom();
     }, 150);
   });
 })();
