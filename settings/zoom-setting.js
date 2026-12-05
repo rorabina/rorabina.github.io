@@ -1,10 +1,11 @@
-// Standalone Web Setting: 80% Zoom, Section Layout Preservation & Portrait-Matched Landscape Scale
+// Standalone Web Setting: 80% Zoom, Section Layout Preservation & Compact Desktop-Like Landscape Scale
 (function applyZoomSetting() {
   // Skip standalone web utilities under /app/ so full-screen clocks/tools stay 1:1
   if (window.location.pathname.startsWith('/app/')) return;
 
   const STYLE_ID = 'zoom-setting-styles';
   const ZOOM_FACTOR = 0.8;
+  const LANDSCAPE_ZOOM = 0.64;
 
   const cssText = `
     html {
@@ -109,8 +110,17 @@
       }
     }
 
-    /* Android/Mobile Landscape: preserve portrait element scale and arrange card rows 2-up */
+    /* Android/Mobile Landscape: compact desktop-like scale and 2-up card rows */
     @media (orientation: landscape) and (max-width: 1199.98px) {
+      html {
+        zoom: ${LANDSCAPE_ZOOM} !important;
+      }
+
+      section.mbr-fullscreen:not(#slider03-hp):not(.slider3),
+      .mbr-fullscreen:not(#slider03-hp):not(.slider3) {
+        min-height: 156.25vh !important;
+      }
+
       section#features036-fq .row {
         display: flex !important;
         flex-wrap: wrap !important;
