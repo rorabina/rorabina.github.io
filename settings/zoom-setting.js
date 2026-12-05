@@ -41,6 +41,24 @@
       min-height: 125vh !important;
     }
 
+    /* Tablet & Desktop (>= 992px): keep hero display headings & timestamp blocks proportionate */
+    @media (min-width: 992px) and (max-width: 1366px) {
+      section:not([class*="menu"]):not([class*="footer"]) h1,
+      section:not([class*="menu"]):not([class*="footer"]) .mbr-section-title {
+        font-size: clamp(2.1rem, 3.2vw, 3.25rem) !important;
+        line-height: 1.15 !important;
+      }
+
+      section:not([class*="menu"]):not([class*="footer"]) .display-7,
+      section:not([class*="menu"]):not([class*="footer"]) [id*="clock"],
+      section:not([class*="menu"]):not([class*="footer"]) [class*="clock"],
+      section:not([class*="menu"]):not([class*="footer"]) [id*="updated"],
+      section:not([class*="menu"]):not([class*="footer"]) [class*="updated"] {
+        font-size: 0.95rem !important;
+        line-height: 1.45 !important;
+      }
+    }
+
     /* Desktop (>= 992px) ONLY: Preserve uncropped background media & caption alignment on section#slider03-hp.slider3 */
     @media (min-width: 992px) {
       section#slider03-hp,
