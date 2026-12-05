@@ -42,26 +42,12 @@
       min-height: 125vh !important;
     }
 
-    /* Keep #features017-jm track and cards evenly aligned without empty track gaps */
+    /* Keep #features017-jm Embla carousel container aligned cleanly under CSS zoom */
     section#features017-jm,
     section#features017-jm .container,
-    section#features017-jm .container-fluid {
+    section#features017-jm .container-fluid,
+    section#features017-jm .embla {
       max-width: 100% !important;
-      box-sizing: border-box !important;
-    }
-
-    section#features017-jm .embla__viewport,
-    section#features017-jm .carousel-inner,
-    section#features017-jm .swiper-wrapper {
-      overflow: hidden !important;
-      box-sizing: border-box !important;
-    }
-
-    section#features017-jm .embla__slide,
-    section#features017-jm .swiper-slide,
-    section#features017-jm .item,
-    section#features017-jm .card-wrapper,
-    section#features017-jm .item-wrapper {
       box-sizing: border-box !important;
     }
 
