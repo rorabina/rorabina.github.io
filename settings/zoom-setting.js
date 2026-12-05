@@ -41,6 +41,27 @@
       min-height: 125vh !important;
     }
 
+    /* Keep #features017-jm carousel loop seamless under CSS zoom */
+    section#features017-jm,
+    section#features017-jm .carousel,
+    section#features017-jm .carousel-inner {
+      overflow: hidden !important;
+      max-width: 100% !important;
+    }
+
+    section#features017-jm .carousel-inner {
+      display: flex !important;
+      width: 100% !important;
+    }
+
+    section#features017-jm .carousel-item {
+      flex: 0 0 100% !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin-right: 0 !important;
+      box-sizing: border-box !important;
+    }
+
     /* Tablet & Desktop (>= 992px): keep hero display headings & timestamp blocks proportionate */
     @media (min-width: 992px) and (max-width: 1366px) {
       section:not([class*="menu"]):not([class*="footer"]) h1,
@@ -152,16 +173,16 @@
     }
 
     /* Prevent Mobirise scroll-reveal / parallax under zoom: 0.8 from hiding lower section & footer contents */
-    section,
-    section .container,
-    section .container-fluid,
-    section .row,
-    section [class*="col-"],
-    section .card,
-    section .card-wrapper,
-    section .item,
-    section .item-wrapper,
-    section .content-wrap,
+    section:not(#features017-jm),
+    section:not(#features017-jm) .container,
+    section:not(#features017-jm) .container-fluid,
+    section:not(#features017-jm) .row,
+    section:not(#features017-jm) [class*="col-"],
+    section:not(#features017-jm) .card,
+    section:not(#features017-jm) .card-wrapper,
+    section:not(#features017-jm) .item,
+    section:not(#features017-jm) .item-wrapper,
+    section:not(#features017-jm) .content-wrap,
     section#features036-fq,
     section#features036-fq *,
     section#footer02-hr,
@@ -194,6 +215,10 @@
     }
   `;
 
+  function notifyCarouselResize() {
+    window.dispatchEvent(new Event('resize'));
+  }
+
   function resetMobileViewportScale() {
     const viewportMeta = document.querySelector('meta[name="viewport"]');
     if (!viewportMeta) return;
@@ -218,22 +243,29 @@
   }
 
   mountStyleAtEnd();
+  notifyCarouselResize();
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountStyleAtEnd);
+    document.addEventListener('DOMContentLoaded', () => {
+      mountStyleAtEnd();
+      notifyCarouselResize();
+    });
   }
   window.addEventListener('load', () => {
     mountStyleAtEnd();
     resetMobileViewportScale();
+    setTimeout(notifyCarouselResize, 120);
   });
   window.addEventListener('pageshow', () => {
     mountStyleAtEnd();
     resetMobileViewportScale();
+    notifyCarouselResize();
   });
   window.addEventListener('orientationchange', () => {
     resetMobileViewportScale();
     setTimeout(() => {
       mountStyleAtEnd();
       resetMobileViewportScale();
+      notifyCarouselResize();
     }, 150);
   });
 })();
