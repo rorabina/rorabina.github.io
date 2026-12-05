@@ -2,7 +2,8 @@
  * Rorabina Precision Animated Header Setting
  * - Leaves Title 2 completely untouched at its Mobirise-configured position and default font size.
  * - Keeps horizontal alignment fixed and locks vertical top baseline so earlier lines never shift upward
- *   when a new line appears below them.
+ *   when a new line appears below them, nudged slightly above center.
+ * - Keeps the "Explore More" section heading centered across viewports.
  * - Preserves the Android portrait left-padding adjustment while keeping wide/landscape placement untouched.
  * - Moves the timestamp subtitle to the bottom of the hero box while keeping its right-side alignment
  *   aligned with the inner right text edge of the rightmost visible feature card ("Travelogues...").
@@ -11,7 +12,6 @@
  * - Preserves dynamic date/time content managed by external scripts.
  * - Granular word fade animation with full crossfade between sentence loops.
  */
-
 document.addEventListener("DOMContentLoaded", function () {
   // Strict homepage check
   const path = window.location.pathname;
@@ -56,6 +56,33 @@ document.addEventListener("DOMContentLoaded", function () {
     document.head.appendChild(style);
   }
 
+  function centerExploreMoreSection() {
+    const allSections = Array.from(document.querySelectorAll('section'));
+    const exploreHeading = allSections
+      .filter((sec) => sec !== heroSection)
+      .flatMap((sec) => Array.from(sec.querySelectorAll('h1, h2, h3, h4, .mbr-section-title')))
+      .find((el) => (el.textContent || '').trim().toLowerCase() === 'explore more');
+
+    if (!exploreHeading) return;
+    const exploreSection = exploreHeading.closest('section');
+    if (exploreSection) {
+      exploreSection.style.setProperty('margin-left', 'auto', 'important');
+      exploreSection.style.setProperty('margin-right', 'auto', 'important');
+    }
+
+    exploreHeading.style.setProperty('text-align', 'center', 'important');
+    exploreHeading.style.setProperty('margin-left', 'auto', 'important');
+    exploreHeading.style.setProperty('margin-right', 'auto', 'important');
+    exploreHeading.style.setProperty('width', '100%', 'important');
+
+    const headingWrapper = exploreHeading.closest('.col-12, .content-head, .mbr-section-head, [class*="col-"]');
+    if (headingWrapper && !headingWrapper.querySelector('.card, .item-wrapper')) {
+      headingWrapper.style.setProperty('margin-left', 'auto', 'important');
+      headingWrapper.style.setProperty('margin-right', 'auto', 'important');
+      headingWrapper.style.setProperty('text-align', 'center', 'important');
+    }
+  }
+
   function isAndroidPortrait() {
     return window.innerHeight > window.innerWidth && window.innerWidth <= 991.98;
   }
@@ -64,7 +91,6 @@ document.addEventListener("DOMContentLoaded", function () {
   function computeAlignedRightOffset(heroRect) {
     const zoomScale = parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1;
     const featuresSection = document.getElementById('features036-fq') || document.querySelector('section[class*="features036"]');
-
     if (featuresSection) {
       const paragraphs = Array.from(featuresSection.querySelectorAll('p, .mbr-text'));
       const travelogueP = paragraphs.find(p => p.textContent && p.textContent.includes('Travelogues uncovering hidden local'));
@@ -84,7 +110,6 @@ document.addEventListener("DOMContentLoaded", function () {
           const r = el.getBoundingClientRect();
           return r.width > 0 && r.right <= heroRect.right + 4 && r.left >= heroRect.left - 4;
         });
-
       if (visibleCards.length > 0) {
         const rightmostRight = Math.max(...visibleCards.map(el => el.getBoundingClientRect().right));
         const cssDelta = (heroRect.right - rightmostRight) / zoomScale;
@@ -106,11 +131,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // Compute upward offset so the PST / timestamp line clears the bottom nav bar
   function computeUpwardBottomOffset(heroRect) {
     const zoomScale = parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1;
-    const bottomBar =
-      document.getElementById('split-bottom-nav-bar') ||
-      document.getElementById('glass-bottom-nav-pill') ||
-      document.getElementById('rorabina-bottom-glass-bar');
-
+    const bottomBar = document.getElementById('split-bottom-nav-bar') || document.getElementById('glass-bottom-nav-pill') || document.getElementById('rorabina-bottom-glass-bar');
     if (bottomBar) {
       const barRect = bottomBar.getBoundingClientRect();
       if (barRect.height > 0) {
@@ -138,7 +159,6 @@ document.addEventListener("DOMContentLoaded", function () {
     document.body.style.setProperty('overflow-x', 'clip', 'important');
 
     const allElements = heroSection.querySelectorAll('*');
-
     allElements.forEach(el => {
       if (el.textContent && (el.textContent.includes('Site Last Updated') || el.textContent.includes('Rabina Standard Time'))) {
         if (!el.classList.contains('mbr-section-title') && !el.contains(headerElement) && !headerElement.contains(el)) {
@@ -201,11 +221,9 @@ document.addEventListener("DOMContentLoaded", function () {
     probe.style.width = `${headerElement.getBoundingClientRect().width / zoomScale}px`;
     probe.style.minHeight = '0';
     probe.style.height = 'auto';
-
     probe.innerHTML = full1;
     document.body.appendChild(probe);
     const h1 = probe.getBoundingClientRect().height / zoomScale;
-
     probe.innerHTML = full2;
     const h2 = probe.getBoundingClientRect().height / zoomScale;
     document.body.removeChild(probe);
@@ -217,9 +235,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const pRect = parentEl.getBoundingClientRect();
     const hRect = headerElement.getBoundingClientRect();
-
     if (lockedTopPx === null) {
-      lockedTopPx = Math.round((hRect.top - pRect.top) / zoomScale);
+      const baseTop = Math.round((hRect.top - pRect.top) / zoomScale);
+      const upwardNudge = portraitMode ? 24 : 38;
+      lockedTopPx = Math.max(12, baseTop - upwardNudge);
     }
 
     headerElement.style.setProperty('position', 'relative', 'important');
@@ -238,6 +257,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function syncHeroElements() {
     placeSubtitleAtBottom();
     lockVerticalBaseline();
+    centerExploreMoreSection();
   }
 
   function resyncHeroOnReturn() {
@@ -256,6 +276,7 @@ document.addEventListener("DOMContentLoaded", function () {
       resyncHeroOnReturn();
     }
   });
+
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', resyncHeroOnReturn);
     window.visualViewport.addEventListener('scroll', placeSubtitleAtBottom);
