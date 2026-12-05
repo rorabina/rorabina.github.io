@@ -25,7 +25,7 @@ window.__PWA_BUNDLE_BYTES__ = 0;
   window.addEventListener('pageshow', restorePage);
 })();
 
-// 2. Service Worker Opt-In, Tiered Update Flow (<=10 MB auto-run vs >=11 MB prompt), & Auto-Ready Popover
+// 2. Service Worker Opt-In, KB Background vs MB Progress Flow, & Refresh Prompt
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     const OPT_IN_KEY = 'pwa_offline_opt_in';
@@ -33,7 +33,7 @@ if ('serviceWorker' in navigator) {
     const CACHED_VERSION_KEY = 'pwa_cached_bundle_version';
     const CACHED_FILES_KEY = 'pwa_cached_manifest_files';
     const APP_CACHE_NAME = 'rorabina-web-utilities-app';
-    const LARGE_UPDATE_THRESHOLD_BYTES = 11 * 1024 * 1024; // 11 MB and up requires Yes/No prompt
+    const MB_BYTES = 1024 * 1024; // >= 1 MB shows live progress bar; < 1 MB (KBs) downloads in background
 
     let checkInterval = null;
     let manifestFiles = {};
@@ -48,7 +48,8 @@ if ('serviceWorker' in navigator) {
     let swInstalled = false;
     let pendingUpdateReg = null;
     let isReloadingForUpdate = false;
-    let userDismissedProgress = false;
+    let userDismissedPopover = false;
+    let pendingRefreshReady = false;
     let currentView = 'prompt'; // 'prompt' | 'update' | 'ready' | 'progress' | 'refresh'
 
     const normalizePath = (p) => {
@@ -136,6 +137,7 @@ if ('serviceWorker' in navigator) {
 
     function hasAvailableUpdate() {
       if (isInitialDownloadNeeded()) return false;
+      if (pendingRefreshReady) return true;
       const cachedVer = localStorage.getItem(CACHED_VERSION_KEY) || '';
       const hasVersionMismatch = Boolean(bundleVersion && cachedVer && cachedVer !== bundleVersion);
       if (hasVersionMismatch) return true;
@@ -143,8 +145,9 @@ if ('serviceWorker' in navigator) {
       return false;
     }
 
-    function isLargeUpdate() {
-      return hasAvailableUpdate() && deltaBytes >= LARGE_UPDATE_THRESHOLD_BYTES;
+    function isKbOnlyUpdate(bytes) {
+      const size = typeof bytes === 'number' ? bytes : deltaBytes;
+      return size > 0 && size < MB_BYTES;
     }
 
     function shouldShowBadge() {
@@ -196,17 +199,22 @@ if ('serviceWorker' in navigator) {
       return fallback;
     }
 
-    function setDropdownOpen(open) {
+    function isDropdownCurrentlyOpen() {
+      const wrapper = document.getElementById('split-download-wrapper');
+      return Boolean(wrapper?.classList.contains('is-open'));
+    }
+
+    function setDropdownOpen(open, byUserAction) {
       const wrapper = document.getElementById('split-download-wrapper');
       const btn = document.getElementById('split-download-toggle-btn');
-      const wasOpen = Boolean(wrapper?.classList.contains('is-open'));
+      const wasOpen = isDropdownCurrentlyOpen();
       if (wrapper) wrapper.classList.toggle('is-open', Boolean(open));
       if (btn) btn.setAttribute('aria-expanded', String(Boolean(open)));
       if (open) {
-        userDismissedProgress = false;
+        userDismissedPopover = false;
         positionDropdown();
-      } else if (wasOpen && currentView === 'progress' && checkInterval) {
-        userDismissedProgress = true;
+      } else if (wasOpen && byUserAction) {
+        userDismissedPopover = true;
       }
     }
 
@@ -214,7 +222,7 @@ if ('serviceWorker' in navigator) {
       const wrapper = document.getElementById('split-download-wrapper');
       if (!wrapper || !wrapper.classList.contains('is-open')) return;
       if (!wrapper.contains(e.target)) {
-        setDropdownOpen(false);
+        setDropdownOpen(false, true);
       }
     });
 
@@ -245,8 +253,9 @@ if ('serviceWorker' in navigator) {
     async function activateWaitingWorkerAndReload() {
       if (isReloadingForUpdate) return;
       isReloadingForUpdate = true;
+      pendingRefreshReady = false;
+      userDismissedPopover = false;
       currentView = 'ready';
-      userDismissedProgress = false;
       localStorage.setItem(FULLY_CACHED_KEY, 'true');
       if (bundleVersion) localStorage.setItem(CACHED_VERSION_KEY, bundleVersion);
       if (Object.keys(manifestFiles).length) {
@@ -352,27 +361,29 @@ if ('serviceWorker' in navigator) {
       currentView = 'ready';
       const host = getHostContainer();
       host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-ready-text">Ready for offline use!</div></div>`;
-      if (autoShow) {
-        setDropdownOpen(true);
+      if (autoShow && !userDismissedPopover) {
+        setDropdownOpen(true, false);
       }
     }
 
-    function renderUpdateCompletePrompt() {
+    function renderUpdateCompletePrompt(autoShow) {
       ensureStyles();
+      pendingRefreshReady = true;
       syncUpdateBadge();
       syncDropdownCompactMode(false);
       currentView = 'refresh';
-      userDismissedProgress = false;
       const host = getHostContainer();
       host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-title">Update downloaded</div><div class="pwa-desc"><span>Refresh to apply the latest changes.</span></div><div class="pwa-btns"><button type="button" id="pwa-refresh-btn" class="pwa-btn">Refresh</button></div></div>`;
       host.querySelector('#pwa-refresh-btn')?.addEventListener('click', (e) => {
         e.stopPropagation();
         activateWaitingWorkerAndReload();
       });
-      setDropdownOpen(true);
+      if (autoShow && !userDismissedPopover) {
+        setDropdownOpen(true, false);
+      }
     }
 
-    function renderChoiceDialog(isUpdate) {
+    function renderChoiceDialog(isUpdate, autoShow) {
       ensureStyles();
       syncUpdateBadge();
       syncDropdownCompactMode(false);
@@ -389,7 +400,7 @@ if ('serviceWorker' in navigator) {
           localStorage.setItem(OPT_IN_KEY, 'no');
         }
         syncUpdateBadge();
-        setDropdownOpen(false);
+        setDropdownOpen(false, true);
       });
       host.querySelector('.pwa-yes').addEventListener('click', async (e) => {
         e.stopPropagation();
@@ -401,6 +412,9 @@ if ('serviceWorker' in navigator) {
         }
         await startDownloadFlow(isUpdate, false);
       });
+      if (autoShow && !userDismissedPopover) {
+        setDropdownOpen(true, false);
+      }
     }
 
     function renderProgress(label, doneBytes, totalBytes, pct, forceOpen) {
@@ -414,8 +428,11 @@ if ('serviceWorker' in navigator) {
       const displayPct = hasKnownTotal ? pct : 100;
       const host = getHostContainer();
       host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-row"><span class="pwa-title">${label}</span><b>${displayPct}%</b></div><div class="pwa-track"><div class="pwa-fill" style="width:${displayPct}%"></div></div><div class="pwa-row pwa-sub"><span>${formatSize(safeDone)} / ${totalLabel}</span><span>${leftLabel}</span></div></div>`;
-      if (forceOpen || !userDismissedProgress) {
-        setDropdownOpen(true);
+      if (forceOpen) {
+        userDismissedPopover = false;
+        setDropdownOpen(true, false);
+      } else if (!userDismissedPopover && isDropdownCurrentlyOpen()) {
+        setDropdownOpen(true, false);
       }
     }
 
@@ -438,11 +455,10 @@ if ('serviceWorker' in navigator) {
 
     function startMonitor(isUpdate, showProgressBox) {
       swInstalled = false;
-      userDismissedProgress = false;
       const label = isUpdate ? 'Downloading update...' : 'Saving for offline use...';
       const initialTotal = isUpdate ? deltaBytes : getStableTotalBytes();
       currentView = 'progress';
-      if (showProgressBox) {
+      if (showProgressBox && !userDismissedPopover) {
         renderProgress(label, 0, initialTotal, 0, true);
       }
       clearInterval(checkInterval);
@@ -453,7 +469,7 @@ if ('serviceWorker' in navigator) {
             await finishMonitor(isUpdate, totalBytes);
             return;
           }
-          if (showProgressBox || currentView === 'progress') {
+          if (showProgressBox) {
             renderProgress(label, doneBytes, totalBytes, pct, false);
           }
         } catch (_) {}
@@ -465,35 +481,43 @@ if ('serviceWorker' in navigator) {
     async function finishMonitor(isUpdate, explicitTotal) {
       clearInterval(checkInterval);
       checkInterval = null;
-      userDismissedProgress = false;
       await computeProgressSnapshot(isUpdate);
       localStorage.setItem(FULLY_CACHED_KEY, 'true');
       if (bundleVersion) localStorage.setItem(CACHED_VERSION_KEY, bundleVersion);
       if (Object.keys(manifestFiles).length) {
         localStorage.setItem(CACHED_FILES_KEY, JSON.stringify(manifestFiles));
       }
+      const completedBytes = typeof explicitTotal === 'number' ? explicitTotal : deltaBytes;
       changedFilePaths = new Set();
       deltaBytes = 0;
-      syncUpdateBadge();
       if (isUpdate) {
-        renderUpdateCompletePrompt();
+        pendingRefreshReady = true;
+        syncUpdateBadge();
+        renderUpdateCompletePrompt(true);
         return;
       }
+      pendingRefreshReady = false;
       pendingUpdateReg = null;
+      syncUpdateBadge();
+      if (completedBytes < MB_BYTES) {
+        renderReadyState(false);
+        return;
+      }
       renderReadyState(true);
-      setTimeout(() => setDropdownOpen(false), 1800);
+      setTimeout(() => setDropdownOpen(false, false), 1800);
     }
 
-    async function startDownloadFlow(isUpdate, silentSmallUpdate) {
+    async function startDownloadFlow(isUpdate, silentBackground) {
       measuredSizes = {};
-      userDismissedProgress = false;
       await refreshManifestMeta();
-      startMonitor(isUpdate, !silentSmallUpdate);
+      const targetBytes = isUpdate ? deltaBytes : getStableTotalBytes();
+      const runInBackground = Boolean(silentBackground) || (isUpdate && isKbOnlyUpdate(targetBytes));
+      startMonitor(isUpdate, !runInBackground);
       const reg = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
       pendingUpdateReg = reg;
       const onInstalled = async () => {
         swInstalled = true;
-        if (!isWarmingApp) await finishMonitor(isUpdate, isUpdate ? deltaBytes : getStableTotalBytes());
+        if (!isWarmingApp) await finishMonitor(isUpdate, targetBytes);
       };
       if (reg.installing) {
         reg.installing.addEventListener('statechange', (e) => {
@@ -504,51 +528,55 @@ if ('serviceWorker' in navigator) {
       }
       await warmAppCache(isUpdate);
       if (swInstalled && !isWarmingApp) {
-        await finishMonitor(isUpdate, isUpdate ? deltaBytes : getStableTotalBytes());
+        await finishMonitor(isUpdate, targetBytes);
       }
     }
 
     window.rorabinaOfflineDialog = {
       onOpen: async () => {
-        userDismissedProgress = false;
+        userDismissedPopover = false;
         await refreshManifestMeta();
         syncUpdateBadge();
-        if (currentView === 'refresh') {
-          renderUpdateCompletePrompt();
+        if (pendingRefreshReady || currentView === 'refresh') {
+          renderUpdateCompletePrompt(true);
           return;
         }
         if (currentView === 'progress' && checkInterval) {
-          renderProgress('Downloading update...', 0, deltaBytes || getStableTotalBytes(), 0, true);
+          const total = deltaBytes || getStableTotalBytes();
+          if (isKbOnlyUpdate(total)) {
+            renderReadyState(true);
+            return;
+          }
+          renderProgress('Downloading update...', 0, total, 0, true);
           return;
         }
         if (isInitialDownloadNeeded()) {
-          renderChoiceDialog(false);
+          renderChoiceDialog(false, true);
           return;
         }
         if (hasAvailableUpdate()) {
-          if (isLargeUpdate()) {
-            renderChoiceDialog(true);
+          if (isKbOnlyUpdate(deltaBytes)) {
+            await startDownloadFlow(true, true);
           } else {
-            currentView = 'progress';
             await startDownloadFlow(true, false);
           }
           return;
         }
-        renderReadyState(false);
+        renderReadyState(true);
       },
       bindHost: () => {
         ensureStyles();
         syncUpdateBadge();
-        if (currentView === 'refresh') {
-          renderUpdateCompletePrompt();
-        } else if (currentView === 'progress' && checkInterval) {
+        if (pendingRefreshReady || currentView === 'refresh') {
+          renderUpdateCompletePrompt(false);
+        } else if (currentView === 'progress' && checkInterval && !isKbOnlyUpdate(deltaBytes)) {
           renderProgress('Downloading update...', 0, deltaBytes || getStableTotalBytes(), 0, false);
         } else if (currentView === 'ready' || (!isInitialDownloadNeeded() && !hasAvailableUpdate())) {
           renderReadyState(false);
-        } else if (currentView === 'update' && isLargeUpdate()) {
-          renderChoiceDialog(true);
+        } else if (currentView === 'update') {
+          renderChoiceDialog(true, false);
         } else {
-          renderChoiceDialog(false);
+          renderChoiceDialog(false, false);
         }
       }
     };
@@ -564,28 +592,34 @@ if ('serviceWorker' in navigator) {
       if (Object.keys(manifestFiles).length && !localStorage.getItem(CACHED_FILES_KEY)) {
         localStorage.setItem(CACHED_FILES_KEY, JSON.stringify(manifestFiles));
       }
+      if (hasAvailableUpdate()) {
+        pendingRefreshReady = false;
+        syncUpdateBadge();
+        if (isKbOnlyUpdate(deltaBytes)) {
+          await startDownloadFlow(true, true);
+        } else {
+          renderChoiceDialog(true, false);
+        }
+      } else {
+        renderReadyState(false);
+      }
       if (existingReg && navigator.onLine) {
-        existingReg.addEventListener('updatefound', () => {
+        existingReg.addEventListener('updatefound', async () => {
           pendingUpdateReg = existingReg;
+          await refreshManifestMeta();
           syncUpdateBadge();
-          if (isLargeUpdate()) {
-            renderChoiceDialog(true);
+          if (hasAvailableUpdate() && isKbOnlyUpdate(deltaBytes)) {
+            await startDownloadFlow(true, true);
           }
         });
         existingReg.update().catch(() => {});
-      }
-      syncUpdateBadge();
-      if (isLargeUpdate()) {
-        renderChoiceDialog(true);
-      } else {
-        renderReadyState(false);
       }
     } else if (localStorage.getItem(OPT_IN_KEY) === 'yes') {
       await startDownloadFlow(false, false);
     } else {
       if (existingReg) await existingReg.unregister();
       syncUpdateBadge();
-      renderChoiceDialog(false);
+      renderChoiceDialog(false, false);
     }
   });
 }
