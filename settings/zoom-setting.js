@@ -227,16 +227,12 @@
     }
   `;
 
-  function syncCarouselAfterZoom() {
+  function notifyZoomApplied() {
     clearTimeout(syncTimer);
     syncTimer = setTimeout(() => {
       requestAnimationFrame(() => {
         window.dispatchEvent(new UIEvent('resize', { bubbles: true, cancelable: false }));
-        const emblaEl = document.querySelector('#features017-jm .embla');
-        if (emblaEl && typeof window.EmblaCarousel === 'function') {
-          const api = window.EmblaCarousel.getInstance?.(emblaEl);
-          api?.reInit?.();
-        }
+        window.dispatchEvent(new CustomEvent('rorabina:zoom-applied'));
       });
     }, 120);
   }
@@ -265,25 +261,25 @@
   }
 
   mountStyleAtEnd();
-  syncCarouselAfterZoom();
+  notifyZoomApplied();
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       mountStyleAtEnd();
-      syncCarouselAfterZoom();
+      notifyZoomApplied();
     });
   }
 
   window.addEventListener('load', () => {
     mountStyleAtEnd();
     resetMobileViewportScale();
-    syncCarouselAfterZoom();
+    notifyZoomApplied();
   });
 
   window.addEventListener('pageshow', () => {
     mountStyleAtEnd();
     resetMobileViewportScale();
-    syncCarouselAfterZoom();
+    notifyZoomApplied();
   });
 
   window.addEventListener('orientationchange', () => {
@@ -291,7 +287,7 @@
     setTimeout(() => {
       mountStyleAtEnd();
       resetMobileViewportScale();
-      syncCarouselAfterZoom();
+      notifyZoomApplied();
     }, 150);
   });
 })();
