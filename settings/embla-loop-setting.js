@@ -1,4 +1,4 @@
-// Standalone Setting: Keep Embla loop slides unsnapped-trimmed & centered after refresh/zoom
+// Standalone Setting: Keep Embla loop slides unsnapped-trimmed & centered on initial load & after zoom/orientation changes
 (function applyEmblaLoopSetting() {
   if (window.location.pathname.startsWith("/app/")) return;
 
@@ -66,20 +66,33 @@
     });
   }
 
-  function scheduleSync() {
+  function scheduleSync(delay) {
+    var wait = typeof delay === "number" ? delay : 160;
     clearTimeout(syncTimer);
     syncTimer = setTimeout(function () {
       window.requestAnimationFrame(patchAndReInitEmbla);
-    }, 240);
+    }, wait);
   }
 
   hookEmblaConstructor();
 
-  window.addEventListener("rorabina:zoom-applied", scheduleSync);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      scheduleSync(80);
+    });
+  } else {
+    scheduleSync(80);
+  }
+
+  window.addEventListener("rorabina:zoom-applied", function () {
+    scheduleSync(120);
+  });
   window.addEventListener("load", function () {
-    setTimeout(scheduleSync, 400);
+    scheduleSync(250);
   });
   window.addEventListener("orientationchange", function () {
-    setTimeout(scheduleSync, 260);
+    setTimeout(function () {
+      scheduleSync(200);
+    }, 150);
   });
 })();
