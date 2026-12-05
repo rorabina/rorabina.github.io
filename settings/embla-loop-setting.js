@@ -43,6 +43,10 @@
   function syncSingleApi(api) {
     if (!api || typeof api.reInit !== "function") return;
     api.reInit({ align: "center", containScroll: "" });
+    if (typeof api.scrollTo === "function") {
+      var targetSnap = typeof api.selectedScrollSnap === "function" ? api.selectedScrollSnap() : 0;
+      api.scrollTo(targetSnap, true);
+    }
   }
 
   function patchAndReInitEmbla() {
@@ -67,7 +71,7 @@
   }
 
   function scheduleSync(delay) {
-    var wait = typeof delay === "number" ? delay : 160;
+    var wait = typeof delay === "number" ? delay : 180;
     clearTimeout(syncTimer);
     syncTimer = setTimeout(function () {
       window.requestAnimationFrame(patchAndReInitEmbla);
@@ -78,21 +82,21 @@
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () {
-      scheduleSync(80);
+      scheduleSync(120);
     });
   } else {
-    scheduleSync(80);
+    scheduleSync(120);
   }
 
   window.addEventListener("rorabina:zoom-applied", function () {
-    scheduleSync(120);
+    scheduleSync(180);
   });
   window.addEventListener("load", function () {
-    scheduleSync(250);
+    scheduleSync(350);
   });
   window.addEventListener("orientationchange", function () {
     setTimeout(function () {
-      scheduleSync(200);
-    }, 150);
+      scheduleSync(240);
+    }, 180);
   });
 })();
