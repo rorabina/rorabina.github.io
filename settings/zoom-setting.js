@@ -6,6 +6,7 @@
   const STYLE_ID = 'zoom-setting-styles';
   const ZOOM_FACTOR = 0.8;
   const LANDSCAPE_ZOOM = 0.64;
+  let resizeTimer = null;
 
   const cssText = `
     html {
@@ -39,27 +40,6 @@
     section.mbr-fullscreen:not(#slider03-hp):not(.slider3),
     .mbr-fullscreen:not(#slider03-hp):not(.slider3) {
       min-height: 125vh !important;
-    }
-
-    /* Keep #features017-jm carousel loop seamless under CSS zoom */
-    section#features017-jm,
-    section#features017-jm .carousel,
-    section#features017-jm .carousel-inner {
-      overflow: hidden !important;
-      max-width: 100% !important;
-    }
-
-    section#features017-jm .carousel-inner {
-      display: flex !important;
-      width: 100% !important;
-    }
-
-    section#features017-jm .carousel-item {
-      flex: 0 0 100% !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      margin-right: 0 !important;
-      box-sizing: border-box !important;
     }
 
     /* Tablet & Desktop (>= 992px): keep hero display headings & timestamp blocks proportionate */
@@ -215,8 +195,24 @@
     }
   `;
 
-  function notifyCarouselResize() {
-    window.dispatchEvent(new Event('resize'));
+  function triggerCarouselLayoutSync() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      requestAnimationFrame(() => {
+        window.dispatchEvent(new UIEvent('resize', { bubbles: true, cancelable: false }));
+      });
+    }, 80);
+  }
+
+  function observeCarouselResize() {
+    if (typeof ResizeObserver === 'undefined') return;
+    const target = document.getElementById('features017-jm') || document.documentElement;
+    if (!target || target.dataset.zoomResizeObserved === 'true') return;
+    target.dataset.zoomResizeObserved = 'true';
+    const ro = new ResizeObserver(() => {
+      triggerCarouselLayoutSync();
+    });
+    ro.observe(target);
   }
 
   function resetMobileViewportScale() {
@@ -240,32 +236,34 @@
     if (target && style.parentNode !== target) {
       target.appendChild(style);
     }
+    observeCarouselResize();
   }
 
   mountStyleAtEnd();
-  notifyCarouselResize();
+  triggerCarouselLayoutSync();
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       mountStyleAtEnd();
-      notifyCarouselResize();
+      triggerCarouselLayoutSync();
     });
   }
   window.addEventListener('load', () => {
     mountStyleAtEnd();
     resetMobileViewportScale();
-    setTimeout(notifyCarouselResize, 120);
+    triggerCarouselLayoutSync();
+    setTimeout(triggerCarouselLayoutSync, 350);
   });
   window.addEventListener('pageshow', () => {
     mountStyleAtEnd();
     resetMobileViewportScale();
-    notifyCarouselResize();
+    triggerCarouselLayoutSync();
   });
   window.addEventListener('orientationchange', () => {
     resetMobileViewportScale();
     setTimeout(() => {
       mountStyleAtEnd();
       resetMobileViewportScale();
-      notifyCarouselResize();
+      triggerCarouselLayoutSync();
     }, 150);
   });
 })();
