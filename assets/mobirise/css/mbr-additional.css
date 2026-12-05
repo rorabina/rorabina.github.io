@@ -1396,7 +1396,7 @@ a {
 }
 .cid-vCT7ZfqMwF {
   padding-top: 6rem;
-  padding-bottom: 6rem;
+  padding-bottom: 0rem;
   background-color: #edefeb;
 }
 .cid-vCT7ZfqMwF img,
@@ -1527,7 +1527,7 @@ a {
 }
 .cid-vBIfgmubTG {
   padding-top: 6rem;
-  padding-bottom: 0rem;
+  padding-bottom: 6rem;
   background-color: #edefeb;
 }
 .cid-vBIfgmubTG .mbr-fallback-image.disabled {
@@ -1579,7 +1579,7 @@ a {
   text-align: left;
 }
 .cid-vCq0DB8IXc {
-  padding-top: 8rem;
+  padding-top: 2rem;
   padding-bottom: 10rem;
   background-color: #edefeb;
 }
@@ -1635,6 +1635,7 @@ a {
 }
 .cid-vCq0DB8IXc .mbr-section-title {
   color: #000000;
+  text-align: center;
 }
 .cid-vCq0DB8IXc .item-title {
   text-align: left;
