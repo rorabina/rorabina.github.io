@@ -1,16 +1,11 @@
-// Standalone Setting: Compact inner typography & spacing for carousel cards without touching track alignment
+// Standalone Setting: Compact inner typography & buttons for carousel cards without card-wrapper padding
 (function applyCarouselScaleSetting() {
   if (window.location.pathname.startsWith('/app/')) return;
 
   const STYLE_ID = 'carousel-scale-setting-styles';
 
   const cssText = `
-    /* Keep outer carousel track & slide alignment untouched */
-    .embla .card-wrapper,
-    .embla .item-wrapper {
-      padding: 0.9rem 1rem !important;
-    }
-
+    /* Keep outer carousel track, slide alignment & card wrapper edges untouched */
     .embla .mbr-section-title,
     .embla h2,
     .embla h3 {
@@ -29,13 +24,8 @@
       font-size: 0.78rem !important;
     }
 
-    /* Slightly more compact inner card text on Android / mobile viewports */
+    /* Slightly more compact inner card text on mobile / Android viewports */
     @media (max-width: 991.98px) {
-      .embla .card-wrapper,
-      .embla .item-wrapper {
-        padding: 0.8rem 0.9rem !important;
-      }
-
       .embla .mbr-section-title,
       .embla h2,
       .embla h3 {
