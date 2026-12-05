@@ -3,6 +3,7 @@
   if (window.location.pathname.startsWith("/app/")) return;
 
   var syncTimer = null;
+  var settleTimer = null;
   var capturedApis = [];
 
   function hookEmblaConstructor() {
@@ -40,21 +41,12 @@
     window.EmblaCarousel = WrappedEmblaCarousel;
   }
 
-  function snapToCenteredSlide(api) {
-    if (!api) return;
-    window.requestAnimationFrame(function () {
-      var targetIndex =
-        typeof api.selectedScrollSnap === "function" ? api.selectedScrollSnap() : 0;
-      if (typeof api.scrollTo === "function") {
-        api.scrollTo(targetIndex, true);
-      }
-    });
-  }
-
   function syncSingleApi(api) {
     if (!api || typeof api.reInit !== "function") return;
-    api.reInit({ containScroll: "" });
-    snapToCenteredSlide(api);
+    api.reInit({ align: "center", containScroll: "" });
+    if (typeof api.selectedScrollSnap === "function" && typeof api.scrollTo === "function") {
+      api.scrollTo(api.selectedScrollSnap(), true);
+    }
   }
 
   function patchAndReInitEmbla() {
@@ -80,9 +72,13 @@
 
   function scheduleSync() {
     clearTimeout(syncTimer);
+    clearTimeout(settleTimer);
     syncTimer = setTimeout(function () {
-      window.requestAnimationFrame(patchAndReInitEmbla);
-    }, 180);
+      window.requestAnimationFrame(function () {
+        patchAndReInitEmbla();
+        settleTimer = setTimeout(patchAndReInitEmbla, 250);
+      });
+    }, 150);
   }
 
   hookEmblaConstructor();
@@ -96,7 +92,7 @@
   window.addEventListener("rorabina:zoom-applied", scheduleSync);
   window.addEventListener("load", function () {
     scheduleSync();
-    setTimeout(scheduleSync, 400);
+    setTimeout(scheduleSync, 450);
   });
   window.addEventListener("orientationchange", function () {
     setTimeout(scheduleSync, 220);
