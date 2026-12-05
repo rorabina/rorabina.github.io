@@ -11,8 +11,8 @@
   sizeStyle.textContent = `
     /* Desktop / Windows / Large Tablet (>= 992px) Vertical Thickness & Inner Sizing */
     #${TOP_BAR_ID} {
+      width: min(1280px, calc(100% - 48px)) !important;
       min-height: 78px !important;
-      min-width: min(320px, calc(100% - 48px)) !important;
       padding: 14px 28px !important;
       max-width: calc(100% - 48px) !important;
       box-sizing: border-box !important;
@@ -28,6 +28,7 @@
       max-width: none !important;
     }
     #${BOTTOM_BAR_ID} {
+      width: min(1280px, calc(100% - 48px)) !important;
       min-height: 78px !important;
       padding: 14px 28px !important;
       max-width: calc(100% - 48px) !important;
@@ -85,23 +86,22 @@
 
   function resolveDesktopBarWidth(nav) {
     const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
-    const maxAllowedWidth = Math.max(320, document.documentElement.clientWidth || window.innerWidth - 48);
+    const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+    const maxAllowedWidth = Math.max(320, viewportWidth - 48);
     const refContainer =
       document.querySelector('#features036-fq .container') ||
-      document.querySelector('#features036-fq .container-fluid') ||
-      document.querySelector('section:not([class*="menu"]):not([class*="footer"]):not(.display-7) .container') ||
-      document.querySelector('section:not([class*="menu"]):not([class*="footer"]):not(.display-7) .container-fluid');
+      document.querySelector('section:not([class*="menu"]):not([class*="footer"]):not(.display-7) .container');
     if (refContainer) {
       const rect = refContainer.getBoundingClientRect();
-      if (rect.width > 300) {
+      if (rect.width >= 480) {
         const clampedWidth = Math.min(rect.width, maxAllowedWidth);
         return `${Math.round(clampedWidth / zoom)}px`;
       }
     }
     const navContainer = nav ? nav.querySelector(':scope > .container, :scope > .container-fluid') : null;
     const navRect = navContainer ? navContainer.getBoundingClientRect() : null;
-    const fallbackWidth = navRect && navRect.width > 300 ? navRect.width : Math.min(1280, maxAllowedWidth);
-    return `${Math.round(Math.min(fallbackWidth, maxAllowedWidth) / zoom)}px`;
+    const candidateWidth = navRect && navRect.width >= 480 ? navRect.width : Math.min(1280, maxAllowedWidth);
+    return `${Math.round(Math.min(candidateWidth, maxAllowedWidth) / zoom)}px`;
   }
 
   function syncDesktopBarWidths() {
