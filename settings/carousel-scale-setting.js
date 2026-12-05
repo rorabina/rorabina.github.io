@@ -1,4 +1,4 @@
-// Standalone Setting: Equal title/caption size & wide-screen-like compact carousel cards
+// Standalone Setting: Equal title/caption size, wide-screen-like compact cards & bounded landscape container
 (function applyCarouselScaleSetting() {
   if (window.location.pathname.startsWith('/app/')) return;
 
@@ -52,6 +52,23 @@
     .embla .mbr-section-btn .btn {
       padding: 0.32rem 0.75rem !important;
       font-size: 0.82rem !important;
+    }
+
+    /* Android desktop-view modes (wide-desktop & compact-phone): keep carousel contained like desktop */
+    html[data-rorabina-desktop-mode="wide-desktop"] .embla,
+    html[data-rorabina-desktop-mode="compact-phone"] .embla {
+      width: 100% !important;
+      max-width: 1140px !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+
+    html[data-rorabina-desktop-mode="wide-desktop"] .embla__viewport,
+    html[data-rorabina-desktop-mode="compact-phone"] .embla__viewport {
+      width: 100% !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      overflow: hidden !important;
     }
 
     /* Android / Mobile Landscape: compact wide-screen-like multi-card row & shorter cards */
