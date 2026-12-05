@@ -1,4 +1,4 @@
-// Standalone Setting: Flicker-free landscape card scaling & matched site body font size
+// Standalone Setting: Portrait-like track stability in landscape, compact card styling & matched site body font size
 (function applyCarouselScaleSetting() {
   if (window.location.pathname.startsWith('/app/')) return;
 
@@ -19,7 +19,7 @@
       font-size: var(${FONT_VAR}, 1rem) !important;
     }
 
-    /* Android / Mobile Landscape: scale down carousel cards & fit more side by side */
+    /* Android / Mobile Landscape: compact card styling without distorting track/slide math */
     @media (orientation: landscape) and (max-width: 1199.98px) {
       .embla,
       .embla .embla__viewport {
@@ -33,9 +33,6 @@
       }
 
       .embla .embla__slide {
-        flex: 0 0 25% !important;
-        min-width: 25% !important;
-        max-width: 25% !important;
         height: auto !important;
         align-self: flex-start !important;
         box-sizing: border-box !important;
@@ -165,18 +162,18 @@
     burstTimers = [];
   }
 
-  function scheduleSync(delay = 200, withBurst = false) {
+  function scheduleSync(delay = 250, withBurst = false) {
     clearTimeout(syncTimer);
     syncTimer = setTimeout(() => {
       window.requestAnimationFrame(() => {
-        syncEmblaCarousels();
         window.dispatchEvent(new UIEvent('resize', { bubbles: true, cancelable: false }));
+        window.requestAnimationFrame(syncEmblaCarousels);
       });
     }, delay);
 
     if (withBurst) {
       clearBurst();
-      [500, 1100, 1800].forEach((ms) => {
+      [600, 1300, 2100].forEach((ms) => {
         burstTimers.push(
           setTimeout(() => {
             window.requestAnimationFrame(syncEmblaCarousels);
@@ -188,7 +185,7 @@
 
   function onReady() {
     mountStyle();
-    scheduleSync(150, true);
+    scheduleSync(200, true);
   }
 
   if (document.readyState === 'loading') {
@@ -199,21 +196,21 @@
 
   window.addEventListener('load', () => {
     mountStyle();
-    scheduleSync(250, true);
+    scheduleSync(350, true);
   });
 
   window.addEventListener('pageshow', () => {
     mountStyle();
-    scheduleSync(250, true);
+    scheduleSync(350, true);
   });
 
   window.addEventListener('orientationchange', () => {
-    scheduleSync(250, true);
+    scheduleSync(350, true);
   });
 
   if (typeof landscapeQuery.addEventListener === 'function') {
-    landscapeQuery.addEventListener('change', () => scheduleSync(220, true));
+    landscapeQuery.addEventListener('change', () => scheduleSync(300, true));
   } else if (typeof landscapeQuery.addListener === 'function') {
-    landscapeQuery.addListener(() => scheduleSync(220, true));
+    landscapeQuery.addListener(() => scheduleSync(300, true));
   }
 })();
