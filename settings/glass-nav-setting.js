@@ -4,6 +4,45 @@
   const TOP_BAR_ID = 'split-top-nav-bar';
   const BOTTOM_BAR_ID = 'split-bottom-nav-bar';
 
+  function getMobiriseNavHeight() {
+    const nav = document.querySelector('nav.navbar:not(.split-nav-pill)');
+    if (!nav) return null;
+    const rect = nav.getBoundingClientRect();
+    if (rect.height >= 44 && rect.height <= 140) {
+      return Math.round(rect.height);
+    }
+    return null;
+  }
+
+  function syncMobiriseDimensions() {
+    const topBar = document.getElementById(TOP_BAR_ID);
+    const bottomBar = document.getElementById(BOTTOM_BAR_ID);
+    const mobiriseHeight = getMobiriseNavHeight();
+
+    if (topBar && mobiriseHeight) {
+      topBar.style.setProperty('min-height', `${mobiriseHeight}px`, 'important');
+    }
+    if (bottomBar && mobiriseHeight) {
+      bottomBar.style.setProperty('min-height', `${Math.max(48, Math.min(mobiriseHeight, 68))}px`, 'important');
+    }
+
+    const sourceImg = document.querySelector('nav.navbar:not(.split-nav-pill) .navbar-brand img, .navbar-brand img');
+    if (topBar && sourceImg) {
+      const targetImg = topBar.querySelector('.split-brand-group img');
+      if (targetImg) {
+        const srcCs = window.getComputedStyle(sourceImg);
+        const srcRect = sourceImg.getBoundingClientRect();
+        const heightVal = (srcRect.height > 0 ? `${Math.round(srcRect.height)}px` : srcCs.height) || 'auto';
+        targetImg.style.setProperty('border-radius', srcCs.borderRadius || '0px', 'important');
+        targetImg.style.setProperty('object-fit', 'contain', 'important');
+        targetImg.style.setProperty('width', 'auto', 'important');
+        targetImg.style.setProperty('max-width', 'none', 'important');
+        targetImg.style.setProperty('height', heightVal && heightVal !== 'auto' ? heightVal : 'auto', 'important');
+        targetImg.style.setProperty('max-height', '52px', 'important');
+      }
+    }
+  }
+
   function ensureStyles() {
     let style = document.getElementById(STYLE_ID);
     if (!style) {
@@ -84,8 +123,8 @@
         justify-content: space-between !important;
         width: calc(100vw - 24px) !important;
         max-width: none !important;
-        min-height: 54px !important;
-        padding: 6px 18px 6px 14px !important;
+        min-height: 60px !important;
+        padding: 8px 18px 8px 16px !important;
         box-sizing: border-box !important;
       }
 
@@ -100,10 +139,12 @@
 
       #${TOP_BAR_ID} .split-brand-group img {
         display: block !important;
-        width: 32px !important;
-        height: 32px !important;
-        object-fit: cover !important;
-        border-radius: 999px !important;
+        width: auto !important;
+        max-width: none !important;
+        height: auto !important;
+        max-height: 52px !important;
+        object-fit: contain !important;
+        border-radius: 0 !important;
         flex-shrink: 0 !important;
       }
 
@@ -127,8 +168,8 @@
         justify-content: center !important;
         width: calc(100vw - 24px) !important;
         max-width: none !important;
-        min-height: 54px !important;
-        padding: 6px 12px !important;
+        min-height: 58px !important;
+        padding: 8px 14px !important;
         box-sizing: border-box !important;
       }
 
@@ -398,6 +439,8 @@
         copyTypography(sampleLink, linkEl, brandTextSource);
       });
     }
+
+    syncMobiriseDimensions();
   }
 
   function positionDropdownBelowTopBar(wrapperEl, dropdownEl) {
