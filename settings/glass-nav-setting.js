@@ -367,13 +367,21 @@
 
   function positionDropdownBelowTopBar(wrapperEl, dropdownEl) {
     const topBar = document.getElementById(TOP_BAR_ID);
-    if (!topBar || !wrapperEl || !dropdownEl) return;
-    const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
-    const topBarRect = topBar.getBoundingClientRect();
-    const wrapperRect = wrapperEl.getBoundingClientRect();
-    const offsetPx = Math.round((topBarRect.bottom - wrapperRect.top) / zoom) + 10;
-    if (offsetPx > 0) {
-      dropdownEl.style.setProperty('top', `${offsetPx}px`, 'important');
+  if (!topBar || !wrapperEl || !dropdownEl) return;
+  const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
+  const topBarRect = topBar.getBoundingClientRect();
+  const wrapperRect = wrapperEl.getBoundingClientRect();
+  const offsetPx = Math.round((topBarRect.bottom - wrapperRect.top) / zoom) + 10;
+  if (offsetPx > 0) {
+    dropdownEl.style.setProperty('top', `${offsetPx}px`, 'important');
+  }
+  dropdownEl.style.setProperty('transform', 'none', 'important');
+  requestAnimationFrame(() => {
+    const rect = dropdownEl.getBoundingClientRect();
+    const minLeftMargin = 12;
+    if (rect.left < minLeftMargin) {
+      const shiftRightPx = Math.round((minLeftMargin - rect.left) / zoom);
+      dropdownEl.style.setProperty('transform', `translateX(${shiftRightPx}px)`, 'important');
     }
   }
 
