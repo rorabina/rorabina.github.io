@@ -15,23 +15,26 @@ module.exports = function injectDynamics() {
         .sort()
         .map(file => `settings/${file}`)
     : [];
+
   const settingScripts = [...rootSettingScripts, ...folderSettingScripts];
 
   const now = new Date();
-  const buildTimeString =
-    now.toLocaleString('en-US', {
-      timeZone: 'Asia/Manila',
-      dateStyle: 'medium',
-      timeStyle: 'medium',
-      hour12: true
-    }) + ' PST';
+  const buildTimeString = now.toLocaleString('en-US', {
+    timeZone: 'Asia/Manila',
+    dateStyle: 'medium',
+    timeStyle: 'medium',
+    hour12: true
+  }) + ' PST';
 
   htmlFiles.forEach(file => {
     let content = fs.readFileSync(file, 'utf8');
 
-    // Clean up legacy animated-header.js, old root *-setting.js, and previous anti-FOUC tags
+    // Clean up legacy animated-header.js, old root *-setting.js, PWA tags, and previous anti-FOUC tags
     content = content.replace(/\s*<script src="animated-header\.js"><\/script>\s*/g, '\n');
     content = content.replace(/\s*<script src="[^"/]+-setting\.js"><\/script>\s*/g, '\n');
+    content = content.replace(/\s*<script src="\/?pwa-cache-manager\.js"><\/script>\s*/g, '\n');
+    content = content.replace(/\s*<script src="\/?pwa-offline-ui\.js"><\/script>\s*/g, '\n');
+    content = content.replace(/\s*<script src="\/?sw-register\.js"><\/script>\s*/g, '\n');
     content = content.replace(/\s*<style id="anti-fouc-style">[\s\S]*?<\/style>\s*/g, '\n');
     content = content.replace(/\s*<script id="anti-fouc-head">[\s\S]*?<\/script>\s*/g, '\n');
     content = content.replace(/\s*<script id="anti-fouc-reveal">[\s\S]*?<\/script>\s*/g, '\n');
@@ -55,10 +58,13 @@ module.exports = function injectDynamics() {
       content = content.replace(/<\/head>/i, '  <link rel="manifest" href="manifest.json">\n</head>');
     }
 
-    // 2. Inject sw-register.js script right before </body>
-    if (!content.includes('sw-register.js')) {
-      content = content.replace(/<\/body>/i, '  <script src="sw-register.js"></script>\n</body>');
-    }
+    // 2. Inject PWA modules in strict load order before sw-register.js
+    const pwaScripts =
+      '  <script src="pwa-cache-manager.js"></script>\n' +
+      '  <script src="pwa-offline-ui.js"></script>\n' +
+      '  <script src="sw-register.js"></script>\n' +
+      '</body>';
+    content = content.replace(/<\/body>/i, pwaScripts);
 
     // 3. Auto-inject all standalone *-setting.js modules into every HTML page
     settingScripts.forEach(scriptFile => {
