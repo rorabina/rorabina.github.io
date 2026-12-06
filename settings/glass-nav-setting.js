@@ -376,28 +376,40 @@
       dropdownEl.style.setProperty('top', `${offsetPx}px`, 'important');
     }
 
-    function clampLeftEdge() {
-      const viewportW = window.innerWidth || document.documentElement.clientWidth || 360;
-      const availableW = Math.max(220, viewportW - 24);
-      dropdownEl.style.setProperty('max-width', `${Math.round(availableW / zoom)}px`, 'important');
-      dropdownEl.style.setProperty('transform', 'none', 'important');
-      dropdownEl.style.setProperty('right', '0px', 'important');
-      dropdownEl.style.setProperty('left', 'auto', 'important');
+    const minLeftMargin = 12;
+    const viewportW = window.innerWidth || document.documentElement.clientWidth || 360;
+    const availableW = Math.max(220, viewportW - 24);
 
+    dropdownEl.style.setProperty('visibility', 'hidden', 'important');
+    dropdownEl.style.setProperty('max-width', `${Math.round(availableW / zoom)}px`, 'important');
+    dropdownEl.style.setProperty('transform', 'none', 'important');
+    dropdownEl.style.setProperty('left', 'auto', 'important');
+
+    // Estimate left edge from wrapper right edge & width before paint to avoid visible jump
+    const currentRightVal = parseFloat(dropdownEl.style.right) || 0;
+    const approxWidth = dropdownEl.offsetWidth || Math.min(310, availableW);
+    const estimatedLeft = wrapperRect.right - currentRightVal - approxWidth;
+    let initialRightPx = 0;
+    if (estimatedLeft < minLeftMargin) {
+      initialRightPx = -Math.round((minLeftMargin - estimatedLeft) / zoom);
+    }
+    dropdownEl.style.setProperty('right', `${initialRightPx}px`, 'important');
+
+    function refineAndReveal() {
       requestAnimationFrame(() => {
         const rect = dropdownEl.getBoundingClientRect();
-        const minLeftMargin = 12;
         if (rect.left < minLeftMargin) {
-          const overflowLeftPx = Math.round((minLeftMargin - rect.left) / zoom);
-          dropdownEl.style.setProperty('right', `${-overflowLeftPx}px`, 'important');
+          const currentRight = parseFloat(dropdownEl.style.right) || 0;
+          const extraShift = Math.round((minLeftMargin - rect.left) / zoom);
+          dropdownEl.style.setProperty('right', `${currentRight - extraShift}px`, 'important');
         }
+        dropdownEl.style.setProperty('visibility', 'visible', 'important');
       });
     }
 
-    clampLeftEdge();
-    setTimeout(clampLeftEdge, 60);
-    setTimeout(clampLeftEdge, 180);
-    setTimeout(clampLeftEdge, 400);
+    refineAndReveal();
+    setTimeout(refineAndReveal, 60);
+    setTimeout(refineAndReveal, 180);
   }
 
   window.positionSplitDownloadDropdown = function positionSplitDownloadDropdown() {
