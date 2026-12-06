@@ -201,7 +201,7 @@
       background: rgba(255, 255, 255, 0.04) !important;
       background-color: rgba(255, 255, 255, 0.04) !important;
       backdrop-filter: blur(16px) saturate(145%) !important;
-      -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
+      -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
       border: 1px solid rgba(255, 255, 255, 0.24) !important;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.20) !important;
       z-index: 1060 !important;
@@ -236,7 +236,7 @@
       right: 0 !important;
       left: auto !important;
       width: 310px !important;
-      min-width: 310px !important;
+      min-width: 0 !important;
       max-width: calc(100vw - 24px) !important;
       box-sizing: border-box !important;
       white-space: nowrap !important;
@@ -377,9 +377,13 @@
     }
 
     function clampLeftEdge() {
+      const viewportW = window.innerWidth || document.documentElement.clientWidth || 360;
+      const availableW = Math.max(220, viewportW - 24);
+      dropdownEl.style.setProperty('max-width', `${Math.round(availableW / zoom)}px`, 'important');
       dropdownEl.style.setProperty('transform', 'none', 'important');
       dropdownEl.style.setProperty('right', '0px', 'important');
       dropdownEl.style.setProperty('left', 'auto', 'important');
+
       requestAnimationFrame(() => {
         const rect = dropdownEl.getBoundingClientRect();
         const minLeftMargin = 12;
@@ -393,7 +397,16 @@
     clampLeftEdge();
     setTimeout(clampLeftEdge, 60);
     setTimeout(clampLeftEdge, 180);
+    setTimeout(clampLeftEdge, 400);
   }
+
+  window.positionSplitDownloadDropdown = function positionSplitDownloadDropdown() {
+    const wrapper = document.getElementById('split-download-wrapper');
+    const dropdown = document.getElementById('split-download-dropdown');
+    if (wrapper && dropdown && wrapper.classList.contains('is-open')) {
+      positionDropdownBelowTopBar(wrapper, dropdown);
+    }
+  };
 
   function renderFallbackChoice(dropdownEl) {
     if (!dropdownEl) return;
@@ -411,6 +424,7 @@
     dropdownEl.querySelector('.split-dl-yes')?.addEventListener('click', () => {
       localStorage.setItem('pwa_offline_opt_in', 'yes');
       window.rorabinaOfflineDialog?.onOpen?.();
+      window.positionSplitDownloadDropdown?.();
     });
   }
 
@@ -420,6 +434,7 @@
       syncAllNavTypography();
       window.splitNavSizeSync?.();
       window.rorabinaOfflineDialog?.bindHost?.();
+      window.positionSplitDownloadDropdown?.();
       return;
     }
 
@@ -623,11 +638,13 @@
     syncAllNavTypography();
     window.splitNavSizeSync?.();
     window.rorabinaOfflineDialog?.bindHost?.();
+    window.positionSplitDownloadDropdown?.();
   }
 
   function resyncNavOnViewportChange() {
     styleNavbarPill();
     syncAllNavTypography();
+    window.positionSplitDownloadDropdown?.();
   }
 
   if (document.readyState === 'loading') {
@@ -638,9 +655,11 @@
   window.addEventListener('load', () => {
     resyncNavOnViewportChange();
     setTimeout(syncAllNavTypography, 180);
+    setTimeout(() => window.positionSplitDownloadDropdown?.(), 240);
   });
   window.addEventListener('resize', () => {
     syncAllNavTypography();
+    window.positionSplitDownloadDropdown?.();
     setTimeout(syncAllNavTypography, 120);
   });
   window.addEventListener('orientationchange', () => {
@@ -648,7 +667,11 @@
     setTimeout(() => {
       window.splitNavSizeSync?.();
       syncAllNavTypography();
+      window.positionSplitDownloadDropdown?.();
     }, 180);
   });
-  window.addEventListener('pageshow', syncAllNavTypography);
+  window.addEventListener('pageshow', () => {
+    syncAllNavTypography();
+    window.positionSplitDownloadDropdown?.();
+  });
 })();
