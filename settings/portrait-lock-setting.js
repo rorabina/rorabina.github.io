@@ -1,38 +1,35 @@
 /**
- * Rorabina Standalone Setting: Portrait-style layout on narrow landscape screens
- * - Keeps handheld landscape viewports structured like a portrait column.
- * - Prevents article and card images from blowing up or clipping in landscape.
- * - Leaves desktop/Windows and portrait mode untouched.
+ * Rorabina Standalone Setting: Portrait-style layout scoped to carousels (.embla) on narrow landscape screens
+ * - Keeps the rest of the website free to adapt naturally to Android landscape.
+ * - Constrains and centers .embla carousels to a portrait-like width on narrow landscape viewports.
  */
-(function applyPortraitLockSetting() {
+(function applyCarouselPortraitLockSetting() {
   if (window.location.pathname.startsWith("/app/")) return;
 
-  const STYLE_ID = "rorabina-portrait-lock-style";
+  const STYLE_ID = "rorabina-carousel-portrait-lock-style";
   const narrowLandscapeQuery = window.matchMedia(
-    "(orientation: landscape) and (max-height: 520px) and (max-width: 1199.98px)"
+    "(orientation: landscape) and (max-height: 540px) and (max-width: 1199.98px)"
   );
 
   const cssText = `
-    @media (orientation: landscape) and (max-height: 520px) and (max-width: 1199.98px) {
-      html, body {
-        overflow-x: clip !important;
-      }
-
-      body > section,
-      body > div:not(#split-bottom-nav-bar):not(#glass-bottom-nav-pill):not(#rorabina-bottom-glass-bar) {
-        max-width: 460px !important;
+    @media (orientation: landscape) and (max-height: 540px) and (max-width: 1199.98px) {
+      .embla {
+        max-width: 440px !important;
         margin-left: auto !important;
         margin-right: auto !important;
       }
 
-      section img {
-        max-width: 100% !important;
-        height: auto !important;
+      .embla .embla__viewport {
+        width: 100% !important;
+        max-width: 440px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        overflow: hidden !important;
       }
     }
   `;
 
-  function syncPortraitLayout() {
+  function syncCarouselPortraitLayout() {
     const existing = document.getElementById(STYLE_ID);
     if (narrowLandscapeQuery.matches) {
       if (!existing) {
@@ -47,14 +44,14 @@
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", syncPortraitLayout);
+    document.addEventListener("DOMContentLoaded", syncCarouselPortraitLayout);
   } else {
-    syncPortraitLayout();
+    syncCarouselPortraitLayout();
   }
 
-  window.addEventListener("resize", syncPortraitLayout);
-  window.addEventListener("orientationchange", syncPortraitLayout);
+  window.addEventListener("resize", syncCarouselPortraitLayout);
+  window.addEventListener("orientationchange", syncCarouselPortraitLayout);
   if (typeof narrowLandscapeQuery.addEventListener === "function") {
-    narrowLandscapeQuery.addEventListener("change", syncPortraitLayout);
+    narrowLandscapeQuery.addEventListener("change", syncCarouselPortraitLayout);
   }
 })();
