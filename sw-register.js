@@ -19,6 +19,8 @@ if ("serviceWorker" in navigator) {
     let userDismissedPopover = false;
     let pendingRefreshReady = false;
     let currentView = "prompt";
+    let currentProgressLabel = "Saving for offline use...";
+    let latestProgress = { doneBytes: 0, totalBytes: 0, pct: 0 };
 
     const allowAutoOpen = () => !userDismissedPopover;
 
@@ -50,10 +52,13 @@ if ("serviceWorker" in navigator) {
       clearInterval(checkInterval);
       checkInterval = null;
       isMonitoring = false;
+
       await cacheMgr.computeProgressSnapshot(isUpdate);
       cacheMgr.persistCompletedCacheState();
 
-      const completedBytes = typeof explicitTotal === "number" ? explicitTotal : cacheMgr.getState().deltaBytes;
+      const completedBytes =
+        typeof explicitTotal === "number" ? explicitTotal : cacheMgr.getState().deltaBytes;
+
       if (isUpdate) {
         pendingRefreshReady = true;
         currentView = "refresh";
@@ -68,10 +73,12 @@ if ("serviceWorker" in navigator) {
       pendingUpdateReg = null;
       currentView = "ready";
       syncBadge();
+
       if (completedBytes < cacheMgr.MB_BYTES) {
         ui.renderReady(false, allowAutoOpen());
         return;
       }
+
       ui.renderReady(true, allowAutoOpen());
       setTimeout(() => ui.setOpen(false, false), 1800);
     }
@@ -80,21 +87,32 @@ if ("serviceWorker" in navigator) {
       swInstalled = false;
       isMonitoring = true;
       currentView = "progress";
-      const label = isUpdate ? "Downloading update..." : "Saving for offline use...";
+      currentProgressLabel = isUpdate ? "Downloading update..." : "Saving for offline use...";
       const initialTotal = isUpdate ? cacheMgr.getState().deltaBytes : cacheMgr.getStableTotalBytes();
+      latestProgress = { doneBytes: 0, totalBytes: initialTotal, pct: 0 };
+
       if (showProgressBox && allowAutoOpen()) {
-        ui.renderProgress(label, 0, initialTotal, 0, true, allowAutoOpen());
+        ui.renderProgress(currentProgressLabel, 0, initialTotal, 0, true, allowAutoOpen());
       }
+
       clearInterval(checkInterval);
       const tick = async () => {
         try {
-          const { doneBytes, totalBytes, pct } = await cacheMgr.computeProgressSnapshot(isUpdate);
+          const snap = await cacheMgr.computeProgressSnapshot(isUpdate);
+          latestProgress = snap;
           if (swInstalled && !cacheMgr.getState().isWarmingApp) {
-            await finishMonitor(isUpdate, totalBytes);
+            await finishMonitor(isUpdate, snap.totalBytes);
             return;
           }
           if (showProgressBox) {
-            ui.renderProgress(label, doneBytes, totalBytes, pct, false, allowAutoOpen());
+            ui.renderProgress(
+              currentProgressLabel,
+              snap.doneBytes,
+              snap.totalBytes,
+              snap.pct,
+              false,
+              allowAutoOpen()
+            );
           }
         } catch (_) {}
       };
@@ -107,14 +125,17 @@ if ("serviceWorker" in navigator) {
       await cacheMgr.refreshManifestMeta();
       const targetBytes = isUpdate ? cacheMgr.getState().deltaBytes : cacheMgr.getStableTotalBytes();
       const runInBackground = Boolean(silentBackground) || (isUpdate && cacheMgr.isKbOnlyUpdate(targetBytes));
+
       startMonitor(isUpdate, !runInBackground);
 
       const reg = await navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" });
       pendingUpdateReg = reg;
+
       const onInstalled = async () => {
         swInstalled = true;
         if (!cacheMgr.getState().isWarmingApp) await finishMonitor(isUpdate, targetBytes);
       };
+
       if (reg.installing) {
         reg.installing.addEventListener("statechange", (e) => {
           if (e.target.state === "installed") onInstalled();
@@ -122,6 +143,7 @@ if ("serviceWorker" in navigator) {
       } else if (reg.active) {
         onInstalled();
       }
+
       await cacheMgr.warmAppCache(isUpdate);
       if (swInstalled && !cacheMgr.getState().isWarmingApp) await finishMonitor(isUpdate, targetBytes);
     }
@@ -130,10 +152,17 @@ if ("serviceWorker" in navigator) {
       currentView = isUpdate ? "update" : "prompt";
       syncBadge();
       const total = isUpdate ? cacheMgr.getState().deltaBytes : cacheMgr.getStableTotalBytes();
-      ui.renderChoice(isUpdate, total, autoShow, allowAutoOpen(), async () => {
-        if (pendingUpdateReg?.waiting) pendingUpdateReg.waiting.postMessage({ type: "SKIP_WAITING" });
-        await startDownloadFlow(isUpdate, false);
-      }, syncBadge);
+      ui.renderChoice(
+        isUpdate,
+        total,
+        autoShow,
+        allowAutoOpen(),
+        async () => {
+          if (pendingUpdateReg?.waiting) pendingUpdateReg.waiting.postMessage({ type: "SKIP_WAITING" });
+          await startDownloadFlow(isUpdate, false);
+        },
+        syncBadge
+      );
     }
 
     window.rorabinaOfflineDialog = {
@@ -141,6 +170,7 @@ if ("serviceWorker" in navigator) {
         userDismissedPopover = false;
         await cacheMgr.refreshManifestMeta();
         syncBadge();
+
         if (pendingRefreshReady || currentView === "refresh") {
           ui.renderUpdateComplete(true, true, () =>
             cacheMgr.activateWaitingWorkerAndReload(pendingUpdateReg)
@@ -148,12 +178,22 @@ if ("serviceWorker" in navigator) {
           return;
         }
         if (currentView === "progress" && isMonitoring) {
-          const total = cacheMgr.getState().deltaBytes || cacheMgr.getStableTotalBytes();
+          const total =
+            latestProgress.totalBytes ||
+            cacheMgr.getState().deltaBytes ||
+            cacheMgr.getStableTotalBytes();
           if (cacheMgr.isKbOnlyUpdate(total)) {
             ui.renderReady(true, true);
             return;
           }
-          ui.renderProgress("Downloading update...", 0, total, 0, true, true);
+          ui.renderProgress(
+            currentProgressLabel,
+            latestProgress.doneBytes,
+            total,
+            latestProgress.pct,
+            true,
+            true
+          );
           return;
         }
         if (cacheMgr.isInitialDownloadNeeded()) {
@@ -173,9 +213,27 @@ if ("serviceWorker" in navigator) {
           ui.renderUpdateComplete(false, allowAutoOpen(), () =>
             cacheMgr.activateWaitingWorkerAndReload(pendingUpdateReg)
           );
-        } else if (currentView === "progress" && isMonitoring && !cacheMgr.isKbOnlyUpdate(cacheMgr.getState().deltaBytes)) {
-          ui.renderProgress("Downloading update...", 0, cacheMgr.getState().deltaBytes || cacheMgr.getStableTotalBytes(), 0, false, allowAutoOpen());
-        } else if (currentView === "ready" || (!cacheMgr.isInitialDownloadNeeded() && !hasAvailableUpdate())) {
+        } else if (
+          currentView === "progress" &&
+          isMonitoring &&
+          !cacheMgr.isKbOnlyUpdate(cacheMgr.getState().deltaBytes)
+        ) {
+          const total =
+            latestProgress.totalBytes ||
+            cacheMgr.getState().deltaBytes ||
+            cacheMgr.getStableTotalBytes();
+          ui.renderProgress(
+            currentProgressLabel,
+            latestProgress.doneBytes,
+            total,
+            latestProgress.pct,
+            false,
+            allowAutoOpen()
+          );
+        } else if (
+          currentView === "ready" ||
+          (!cacheMgr.isInitialDownloadNeeded() && !hasAvailableUpdate())
+        ) {
           ui.renderReady(false, allowAutoOpen());
         } else {
           showChoice(currentView === "update", false);
@@ -195,6 +253,7 @@ if ("serviceWorker" in navigator) {
       if (Object.keys(state.manifestFiles).length && !localStorage.getItem(CACHED_FILES_KEY)) {
         localStorage.setItem(CACHED_FILES_KEY, JSON.stringify(state.manifestFiles));
       }
+
       if (hasAvailableUpdate()) {
         pendingRefreshReady = false;
         syncBadge();
@@ -204,6 +263,7 @@ if ("serviceWorker" in navigator) {
         currentView = "ready";
         ui.renderReady(false, allowAutoOpen());
       }
+
       if (existingReg && navigator.onLine) {
         existingReg.addEventListener("updatefound", async () => {
           pendingUpdateReg = existingReg;
