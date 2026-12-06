@@ -10003,7 +10003,7 @@ a {
 }
 .cid-vtOkCOvecW img,
 .cid-vtOkCOvecW .image-wrapper {
-  height: 600px;
+  height: 400px;
   object-fit: cover;
 }
 @media (max-width: 767px) {
