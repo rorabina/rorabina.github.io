@@ -375,6 +375,24 @@
     if (offsetPx > 0) {
       dropdownEl.style.setProperty('top', `${offsetPx}px`, 'important');
     }
+
+    function clampLeftEdge() {
+      dropdownEl.style.setProperty('transform', 'none', 'important');
+      dropdownEl.style.setProperty('right', '0px', 'important');
+      dropdownEl.style.setProperty('left', 'auto', 'important');
+      requestAnimationFrame(() => {
+        const rect = dropdownEl.getBoundingClientRect();
+        const minLeftMargin = 12;
+        if (rect.left < minLeftMargin) {
+          const overflowLeftPx = Math.round((minLeftMargin - rect.left) / zoom);
+          dropdownEl.style.setProperty('right', `${-overflowLeftPx}px`, 'important');
+        }
+      });
+    }
+
+    clampLeftEdge();
+    setTimeout(clampLeftEdge, 60);
+    setTimeout(clampLeftEdge, 180);
   }
 
   function renderFallbackChoice(dropdownEl) {
