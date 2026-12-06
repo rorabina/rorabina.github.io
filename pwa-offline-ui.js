@@ -11,12 +11,13 @@
     s.id = "pwa-cache-styles";
     s.textContent = `
       .pwa-popover-box{display:flex;flex-direction:column;gap:8px;padding:8px 14px;width:100%;min-width:0;max-width:100%;box-sizing:border-box;font:inherit;color:inherit;white-space:normal;word-break:normal;overflow-wrap:normal}
+      .pwa-popover-box.is-progress{gap:6px}
       .pwa-title{display:block;line-height:1.25;white-space:normal;word-break:normal;overflow-wrap:normal;min-width:0;font-weight:700 !important;color:inherit}
       .pwa-ready-text{white-space:nowrap;font-weight:400 !important;color:inherit}
-      .pwa-track{width:100%;height:6px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden}
+      .pwa-track{width:100%;height:5px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden}
       .pwa-fill{height:100%;width:0%;background:#3b82f6;border-radius:999px;transition:width .2s ease-out}
-      .pwa-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;min-width:0;max-width:100%;font:inherit;color:inherit}
-      .pwa-sub{font-size:.82em;opacity:.92;white-space:normal;word-break:normal;overflow-wrap:normal;font-variant-numeric:tabular-nums;color:inherit}
+      .pwa-row{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:8px;min-width:0;max-width:100%;line-height:1.25;font:inherit;color:inherit}
+      .pwa-sub{font-size:.8em;line-height:1.2;opacity:.92;white-space:nowrap;font-variant-numeric:tabular-nums;color:inherit}
       .pwa-desc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%;font-size:.88em;line-height:1.3;opacity:.95;color:inherit}
       .pwa-desc > span{white-space:nowrap}
       .pwa-pill{flex-shrink:0;white-space:nowrap;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);padding:1px 6px;border-radius:6px;font-weight:600;color:inherit}
@@ -28,7 +29,8 @@
       .pwa-yes:hover,#pwa-refresh-btn:hover{background:#2563eb}
       @media (max-width: 480px){
         .pwa-popover-box{gap:8px;padding:8px 14px;font-size:.92em}
-        .pwa-row{gap:4px 8px}
+        .pwa-popover-box.is-progress{gap:5px}
+        .pwa-row{gap:6px}
       }
     `;
     document.head.appendChild(s);
@@ -139,7 +141,7 @@
       const totalLabel = hasTotal ? fmt(totalBytes) : "1 KB";
       const leftLabel = hasTotal ? `${fmt(Math.max(0, totalBytes - safeDone))} left` : "0 KB left";
       const displayPct = hasTotal ? pct : 100;
-      getHostContainer().innerHTML = `<div class="pwa-popover-box"><div class="pwa-row"><span class="pwa-title">${label}</span><b>${displayPct}%</b></div><div class="pwa-track"><div class="pwa-fill" style="width:${displayPct}%"></div></div><div class="pwa-row pwa-sub"><span>${fmt(safeDone)} / ${totalLabel}</span><span>${leftLabel}</span></div></div>`;
+      getHostContainer().innerHTML = `<div class="pwa-popover-box is-progress"><div class="pwa-row"><span class="pwa-title">${label}</span><b>${displayPct}%</b></div><div class="pwa-track"><div class="pwa-fill" style="width:${displayPct}%"></div></div><div class="pwa-row pwa-sub"><span>${fmt(safeDone)} / ${totalLabel}</span><span>${leftLabel}</span></div></div>`;
       if (forceOpen) {
         this.setOpen(true, false);
       } else if (allowAutoOpen && this.isOpen()) {
