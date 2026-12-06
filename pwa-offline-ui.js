@@ -10,17 +10,18 @@
     const s = document.createElement("style");
     s.id = "pwa-cache-styles";
     s.textContent = `
-      .pwa-popover-box{display:flex;flex-direction:column;gap:10px;padding:8px 14px;width:100%;min-width:0;max-width:100%;box-sizing:border-box;font:inherit;color:inherit;white-space:normal;overflow-wrap:break-word}
-      .pwa-title{white-space:normal;overflow-wrap:break-word;min-width:0;font-weight:700 !important;color:inherit}
+      .pwa-popover-box{display:flex;flex-direction:column;gap:8px;padding:8px 14px;width:100%;min-width:0;max-width:100%;box-sizing:border-box;font:inherit;color:inherit;white-space:normal;word-break:normal;overflow-wrap:normal}
+      .pwa-title{display:block;line-height:1.25;white-space:normal;word-break:normal;overflow-wrap:normal;min-width:0;font-weight:700 !important;color:inherit}
       .pwa-ready-text{white-space:nowrap;font-weight:400 !important;color:inherit}
       .pwa-track{width:100%;height:6px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden}
       .pwa-fill{height:100%;width:0%;background:#3b82f6;border-radius:999px;transition:width .2s ease-out}
-      .pwa-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;min-width:0;max-width:100%;font:inherit;color:inherit}
-      .pwa-sub{font-size:.82em;opacity:.92;white-space:normal;overflow-wrap:break-word;font-variant-numeric:tabular-nums;color:inherit}
-      .pwa-desc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%;font-size:.88em;line-height:1.35;opacity:.95;color:inherit}
+      .pwa-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;min-width:0;max-width:100%;font:inherit;color:inherit}
+      .pwa-sub{font-size:.82em;opacity:.92;white-space:normal;word-break:normal;overflow-wrap:normal;font-variant-numeric:tabular-nums;color:inherit}
+      .pwa-desc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%;font-size:.88em;line-height:1.3;opacity:.95;color:inherit}
+      .pwa-desc > span{white-space:nowrap}
       .pwa-pill{flex-shrink:0;white-space:nowrap;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);padding:1px 6px;border-radius:6px;font-weight:600;color:inherit}
-      .pwa-btns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:4px}
-      .pwa-btn{border:none;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
+      .pwa-btns{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:flex-end;align-items:center;gap:8px;margin-top:2px}
+      .pwa-btn{flex-shrink:0;border:none;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
       .pwa-no{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);color:inherit}
       .pwa-no:hover{background:rgba(255,255,255,.2)}
       .pwa-yes,#pwa-refresh-btn{background:#3b82f6;color:#fff}
@@ -100,7 +101,7 @@
       ensureStyles();
       syncCompactMode(false);
       const host = getHostContainer();
-      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-title">Update downloaded</div><div class="pwa-desc"><span>Refresh to apply the latest changes.</span></div><div class="pwa-btns"><button type="button" id="pwa-refresh-btn" class="pwa-btn">Refresh</button></div></div>`;
+      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-title">Update<br>downloaded</div><div class="pwa-desc"><span>Refresh to apply the latest changes.</span></div><div class="pwa-btns"><button type="button" id="pwa-refresh-btn" class="pwa-btn">Refresh</button></div></div>`;
       host.querySelector("#pwa-refresh-btn")?.addEventListener("click", (e) => {
         e.stopPropagation();
         onRefresh?.();
@@ -112,20 +113,20 @@
       syncCompactMode(false);
       const fmt = window.rorabinaCacheManager?.formatSize || ((b) => `${b} B`);
       const pill = totalBytes > 0 ? `<span class="pwa-pill">${fmt(totalBytes)}</span>` : "";
-      const title = isUpdate ? "Update Offline Cache?" : "Download for Offline Use?";
+      const title = isUpdate ? "Update Offline<br>Cache?" : "Download for<br>Offline Use?";
       const desc = isUpdate ? `<span>Update size</span>${pill}` : `<span>Offline bundle size</span>${pill}`;
       const host = getHostContainer();
-      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-title">${title}</div><div class="pwa-desc">${desc}</div><div class="pwa-btns"><button type="button" class="pwa-btn pwa-no">No</button><button type="button" class="pwa-btn pwa-yes">Yes</button></div></div>`;
+      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-title">${title}</div><div class="pwa-desc">${desc}</div><div class="pwa-btns"><button type="button" class="pwa-btn pwa-yes">Yes</button><button type="button" class="pwa-btn pwa-no">No</button></div></div>`;
+      host.querySelector(".pwa-yes")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!isUpdate) localStorage.setItem(OPT_IN_KEY, "yes");
+        onAccept?.();
+      });
       host.querySelector(".pwa-no")?.addEventListener("click", (e) => {
         e.stopPropagation();
         if (!isUpdate) localStorage.setItem(OPT_IN_KEY, "no");
         onDecline?.();
         this.setOpen(false, true);
-      });
-      host.querySelector(".pwa-yes")?.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (!isUpdate) localStorage.setItem(OPT_IN_KEY, "yes");
-        onAccept?.();
       });
       if (autoShow && allowAutoOpen) this.setOpen(true, false);
     },
