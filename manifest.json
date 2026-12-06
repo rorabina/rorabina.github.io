@@ -5,7 +5,7 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#edefeb",
-  "theme_color": "#ff7d19",
+  "theme_color": "#000000",
   "icons": [
     {
       "src": "/assets/images/rorabina-logo-596x596.png",
