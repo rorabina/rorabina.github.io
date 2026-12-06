@@ -224,14 +224,23 @@
     .split-download-dropdown {
       padding: 12px 16px !important;
       border-radius: 20px !important;
-      background: rgba(24, 24, 28, 0.88) !important;
-      background-color: rgba(24, 24, 28, 0.88) !important;
-      backdrop-filter: blur(16px) saturate(145%) !important;
-      -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.24) !important;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28) !important;
-      color: #ffffff !important;
+      background: rgba(255, 255, 255, 0.025) !important;
+      background-color: rgba(255, 255, 255, 0.025) !important;
+      backdrop-filter: blur(14px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16) !important;
       z-index: 1060 !important;
+    }
+
+    .glass-nav-pill .dropdown-menu:hover,
+    .glass-nav-pill .nav-item.dropdown .dropdown-menu:hover,
+    .glass-nav-pill ul ul:hover,
+    .split-more-dropdown:hover,
+    .split-download-dropdown:hover {
+      background: rgba(255, 255, 255, 0.05) !important;
+      background-color: rgba(255, 255, 255, 0.05) !important;
+      border-color: rgba(255, 255, 255, 0.42) !important;
     }
 
     .split-more-wrapper,
@@ -623,48 +632,4 @@
       link.setAttribute('aria-label', item.text);
       link.setAttribute('title', item.text);
       copyTypography(item.sourceEl, link, sampleLink);
-      link.innerHTML = `${item.iconHtml}<span class="split-item-text">${item.text}</span>`;
-      bottomRow.appendChild(link);
-    });
-
-    bottomBar.appendChild(bottomRow);
-    document.body.appendChild(topBar);
-    document.body.appendChild(bottomBar);
-    document.documentElement.classList.add('split-nav-ready');
-
-    syncAllNavTypography();
-    window.splitNavSizeSync?.();
-    window.rorabinaOfflineDialog?.bindHost?.();
-  }
-
-  function resyncNavOnViewportChange() {
-    styleNavbarPill();
-    syncAllNavTypography();
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', resyncNavOnViewportChange);
-  } else {
-    resyncNavOnViewportChange();
-  }
-
-  window.addEventListener('load', () => {
-    resyncNavOnViewportChange();
-    setTimeout(syncAllNavTypography, 180);
-  });
-
-  window.addEventListener('resize', () => {
-    syncAllNavTypography();
-    setTimeout(syncAllNavTypography, 120);
-  });
-
-  window.addEventListener('orientationchange', () => {
-    syncAllNavTypography();
-    setTimeout(() => {
-      window.splitNavSizeSync?.();
-      syncAllNavTypography();
-    }, 180);
-  });
-
-  window.addEventListener('pageshow', syncAllNavTypography);
-})();
+      link.
