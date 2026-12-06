@@ -8,12 +8,20 @@ function walkDir(dir) {
       if (file !== '.git' && file !== '.github') walkDir(fullPath);
     } else if (path.extname(fullPath) === '.html') {
       let content = fs.readFileSync(fullPath, 'utf8');
-      const scriptTag = '<script src="/sw-register.js"></script>';
-      if (!content.includes('sw-register.js')) {
-        content = content.replace('</body>', `${scriptTag}\n</body>`);
-        fs.writeFileSync(fullPath, content, 'utf8');
-      }
+      content = content.replace(/\s*<script src="\/?pwa-cache-manager\.js"><\/script>\s*/g, '\n');
+      content = content.replace(/\s*<script src="\/?pwa-offline-ui\.js"><\/script>\s*/g, '\n');
+      content = content.replace(/\s*<script src="\/?sw-register\.js"><\/script>\s*/g, '\n');
+
+      const scriptTags = [
+        '<script src="/pwa-cache-manager.js"></script>',
+        '<script src="/pwa-offline-ui.js"></script>',
+        '<script src="/sw-register.js"></script>'
+      ].join('\n');
+
+      content = content.replace('</body>', `${scriptTags}\n</body>`);
+      fs.writeFileSync(fullPath, content, 'utf8');
     }
   });
 }
+
 walkDir('./');
