@@ -201,7 +201,7 @@
       background: rgba(255, 255, 255, 0.04) !important;
       background-color: rgba(255, 255, 255, 0.04) !important;
       backdrop-filter: blur(16px) saturate(145%) !important;
-      -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
       border: 1px solid rgba(255, 255, 255, 0.24) !important;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.20) !important;
       z-index: 1060 !important;
@@ -235,11 +235,12 @@
       margin-top: 0 !important;
       right: 0 !important;
       left: auto !important;
-      width: 310px !important;
+      width: auto !important;
       min-width: 0 !important;
       max-width: calc(100vw - 24px) !important;
       box-sizing: border-box !important;
-      white-space: nowrap !important;
+      white-space: normal !important;
+      overflow-wrap: break-word !important;
     }
 
     @media (min-width: 769px) {
@@ -375,41 +376,10 @@
     if (offsetPx > 0) {
       dropdownEl.style.setProperty('top', `${offsetPx}px`, 'important');
     }
-
-    const minLeftMargin = 12;
-    const viewportW = window.innerWidth || document.documentElement.clientWidth || 360;
-    const availableW = Math.max(220, viewportW - 24);
-
-    dropdownEl.style.setProperty('visibility', 'hidden', 'important');
-    dropdownEl.style.setProperty('max-width', `${Math.round(availableW / zoom)}px`, 'important');
-    dropdownEl.style.setProperty('transform', 'none', 'important');
+    dropdownEl.style.setProperty('right', '0px', 'important');
     dropdownEl.style.setProperty('left', 'auto', 'important');
-
-    // Estimate left edge from wrapper right edge & width before paint to avoid visible jump
-    const currentRightVal = parseFloat(dropdownEl.style.right) || 0;
-    const approxWidth = dropdownEl.offsetWidth || Math.min(310, availableW);
-    const estimatedLeft = wrapperRect.right - currentRightVal - approxWidth;
-    let initialRightPx = 0;
-    if (estimatedLeft < minLeftMargin) {
-      initialRightPx = -Math.round((minLeftMargin - estimatedLeft) / zoom);
-    }
-    dropdownEl.style.setProperty('right', `${initialRightPx}px`, 'important');
-
-    function refineAndReveal() {
-      requestAnimationFrame(() => {
-        const rect = dropdownEl.getBoundingClientRect();
-        if (rect.left < minLeftMargin) {
-          const currentRight = parseFloat(dropdownEl.style.right) || 0;
-          const extraShift = Math.round((minLeftMargin - rect.left) / zoom);
-          dropdownEl.style.setProperty('right', `${currentRight - extraShift}px`, 'important');
-        }
-        dropdownEl.style.setProperty('visibility', 'visible', 'important');
-      });
-    }
-
-    refineAndReveal();
-    setTimeout(refineAndReveal, 60);
-    setTimeout(refineAndReveal, 180);
+    dropdownEl.style.setProperty('transform', 'none', 'important');
+    dropdownEl.style.setProperty('visibility', 'visible', 'important');
   }
 
   window.positionSplitDownloadDropdown = function positionSplitDownloadDropdown() {
@@ -424,11 +394,11 @@
     if (!dropdownEl) return;
     if (localStorage.getItem('pwa_fully_cached') === 'true') {
       dropdownEl.classList.add('is-ready-compact');
-      dropdownEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;font:inherit;color:inherit;white-space:nowrap"><div style="font-weight:700;white-space:nowrap">Ready for offline use!</div></div>`;
+      dropdownEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;font:inherit;color:inherit"><div style="font-weight:700">Ready for offline use!</div></div>`;
       return;
     }
     dropdownEl.classList.remove('is-ready-compact');
-    dropdownEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;font:inherit;color:inherit;white-space:nowrap"><div style="font-weight:700;white-space:nowrap">Download for Offline Use?</div><div style="font-size:.88em;line-height:1.35;opacity:.95;white-space:nowrap">Offline bundle size.</div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px"><button type="button" class="split-dl-no" style="border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.12);color:inherit;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">No</button><button type="button" class="split-dl-yes" style="border:none;background:#3b82f6;color:#fff;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">Yes</button></div></div>`;
+    dropdownEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;font:inherit;color:inherit"><div style="font-weight:700">Download for Offline Use?</div><div style="font-size:.88em;line-height:1.35;opacity:.95">Offline bundle size.</div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px"><button type="button" class="split-dl-no" style="border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.12);color:inherit;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">No</button><button type="button" class="split-dl-yes" style="border:none;background:#3b82f6;color:#fff;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">Yes</button></div></div>`;
     dropdownEl.querySelector('.split-dl-no')?.addEventListener('click', () => {
       document.getElementById('split-download-wrapper')?.classList.remove('is-open');
       document.getElementById('split-download-toggle-btn')?.setAttribute('aria-expanded', 'false');
@@ -667,7 +637,6 @@
   window.addEventListener('load', () => {
     resyncNavOnViewportChange();
     setTimeout(syncAllNavTypography, 180);
-    setTimeout(() => window.positionSplitDownloadDropdown?.(), 240);
   });
   window.addEventListener('resize', () => {
     syncAllNavTypography();
