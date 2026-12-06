@@ -230,16 +230,16 @@
 
     .split-download-dropdown {
       display: none;
-      position: absolute !important;
-      top: calc(100% + 28px) !important;
-      margin-top: 0 !important;
-      right: 0 !important;
-      left: auto !important;
-      width: 310px !important;
-      min-width: 310px !important;
-      max-width: calc(100vw - 24px) !important;
-      box-sizing: border-box !important;
-      white-space: nowrap !important;
+  position: absolute !important;
+  top: calc(100% + 28px) !important;
+  margin-top: 0 !important;
+  right: 0 !important;
+  left: auto !important;
+  width: min(310px, calc(100vw - 24px)) !important;
+  min-width: 0 !important;
+  max-width: calc(100vw - 24px) !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
     }
 
     @media (min-width: 769px) {
