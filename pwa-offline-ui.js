@@ -36,6 +36,42 @@
     document.head.appendChild(s);
   }
 
+  function clearElement(el) {
+    if (!el) return;
+    while (el.firstChild) {
+      el.removeChild(el.firstChild);
+    }
+  }
+
+  function enforceSingleHost(activeHost) {
+    const knownHosts = [
+      document.getElementById("split-download-dropdown"),
+      document.getElementById("pwa-cache-status")
+    ];
+
+    knownHosts.forEach((host) => {
+      if (!host || host === activeHost) return;
+      clearElement(host);
+      if (host.id === "pwa-cache-status") {
+        host.style.setProperty("display", "none", "important");
+      } else if (host.id === "split-download-dropdown") {
+        document.getElementById("split-download-wrapper")?.classList.remove("is-open");
+        document.getElementById("split-download-toggle-btn")?.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    // Clean up any accidental duplicate .pwa-popover-box instances outside activeHost
+    document.querySelectorAll(".pwa-popover-box").forEach((box) => {
+      if (!activeHost || !activeHost.contains(box)) {
+        const parent = box.parentElement;
+        box.remove();
+        if (parent && parent.id === "pwa-cache-status" && parent !== activeHost) {
+          parent.style.setProperty("display", "none", "important");
+        }
+      }
+    });
+  }
+
   function positionDropdown() {
     const topBar = document.getElementById("split-top-nav-bar");
     const wrapper = document.getElementById("split-download-wrapper");
@@ -55,18 +91,21 @@
     const dropdown = document.getElementById("split-download-dropdown");
     const wrapper = document.getElementById("split-download-wrapper");
     if (dropdown && wrapper) {
+      enforceSingleHost(dropdown);
       const cs = window.getComputedStyle(dropdown);
       if (cs.fontFamily) dropdown.style.setProperty("font-family", cs.fontFamily, "important");
       if (cs.color) dropdown.style.setProperty("color", cs.color, "important");
       return dropdown;
     }
+
     let fallback = document.getElementById("pwa-cache-status");
     if (!fallback) {
       fallback = document.createElement("div");
       fallback.id = "pwa-cache-status";
-      fallback.style.cssText = "position:fixed;top:88px;right:24px;z-index:1060;";
       document.body.appendChild(fallback);
     }
+    fallback.style.cssText = "position:fixed;top:88px;right:24px;z-index:1060;display:block;";
+    enforceSingleHost(fallback);
     return fallback;
   }
 
@@ -84,7 +123,11 @@
     setOpen(open, byUserAction, onDismiss) {
       const wrapper = document.getElementById("split-download-wrapper");
       const btn = document.getElementById("split-download-toggle-btn");
+      const dropdown = document.getElementById("split-download-dropdown");
       const wasOpen = this.isOpen();
+      if (open && dropdown) {
+        enforceSingleHost(dropdown);
+      }
       if (wrapper) wrapper.classList.toggle("is-open", Boolean(open));
       if (btn) btn.setAttribute("aria-expanded", String(Boolean(open)));
       if (open) {
@@ -96,7 +139,9 @@
     renderReady(autoShow, allowAutoOpen) {
       ensureStyles();
       syncCompactMode(true);
-      getHostContainer().innerHTML = `<div class="pwa-popover-box"><div class="pwa-ready-text">Ready for offline use!</div></div>`;
+      const host = getHostContainer();
+      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-ready-text">Ready for offline use!</div></div>`;
+      enforceSingleHost(host);
       if (autoShow && allowAutoOpen) this.setOpen(true, false);
     },
     renderUpdateComplete(autoShow, allowAutoOpen, onRefresh) {
@@ -104,6 +149,7 @@
       syncCompactMode(false);
       const host = getHostContainer();
       host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-title">Update<br>downloaded</div><div class="pwa-desc"><span>Refresh to apply the latest changes.</span></div><div class="pwa-btns"><button type="button" id="pwa-refresh-btn" class="pwa-btn">Refresh</button></div></div>`;
+      enforceSingleHost(host);
       host.querySelector("#pwa-refresh-btn")?.addEventListener("click", (e) => {
         e.stopPropagation();
         onRefresh?.();
@@ -119,6 +165,7 @@
       const desc = isUpdate ? `<span>Update size</span>${pill}` : `<span>Offline bundle size</span>${pill}`;
       const host = getHostContainer();
       host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-title">${title}</div><div class="pwa-desc">${desc}</div><div class="pwa-btns"><button type="button" class="pwa-btn pwa-yes">Yes</button><button type="button" class="pwa-btn pwa-no">No</button></div></div>`;
+      enforceSingleHost(host);
       host.querySelector(".pwa-yes")?.addEventListener("click", (e) => {
         e.stopPropagation();
         if (!isUpdate) localStorage.setItem(OPT_IN_KEY, "yes");
@@ -141,7 +188,9 @@
       const totalLabel = hasTotal ? fmt(totalBytes) : "1 KB";
       const leftLabel = hasTotal ? `${fmt(Math.max(0, totalBytes - safeDone))} left` : "0 KB left";
       const displayPct = hasTotal ? pct : 100;
-      getHostContainer().innerHTML = `<div class="pwa-popover-box is-progress"><div class="pwa-row"><span class="pwa-title">${label}</span><b>${displayPct}%</b></div><div class="pwa-track"><div class="pwa-fill" style="width:${displayPct}%"></div></div><div class="pwa-row pwa-sub"><span>${fmt(safeDone)} / ${totalLabel}</span><span>${leftLabel}</span></div></div>`;
+      const host = getHostContainer();
+      host.innerHTML = `<div class="pwa-popover-box is-progress"><div class="pwa-row"><span class="pwa-title">${label}</span><b>${displayPct}%</b></div><div class="pwa-track"><div class="pwa-fill" style="width:${displayPct}%"></div></div><div class="pwa-row pwa-sub"><span>${fmt(safeDone)} / ${totalLabel}</span><span>${leftLabel}</span></div></div>`;
+      enforceSingleHost(host);
       if (forceOpen) {
         this.setOpen(true, false);
       } else if (allowAutoOpen && this.isOpen()) {
