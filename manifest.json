@@ -2,7 +2,7 @@
   "name": "Rorabina",
   "short_name": "Rorabina",
   "start_url": "/",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "portrait",
   "background_color": "#edefeb",
   "theme_color": "#ff7d19",
