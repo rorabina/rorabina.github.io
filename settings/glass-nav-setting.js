@@ -83,9 +83,9 @@
         align-items: center !important;
         justify-content: space-between !important;
         width: calc(100vw - 24px) !important;
-        max-width: 960px !important;
+        max-width: none !important;
         min-height: 54px !important;
-        padding: 6px 14px !important;
+        padding: 6px 18px 6px 14px !important;
         box-sizing: border-box !important;
       }
 
@@ -111,7 +111,7 @@
       #${TOP_BAR_ID} .split-top-right {
         display: inline-flex !important;
         align-items: center !important;
-        gap: 8px !important;
+        gap: 4px !important;
         white-space: nowrap !important;
         flex-shrink: 0 !important;
       }
@@ -126,9 +126,9 @@
         align-items: center !important;
         justify-content: center !important;
         width: calc(100vw - 24px) !important;
-        max-width: 720px !important;
+        max-width: none !important;
         min-height: 54px !important;
-        padding: 6px 10px !important;
+        padding: 6px 12px !important;
         box-sizing: border-box !important;
       }
 
@@ -148,7 +148,7 @@
         align-items: center !important;
         justify-content: center !important;
         gap: 6px !important;
-        padding: 8px 12px !important;
+        padding: 8px 10px !important;
         border-radius: 999px !important;
         text-decoration: none !important;
         white-space: nowrap !important;
@@ -460,7 +460,6 @@
     const brandTextSource = (brandEl && brandEl.querySelector('span, a')) || sampleLink || brandEl;
     const sampleDropItem = nav?.querySelector('.dropdown-menu .dropdown-item, .dropdown-menu a') || sampleLink;
 
-    let mobileApp = { text: 'Mobile App', href: 'app.html', iconHtml: '<span class="split-item-icon">📱</span>', sourceEl: sampleLink };
     let offlineTrigger = { text: 'Save Offline', href: '#', iconHtml: '<span class="split-item-icon">⬇</span>', sourceEl: sampleLink };
     const bottomItems = [];
     const moreItems = [];
@@ -488,9 +487,7 @@
           sourceEl: mainLink
         };
 
-        if (label.includes('mobile app')) {
-          mobileApp = item;
-        } else if (label.includes('save offline') || label.includes('offline')) {
+        if (label.includes('save offline') || label.includes('offline')) {
           offlineTrigger = item;
         } else {
           bottomItems.push(item);
@@ -541,15 +538,6 @@
 
     const topRight = document.createElement('div');
     topRight.className = 'split-top-right';
-
-    if (mobileApp) {
-      const appBtn = document.createElement('a');
-      appBtn.className = 'split-nav-item';
-      appBtn.href = mobileApp.href;
-      copyTypography(mobileApp.sourceEl, appBtn, sampleLink);
-      appBtn.innerHTML = `<span class="split-item-text">${mobileApp.text}</span>`;
-      topRight.appendChild(appBtn);
-    }
 
     const moreWrapper = document.createElement('div');
     moreWrapper.className = 'split-more-wrapper';
