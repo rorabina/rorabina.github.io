@@ -1,10 +1,10 @@
 /**
  * Rorabina Precision Animated Header Setting
  * - Targets the hero title inside #header15-kb / section.header15 on the homepage.
- * - Follows natural line wrapping (single line on wide Windows screens, multi-line on narrow Android screens).
- * - Preserves bold vs. non-bold chunk styling across both sentences.
+ * - Follows natural line wrapping (single line on wide screens, multi-line on narrow screens).
+ * - Preserves Mobirise's original font styling and bold vs. non-bold chunk styling across both sentences.
  * - Keeps the "Explore More" section heading centered across viewports.
- * - Anchors the timestamp subtitle near the bottom of the hero box while respecting horizontal bounds.
+ * - Leaves date/time text in its original layout without moving it to the bottom right.
  */
 document.addEventListener("DOMContentLoaded", function () {
   // Strict homepage check
@@ -73,124 +73,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-  function isAndroidPortrait() {
-    return window.innerHeight > window.innerWidth && window.innerWidth <= 991.98;
-  }
-
-  function computeAlignedRightOffset(heroRect) {
-    const featuresSection =
-      document.getElementById("features036-fq") ||
-      document.querySelector('section[class*="features036"]');
-
-    if (featuresSection) {
-      const paragraphs = Array.from(featuresSection.querySelectorAll("p, .mbr-text"));
-      const travelogueP = paragraphs.find(
-        (p) => p.textContent && p.textContent.includes("Travelogues uncovering hidden local")
-      );
-      if (travelogueP) {
-        const pRect = travelogueP.getBoundingClientRect();
-        if (
-          pRect.width > 0 &&
-          pRect.right <= heroRect.right + 4 &&
-          pRect.left >= heroRect.left - 4
-        ) {
-          return Math.max(24, Math.round(heroRect.right - pRect.right));
-        }
-      }
-
-      const visibleCards = Array.from(
-        featuresSection.querySelectorAll(".item-wrapper, .card-wrapper, .card-box")
-      )
-        .map((card) => card.querySelector("p, .mbr-text") || card)
-        .filter((el) => {
-          const r = el.getBoundingClientRect();
-          return r.width > 0 && r.right <= heroRect.right + 4 && r.left >= heroRect.left - 4;
-        });
-
-      if (visibleCards.length > 0) {
-        const rightmostRight = Math.max(
-          ...visibleCards.map((el) => el.getBoundingClientRect().right)
-        );
-        return Math.max(24, Math.round(heroRect.right - rightmostRight));
-      }
-    }
-
-    const refContainer =
-      (featuresSection && featuresSection.querySelector(".container")) ||
-      heroSection.querySelector(".container, .container-fluid");
-    if (refContainer) {
-      const cRect = refContainer.getBoundingClientRect();
-      return Math.max(24, Math.round(heroRect.right - cRect.right + 36));
-    }
-
-    return 48;
-  }
-
-  function computeUpwardBottomOffset(heroRect) {
-    const bottomBar =
-      document.getElementById("split-bottom-nav-bar") ||
-      document.getElementById("glass-bottom-nav-pill") ||
-      document.getElementById("rorabina-bottom-glass-bar");
-
-    if (bottomBar) {
-      const barRect = bottomBar.getBoundingClientRect();
-      if (barRect.height > 0) {
-        if (heroRect && heroRect.bottom > 0) {
-          const gapFromHeroBottom = heroRect.bottom - barRect.top;
-          return Math.max(
-            115,
-            Math.round(gapFromHeroBottom + 14),
-            Math.round(barRect.height + 28)
-          );
-        }
-        return Math.max(115, Math.round(barRect.height + 36));
-      }
-    }
-    return 115;
-  }
-
-  function placeSubtitleAtBottom() {
-    const heroRect = heroSection.getBoundingClientRect();
-    const rightOffset = computeAlignedRightOffset(heroRect);
-    const bottomOffset = computeUpwardBottomOffset(heroRect);
-    const maxWidth = Math.max(220, Math.round(heroRect.width - rightOffset * 2));
-
-    heroSection.style.setProperty("overflow-x", "clip", "important");
-    document.documentElement.style.setProperty("overflow-x", "clip", "important");
-    document.body.style.setProperty("overflow-x", "clip", "important");
-
-    const allElements = heroSection.querySelectorAll("*");
-    allElements.forEach((el) => {
-      if (
-        el.textContent &&
-        (el.textContent.includes("Site Last Updated") ||
-          el.textContent.includes("Rabina Standard Time"))
-      ) {
-        if (
-          !el.classList.contains("mbr-section-title") &&
-          !el.contains(headerElement) &&
-          !headerElement.contains(el)
-        ) {
-          const targetBlock = el.closest("p") || el.closest("div") || el;
-          if (!targetBlock.contains(headerElement)) {
-            if (targetBlock.parentNode !== heroSection) {
-              heroSection.appendChild(targetBlock);
-            }
-            targetBlock.style.setProperty("position", "absolute", "important");
-            targetBlock.style.setProperty("right", `${rightOffset}px`, "important");
-            targetBlock.style.setProperty("left", "auto", "important");
-            targetBlock.style.setProperty("top", "auto", "important");
-            targetBlock.style.setProperty("bottom", `${bottomOffset}px`, "important");
-            targetBlock.style.setProperty("max-width", `${maxWidth}px`, "important");
-            targetBlock.style.setProperty("transform", "none", "important");
-            targetBlock.style.setProperty("margin", "0", "important");
-            targetBlock.style.setProperty("z-index", "5", "important");
-          }
-        }
-      }
-    });
-  }
-
   const sentence1 = [
     { text: "A central space for ideas,", bold: true },
     { text: " media,", bold: false },
@@ -205,98 +87,49 @@ document.addEventListener("DOMContentLoaded", function () {
 
   let currentSentenceIndex = 0;
   let currentChunkIndex = 0;
-  let lockedTopPx = null;
-  let lockedLeftPx = null;
 
-  function lockVerticalBaseline() {
-    const parentEl = headerElement.parentElement;
-    if (!parentEl) return;
-
-    const heroRect = heroSection.getBoundingClientRect();
-    const matchingPadding = computeAlignedRightOffset(heroRect);
-    const portraitMode = isAndroidPortrait();
-
+  function reserveWrappedHeight() {
     const currentWidth = headerElement.getBoundingClientRect().width;
-    if (currentWidth > 0) {
-      const full1 = sentence1
-        .map((c) => (c.bold ? `<strong>${c.text}</strong>` : c.text))
-        .join("");
-      const full2 = sentence2
-        .map((c) => (c.bold ? `<strong>${c.text}</strong>` : c.text))
-        .join("");
+    if (currentWidth <= 0) return;
 
-      const probe = headerElement.cloneNode(false);
-      probe.removeAttribute("id");
-      probe.style.position = "fixed";
-      probe.style.visibility = "hidden";
-      probe.style.pointerEvents = "none";
-      probe.style.left = "-9999px";
-      probe.style.top = "0";
-      probe.style.width = `${currentWidth}px`;
-      probe.style.minHeight = "0";
-      probe.style.height = "auto";
-      probe.innerHTML = full1;
-      document.body.appendChild(probe);
-      const h1 = probe.getBoundingClientRect().height;
-      probe.innerHTML = full2;
-      const h2 = probe.getBoundingClientRect().height;
-      document.body.removeChild(probe);
+    const full1 = sentence1
+      .map((c) => (c.bold ? `<strong>${c.text}</strong>` : c.text))
+      .join("");
+    const full2 = sentence2
+      .map((c) => (c.bold ? `<strong>${c.text}</strong>` : c.text))
+      .join("");
 
-      const stableMinHeight = Math.ceil(Math.max(h1, h2));
-      if (stableMinHeight > 0) {
-        headerElement.style.setProperty("min-height", `${stableMinHeight}px`, "important");
-      }
-    }
+    const probe = headerElement.cloneNode(false);
+    probe.removeAttribute("id");
+    probe.style.position = "fixed";
+    probe.style.visibility = "hidden";
+    probe.style.pointerEvents = "none";
+    probe.style.left = "-9999px";
+    probe.style.top = "0";
+    probe.style.width = `${currentWidth}px`;
+    probe.style.minHeight = "0";
+    probe.style.height = "auto";
+    probe.innerHTML = full1;
+    document.body.appendChild(probe);
+    const h1 = probe.getBoundingClientRect().height;
+    probe.innerHTML = full2;
+    const h2 = probe.getBoundingClientRect().height;
+    document.body.removeChild(probe);
 
-    const pRect = parentEl.getBoundingClientRect();
-    const hRect = headerElement.getBoundingClientRect();
-
-    if (lockedTopPx === null) {
-      const baseTop = Math.round(hRect.top - pRect.top);
-      const upwardNudge = portraitMode ? 24 : 38;
-      lockedTopPx = Math.max(12, baseTop - upwardNudge);
-    }
-
-    headerElement.style.setProperty("position", "relative", "important");
-    headerElement.style.setProperty("top", `${lockedTopPx}px`, "important");
-
-    if (portraitMode) {
-      const desiredHeroLeft = heroRect.left + matchingPadding;
-      const localLeft = Math.round(desiredHeroLeft - pRect.left);
-      lockedLeftPx = Math.min(localLeft, localLeft - 8);
-      headerElement.style.setProperty("left", `${lockedLeftPx}px`, "important");
-    } else {
-      headerElement.style.removeProperty("left");
+    const stableMinHeight = Math.ceil(Math.max(h1, h2));
+    if (stableMinHeight > 0) {
+      headerElement.style.setProperty("min-height", `${stableMinHeight}px`, "important");
     }
   }
 
   function syncHeroElements() {
-    placeSubtitleAtBottom();
-    lockVerticalBaseline();
+    reserveWrappedHeight();
     centerExploreMoreSection();
   }
 
-  function resyncHeroOnReturn() {
-    lockedTopPx = null;
-    lockedLeftPx = null;
-    syncHeroElements();
-    requestAnimationFrame(syncHeroElements);
-    setTimeout(syncHeroElements, 180);
-  }
-
-  window.addEventListener("load", resyncHeroOnReturn);
-  window.addEventListener("resize", resyncHeroOnReturn);
-  window.addEventListener("pageshow", resyncHeroOnReturn);
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") {
-      resyncHeroOnReturn();
-    }
-  });
-
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener("resize", resyncHeroOnReturn);
-    window.visualViewport.addEventListener("scroll", placeSubtitleAtBottom);
-  }
+  window.addEventListener("load", syncHeroElements);
+  window.addEventListener("resize", syncHeroElements);
+  window.addEventListener("pageshow", syncHeroElements);
 
   function renderSentenceWithGranularFade(activeSentence, chunkIndex) {
     let html = "";
@@ -315,7 +148,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function runAnimation() {
-    lockVerticalBaseline();
+    reserveWrappedHeight();
     const activeSentence = currentSentenceIndex === 0 ? sentence1 : sentence2;
 
     if (currentChunkIndex < activeSentence.length) {
@@ -335,7 +168,7 @@ document.addEventListener("DOMContentLoaded", function () {
           headerElement.innerHTML = nextSentence[0].bold
             ? `<span style="font-weight: bold;">${nextSentence[0].text}</span>`
             : nextSentence[0].text;
-          lockVerticalBaseline();
+          reserveWrappedHeight();
           headerElement.style.opacity = "1";
           currentChunkIndex = 1;
           setTimeout(runAnimation, 1400);
