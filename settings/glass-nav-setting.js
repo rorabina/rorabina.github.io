@@ -2,19 +2,18 @@
 (function applyGlassNavSetting() {
   if (document.getElementById('glass-nav-setting-styles')) return;
 
-  const TOP_PILL_ID = 'glass-top-nav-pill';
-  const BOTTOM_PILL_ID = 'glass-bottom-nav-pill';
+  const TOP_BAR_ID = 'split-top-nav-bar';
+  const BOTTOM_BAR_ID = 'split-bottom-nav-bar';
 
   const style = document.createElement('style');
   style.id = 'glass-nav-setting-styles';
   style.textContent = `
-    /* Keep the outer full-width Mobirise header/nav completely invisible even on hover */
     section[class*="menu"],
     header,
-    nav.navbar:not(.glass-split-pill),
-    nav.navbar:not(.glass-split-pill):hover,
-    nav.navbar:not(.glass-split-pill).scrolled,
-    nav.navbar:not(.glass-split-pill).opened {
+    nav.navbar:not(.split-nav-pill),
+    nav.navbar:not(.split-nav-pill):hover,
+    nav.navbar:not(.split-nav-pill).scrolled,
+    nav.navbar:not(.split-nav-pill).opened {
       background: transparent !important;
       background-color: transparent !important;
       box-shadow: none !important;
@@ -23,11 +22,10 @@
       -webkit-backdrop-filter: none !important;
     }
 
-    html.glass-split-ready section[class*="menu"] .navbar {
+    html.split-nav-ready section[class*="menu"] .navbar {
       display: none !important;
     }
 
-    /* Pill container matching original 1px border & soft ambient shadow */
     .glass-nav-pill {
       position: relative !important;
       overflow: visible !important;
@@ -45,7 +43,6 @@
       border-color: rgba(255, 255, 255, 0.42) !important;
     }
 
-    /* High-transparency frosted glass on ::before so background text shows through in soft blur */
     .glass-nav-pill::before {
       content: "" !important;
       position: absolute !important;
@@ -63,7 +60,6 @@
       background: rgba(255, 255, 255, 0.05) !important;
     }
 
-    /* Keep inner link wrappers transparent so there's no double-box inside the pill */
     .glass-nav-pill .navbar-collapse,
     .glass-nav-pill .navbar-nav {
       background: transparent !important;
@@ -72,8 +68,7 @@
       border: none !important;
     }
 
-    /* Split Top Pill (Windows / Desktop): Extra thickness for rich frosted glass visibility */
-    #${TOP_PILL_ID} {
+    #${TOP_BAR_ID} {
       position: fixed !important;
       top: 14px !important;
       left: 50% !important;
@@ -82,11 +77,9 @@
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
-      min-height: 78px !important;
-      padding: 14px 28px !important;
     }
 
-    #${TOP_PILL_ID} .glass-brand-group {
+    #${TOP_BAR_ID} .split-brand-group {
       display: inline-flex !important;
       align-items: center !important;
       gap: 12px !important;
@@ -94,29 +87,21 @@
       white-space: nowrap !important;
     }
 
-    /* Preserve original brand logo shape and aspect ratio with generous desktop height */
-    #${TOP_PILL_ID} .glass-brand-group img {
+    #${TOP_BAR_ID} .split-brand-group img {
       display: block !important;
-      height: 46px !important;
-      width: auto !important;
-      max-width: none !important;
       border-radius: 0 !important;
       flex-shrink: 0 !important;
     }
 
-    #${TOP_PILL_ID} .glass-brand-text {
-      display: inline-block !important;
-      white-space: nowrap !important;
-    }
-
-    #${TOP_PILL_ID} .glass-top-right {
+    #${TOP_BAR_ID} .split-brand-text,
+    #${TOP_BAR_ID} .split-top-right {
       display: inline-flex !important;
       align-items: center !important;
       gap: 10px !important;
+      white-space: nowrap !important;
     }
 
-    /* Split Bottom Pill (Windows / Desktop): Extra thickness matching top bar & glass-effect prominence */
-    #${BOTTOM_PILL_ID} {
+    #${BOTTOM_BAR_ID} {
       position: fixed !important;
       bottom: 14px !important;
       left: 50% !important;
@@ -125,11 +110,9 @@
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
-      min-height: 78px !important;
-      padding: 14px 28px !important;
     }
 
-    #${BOTTOM_PILL_ID} .glass-bottom-nav {
+    #${BOTTOM_BAR_ID} .split-bottom-nav {
       display: flex !important;
       flex-direction: row !important;
       align-items: center !important;
@@ -138,13 +121,13 @@
       gap: 10px !important;
     }
 
-    .glass-nav-item {
+    .split-nav-item {
       position: relative !important;
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
       gap: 8px !important;
-      padding: 8px 14px !important;
+      padding: 8px 12px !important;
       border-radius: 999px !important;
       text-decoration: none !important;
       white-space: nowrap !important;
@@ -155,49 +138,65 @@
       -webkit-tap-highlight-color: transparent !important;
     }
 
-    .glass-nav-item .glass-item-icon {
+    .split-nav-item .split-item-icon {
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
       line-height: 1 !important;
     }
 
-    #${BOTTOM_PILL_ID} .glass-nav-item .glass-item-icon,
-    #${BOTTOM_PILL_ID} .glass-nav-item .glass-item-icon * {
+    #${TOP_BAR_ID} .split-nav-item .split-item-icon,
+    #${TOP_BAR_ID} .split-nav-item .split-item-icon * {
       font-size: 20px !important;
+      line-height: 1 !important;
     }
 
-    /* Mobirise-style hamburger toggle icon with uniform line weight across all 3 bars */
-    .glass-mobirise-burger {
+    .split-update-badge {
+      display: none;
+      position: absolute !important;
+      top: 1px !important;
+      right: 1px !important;
+      min-width: 14px !important;
+      height: 14px !important;
+      padding: 0 3px !important;
+      border-radius: 999px !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 9px !important;
+      font-weight: 800 !important;
+      line-height: 1 !important;
+      color: currentColor !important;
+      background: rgba(255, 255, 255, 0.14) !important;
+      border: 1px solid currentColor !important;
+      pointer-events: none !important;
+    }
+
+    #split-download-toggle-btn.has-update .split-update-badge {
+      display: inline-flex !important;
+    }
+
+    .split-mobirise-burger {
       display: inline-flex !important;
       flex-direction: column !important;
       align-items: center !important;
       justify-content: center !important;
       gap: 5px !important;
-      width: 26px !important;
-      height: 24px !important;
     }
 
-    .glass-mobirise-burger span {
+    .split-mobirise-burger span {
       display: block !important;
-      width: 22px !important;
-      height: 2.5px !important;
       border-radius: 999px !important;
       background-color: currentColor !important;
       opacity: 1 !important;
       transform: translateZ(0) !important;
     }
 
-    /* Matching high-transparency frosted glass for dropdown menus */
     .glass-nav-pill .dropdown-menu,
     .glass-nav-pill .nav-item.dropdown .dropdown-menu,
     .glass-nav-pill ul ul,
-    .glass-more-dropdown {
-      margin-top: 6px !important;
-      top: 100% !important;
-      right: 0 !important;
-      left: auto !important;
-      padding: 8px !important;
+    .split-more-dropdown,
+    .split-download-dropdown {
+      padding: 12px 16px !important;
       border-radius: 20px !important;
       background: rgba(255, 255, 255, 0.04) !important;
       background-color: rgba(255, 255, 255, 0.04) !important;
@@ -208,20 +207,61 @@
       z-index: 1060 !important;
     }
 
-    .glass-more-dropdown {
+    .split-more-wrapper,
+    .split-download-wrapper {
+      position: relative !important;
+      display: inline-flex !important;
+      align-items: center !important;
+    }
+
+    .split-more-dropdown {
       display: none;
       position: absolute !important;
+      top: calc(100% + 28px) !important;
+      margin-top: 0 !important;
+      right: 0 !important;
+      left: auto !important;
       min-width: 190px !important;
     }
 
-    .glass-more-wrapper.is-open .glass-more-dropdown {
+    .split-more-wrapper.is-open .split-more-dropdown {
       display: block !important;
     }
 
-    /* Individual dropdown link hover highlight */
+    .split-download-dropdown {
+      display: none;
+      position: absolute !important;
+      top: calc(100% + 28px) !important;
+      margin-top: 0 !important;
+      right: 0 !important;
+      left: auto !important;
+      width: 310px !important;
+      min-width: 310px !important;
+      max-width: calc(100vw - 24px) !important;
+      box-sizing: border-box !important;
+      white-space: nowrap !important;
+    }
+
+    @media (min-width: 769px) {
+      .split-download-dropdown {
+        width: 380px !important;
+        min-width: 380px !important;
+      }
+    }
+
+    .split-download-dropdown.is-ready-compact {
+      width: max-content !important;
+      min-width: 0 !important;
+      max-width: calc(100vw - 24px) !important;
+    }
+
+    .split-download-wrapper.is-open .split-download-dropdown {
+      display: block !important;
+    }
+
     .glass-nav-pill .dropdown-menu .dropdown-item,
     .glass-nav-pill .dropdown-menu a,
-    .glass-more-dropdown a {
+    .split-more-dropdown a {
       display: block !important;
       border-radius: 12px !important;
       padding: 8px 14px !important;
@@ -232,37 +272,8 @@
 
     .glass-nav-pill .dropdown-menu .dropdown-item:hover,
     .glass-nav-pill .dropdown-menu a:hover,
-    .glass-more-dropdown a:hover {
+    .split-more-dropdown a:hover {
       background: rgba(255, 255, 255, 0.12) !important;
-    }
-
-    /* Android / Narrow Screens: Balanced logo size inside bar, larger bottom icons, icon-only labels */
-    @media (max-width: 991.98px) {
-      #${TOP_PILL_ID},
-      #${BOTTOM_PILL_ID} {
-        width: calc(100% - 24px) !important;
-        max-width: none !important;
-        min-height: 66px !important;
-        padding: 10px 18px !important;
-      }
-
-      #${TOP_PILL_ID} .glass-brand-group img {
-        height: 40px !important;
-        width: auto !important;
-        margin-top: 0 !important;
-        margin-bottom: 0 !important;
-      }
-
-      #${BOTTOM_PILL_ID} .glass-item-text {
-        display: none !important;
-      }
-
-      #${BOTTOM_PILL_ID} .glass-nav-item .glass-item-icon,
-      #${BOTTOM_PILL_ID} .glass-nav-item .glass-item-icon * {
-        font-size: 24px !important;
-        width: 24px !important;
-        height: 24px !important;
-      }
     }
   `;
   document.head.appendChild(style);
@@ -271,15 +282,15 @@
     const icon = el.querySelector('[class*="mobi"], [class*="mbr-iconfont"], [class*="fa"], svg, i');
     if (icon) {
       const clone = icon.cloneNode(true);
-      clone.classList.add('glass-item-icon');
+      clone.classList.add('split-item-icon');
       return clone.outerHTML;
     }
     const text = (el.textContent || '').trim();
     const firstCode = text.codePointAt(0);
     if (firstCode && firstCode > 0x2500) {
-      return `<span class="glass-item-icon">${String.fromCodePoint(firstCode)}</span>`;
+      return `<span class="split-item-icon">${String.fromCodePoint(firstCode)}</span>`;
     }
-    return '<span class="glass-item-icon">•</span>';
+    return '<span class="split-item-icon">•</span>';
   }
 
   function cleanText(el) {
@@ -298,139 +309,119 @@
     if (!target) return;
     const primaryCs = source ? window.getComputedStyle(source) : null;
     const fallbackCs = fallbackSource ? window.getComputedStyle(fallbackSource) : null;
-
-    const fontFamily = (primaryCs && primaryCs.fontFamily) || (fallbackCs && fallbackCs.fontFamily) || '';
-    const fontSize = (primaryCs && primaryCs.fontSize) || (fallbackCs && fallbackCs.fontSize) || '';
-    const fontWeight = (primaryCs && primaryCs.fontWeight) || (fallbackCs && fallbackCs.fontWeight) || '';
-    const fontStyle = (primaryCs && primaryCs.fontStyle) || (fallbackCs && fallbackCs.fontStyle) || '';
-    const letterSpacing = (primaryCs && primaryCs.letterSpacing) || (fallbackCs && fallbackCs.letterSpacing) || '';
-    const textTransform = (primaryCs && primaryCs.textTransform) || (fallbackCs && fallbackCs.textTransform) || '';
-
-    let color = primaryCs ? primaryCs.color : '';
-    if (isBlackOrDefaultColor(color) && fallbackCs && !isBlackOrDefaultColor(fallbackCs.color)) {
-      color = fallbackCs.color;
-    }
-
-    if (fontFamily) target.style.setProperty('font-family', fontFamily, 'important');
-    if (fontSize) target.style.setProperty('font-size', fontSize, 'important');
-    if (fontWeight) target.style.setProperty('font-weight', fontWeight, 'important');
-    if (fontStyle) target.style.setProperty('font-style', fontStyle, 'important');
-    if (letterSpacing) target.style.setProperty('letter-spacing', letterSpacing, 'important');
-    if (textTransform) target.style.setProperty('text-transform', textTransform, 'important');
-    if (color) target.style.setProperty('color', color, 'important');
+    const props = [
+      ['fontFamily', primaryCs?.fontFamily || fallbackCs?.fontFamily],
+      ['fontSize', primaryCs?.fontSize || fallbackCs?.fontSize],
+      ['fontWeight', primaryCs?.fontWeight || fallbackCs?.fontWeight],
+      ['fontStyle', primaryCs?.fontStyle || fallbackCs?.fontStyle],
+      ['letterSpacing', primaryCs?.letterSpacing || fallbackCs?.letterSpacing],
+      ['textTransform', primaryCs?.textTransform || fallbackCs?.textTransform],
+      ['color', primaryCs && !isBlackOrDefaultColor(primaryCs.color) ? primaryCs.color : fallbackCs?.color || primaryCs?.color]
+    ];
+    props.forEach(([cssProp, val]) => {
+      if (val) {
+        const kebab = cssProp.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
+        target.style.setProperty(kebab, val, 'important');
+      }
+    });
   }
 
-  function resolveDesktopBarWidth(nav) {
-    const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
-
-    // 1. Measure visible card/content boxes inside main page sections (excluding nav menus & footer/display-7)
-    const contentBlocks = Array.from(
-      document.querySelectorAll(
-        'section:not([class*="menu"]):not([class*="footer"]):not(.display-7) .item-wrapper, ' +
-        'section:not([class*="menu"]):not([class*="footer"]):not(.display-7) .card-wrapper, ' +
-        'section:not([class*="menu"]):not([class*="footer"]):not(.display-7) .card-box, ' +
-        'section:not([class*="menu"]):not([class*="footer"]):not(.display-7) .content-wrap'
-      )
-    ).filter((el) => {
-      const style = window.getComputedStyle(el);
-      const rect = el.getBoundingClientRect();
-      return (
-        style.display !== 'none' &&
-        style.visibility !== 'hidden' &&
-        rect.width > 40 &&
-        rect.height > 40 &&
-        rect.width < window.innerWidth - 16
-      );
-    });
-
-    if (contentBlocks.length > 0) {
-      let minLeft = Infinity;
-      let maxRight = -Infinity;
-      contentBlocks.forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        if (rect.left < minLeft) minLeft = rect.left;
-        if (rect.right > maxRight) maxRight = rect.right;
-      });
-      if (minLeft < Infinity && maxRight > minLeft) {
-        return `${Math.round((maxRight - minLeft) / zoom)}px`;
-      }
-    }
-
-    // 2. Fallback to the bounded width of visible content containers on the page
-    const containers = Array.from(
-      document.querySelectorAll(
-        'section:not([class*="menu"]):not([class*="footer"]):not(.display-7) .container, ' +
-        'section:not([class*="menu"]):not([class*="footer"]):not(.display-7) .container-fluid'
-      )
-    ).filter((el) => {
-      const style = window.getComputedStyle(el);
-      const rect = el.getBoundingClientRect();
-      return (
-        style.display !== 'none' &&
-        style.visibility !== 'hidden' &&
-        rect.width >= 480 &&
-        rect.width < window.innerWidth - 16 &&
-        rect.height > 30
-      );
-    });
-
-    if (containers.length > 0) {
-      let targetWidth = 0;
-      containers.forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        if (rect.width > targetWidth) {
-          targetWidth = Math.round(rect.width);
-        }
-      });
-      if (targetWidth > 0) {
-        return `${Math.round(targetWidth / zoom)}px`;
-      }
-    }
-
-    // 3. Final fallback to the original navbar container
-    const navContainer = nav ? nav.querySelector(':scope > .container, :scope > .container-fluid') : null;
-    const navRect = navContainer ? navContainer.getBoundingClientRect() : null;
-    return navRect && navRect.width > 0 ? `${Math.round(navRect.width / zoom)}px` : '100%';
-  }
-
-  function syncDesktopBarWidths() {
-    if (window.innerWidth <= 991.98) return;
+  function syncAllNavTypography() {
     const nav = document.querySelector('nav.navbar');
-    const topPill = document.getElementById(TOP_PILL_ID);
-    const bottomPill = document.getElementById(BOTTOM_PILL_ID);
-    if (!topPill && !bottomPill) return;
+    if (!nav) return;
 
-    const pillWidth = resolveDesktopBarWidth(nav);
-    if (topPill) topPill.style.setProperty('width', pillWidth, 'important');
-    if (bottomPill) bottomPill.style.setProperty('width', pillWidth, 'important');
+    const brandEl = nav.querySelector('.navbar-brand, a[href*="index.html"], a[href="/"]');
+    const sampleLink = nav.querySelector('.nav-link') || brandEl || nav;
+    const brandTextSource = (brandEl && brandEl.querySelector('span, a')) || sampleLink || brandEl;
+    const sampleDropItem = nav.querySelector('.dropdown-menu .dropdown-item, .dropdown-menu a') || sampleLink;
+
+    const topBar = document.getElementById(TOP_BAR_ID);
+    const bottomBar = document.getElementById(BOTTOM_BAR_ID);
+
+    if (topBar) {
+      const brandGroup = topBar.querySelector('.split-brand-group');
+      const brandLabel = topBar.querySelector('.split-brand-text');
+      if (brandGroup) copyTypography(brandTextSource, brandGroup, sampleLink);
+      if (brandLabel) copyTypography(sampleLink, brandLabel, brandTextSource);
+
+      topBar.querySelectorAll('.split-nav-item').forEach((itemEl) => {
+        copyTypography(sampleLink, itemEl, brandTextSource);
+      });
+
+      topBar.querySelectorAll('.split-more-dropdown a').forEach((linkEl) => {
+        copyTypography(sampleDropItem, linkEl, sampleLink);
+      });
+
+      const downloadDropdown = topBar.querySelector('#split-download-dropdown');
+      if (downloadDropdown) {
+        copyTypography(sampleDropItem || sampleLink, downloadDropdown, sampleLink);
+      }
+    }
+
+    if (bottomBar) {
+      bottomBar.querySelectorAll('.split-nav-item').forEach((linkEl) => {
+        copyTypography(sampleLink, linkEl, brandTextSource);
+      });
+    }
+  }
+
+  function positionDropdownBelowTopBar(wrapperEl, dropdownEl) {
+    const topBar = document.getElementById(TOP_BAR_ID);
+    if (!topBar || !wrapperEl || !dropdownEl) return;
+    const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
+    const topBarRect = topBar.getBoundingClientRect();
+    const wrapperRect = wrapperEl.getBoundingClientRect();
+    const offsetPx = Math.round((topBarRect.bottom - wrapperRect.top) / zoom) + 10;
+    if (offsetPx > 0) {
+      dropdownEl.style.setProperty('top', `${offsetPx}px`, 'important');
+    }
+  }
+
+  function renderFallbackChoice(dropdownEl) {
+    if (!dropdownEl) return;
+    if (localStorage.getItem('pwa_fully_cached') === 'true') {
+      dropdownEl.classList.add('is-ready-compact');
+      dropdownEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;font:inherit;color:inherit;white-space:nowrap"><div style="font-weight:700;white-space:nowrap">Ready for offline use!</div></div>`;
+      return;
+    }
+    dropdownEl.classList.remove('is-ready-compact');
+    dropdownEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;font:inherit;color:inherit;white-space:nowrap"><div style="font-weight:700;white-space:nowrap">Download for Offline Use?</div><div style="font-size:.88em;line-height:1.35;opacity:.95;white-space:nowrap">Offline bundle size.</div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px"><button type="button" class="split-dl-no" style="border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.12);color:inherit;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">No</button><button type="button" class="split-dl-yes" style="border:none;background:#3b82f6;color:#fff;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">Yes</button></div></div>`;
+    dropdownEl.querySelector('.split-dl-no')?.addEventListener('click', () => {
+      document.getElementById('split-download-wrapper')?.classList.remove('is-open');
+      document.getElementById('split-download-toggle-btn')?.setAttribute('aria-expanded', 'false');
+    });
+    dropdownEl.querySelector('.split-dl-yes')?.addEventListener('click', () => {
+      localStorage.setItem('pwa_offline_opt_in', 'yes');
+      window.rorabinaOfflineDialog?.onOpen?.();
+    });
   }
 
   function styleNavbarPill() {
-    if (document.getElementById(TOP_PILL_ID) && document.getElementById(BOTTOM_PILL_ID)) {
-      document.documentElement.classList.add('glass-split-ready');
-      syncDesktopBarWidths();
+    if (document.getElementById(TOP_BAR_ID) && document.getElementById(BOTTOM_BAR_ID)) {
+      document.documentElement.classList.add('split-nav-ready');
+      syncAllNavTypography();
+      window.splitNavSizeSync?.();
+      window.rorabinaOfflineDialog?.bindHost?.();
       return;
     }
 
     const nav = document.querySelector('nav.navbar');
     if (!nav) return;
 
-    const pillWidth = resolveDesktopBarWidth(nav);
     const brandEl = nav.querySelector('.navbar-brand, a[href*="index.html"], a[href="/"]');
     const brandImg = brandEl ? brandEl.querySelector('img') : null;
     const brandHref = (brandEl && brandEl.getAttribute('href')) || 'index.html';
     const brandName = 'Rorabina';
-
     const sampleLink = nav.querySelector('.nav-link') || brandEl || nav;
     const brandTextSource = (brandEl && brandEl.querySelector('span, a')) || sampleLink || brandEl;
     const sampleDropItem = nav.querySelector('.dropdown-menu .dropdown-item, .dropdown-menu a') || sampleLink;
 
     let mobileApp = null;
+    let offlineTrigger = null;
     const bottomItems = [];
     const moreItems = [];
 
-    const topItems = Array.from(nav.querySelectorAll('.navbar-nav > .nav-item, .navbar-nav > li'));
-    topItems.forEach((li) => {
+    nav.querySelectorAll('.navbar-nav > .nav-item, .navbar-nav > li').forEach((li) => {
       const dropLinks = Array.from(li.querySelectorAll('.dropdown-menu a, .dropdown-item'));
       const mainLink = li.querySelector(':scope > a.nav-link, :scope > a');
       const label = cleanText(mainLink || li).toLowerCase();
@@ -445,24 +436,28 @@
       }
 
       if (!mainLink) return;
-      const text = cleanText(mainLink);
-      const href = mainLink.getAttribute('href') || '#';
-      const iconHtml = extractIcon(mainLink);
+      const item = {
+        text: cleanText(mainLink),
+        href: mainLink.getAttribute('href') || '#',
+        iconHtml: extractIcon(mainLink),
+        sourceEl: mainLink
+      };
 
       if (label.includes('mobile app')) {
-        mobileApp = { text, href, iconHtml, sourceEl: mainLink };
+        mobileApp = item;
+      } else if (label.includes('save offline') || label.includes('offline')) {
+        offlineTrigger = item;
       } else {
-        bottomItems.push({ text, href, iconHtml, sourceEl: mainLink });
+        bottomItems.push(item);
       }
     });
 
-    const topPill = document.createElement('nav');
-    topPill.id = TOP_PILL_ID;
-    topPill.className = 'glass-nav-pill glass-split-pill';
-    topPill.style.width = pillWidth;
+    const topBar = document.createElement('nav');
+    topBar.id = TOP_BAR_ID;
+    topBar.className = 'glass-nav-pill split-nav-pill';
 
     const brandGroup = document.createElement('a');
-    brandGroup.className = 'glass-brand-group';
+    brandGroup.className = 'split-brand-group';
     brandGroup.href = brandHref;
     copyTypography(brandTextSource, brandGroup, sampleLink);
 
@@ -470,44 +465,41 @@
       const imgClone = document.createElement('img');
       imgClone.src = brandImg.getAttribute('src');
       imgClone.alt = brandName;
-      imgClone.style.setProperty('width', 'auto', 'important');
       brandGroup.appendChild(imgClone);
     }
 
     const brandLabel = document.createElement('span');
-    brandLabel.className = 'glass-brand-text';
+    brandLabel.className = 'split-brand-text';
     brandLabel.textContent = brandName;
     copyTypography(sampleLink, brandLabel, brandTextSource);
     brandGroup.appendChild(brandLabel);
-    topPill.appendChild(brandGroup);
+    topBar.appendChild(brandGroup);
 
     const topRight = document.createElement('div');
-    topRight.className = 'glass-top-right';
+    topRight.className = 'split-top-right';
 
     if (mobileApp) {
       const appBtn = document.createElement('a');
-      appBtn.className = 'glass-nav-item';
+      appBtn.className = 'split-nav-item';
       appBtn.href = mobileApp.href;
       copyTypography(mobileApp.sourceEl, appBtn, sampleLink);
-      appBtn.innerHTML = `<span class="glass-item-text">${mobileApp.text}</span>`;
+      appBtn.innerHTML = `<span class="split-item-text">${mobileApp.text}</span>`;
       topRight.appendChild(appBtn);
     }
 
     const moreWrapper = document.createElement('div');
-    moreWrapper.className = 'glass-more-wrapper';
+    moreWrapper.className = 'split-more-wrapper';
 
     const moreBtn = document.createElement('button');
     moreBtn.type = 'button';
-    moreBtn.className = 'glass-nav-item';
+    moreBtn.className = 'split-nav-item';
     moreBtn.setAttribute('aria-label', 'More menu');
     moreBtn.setAttribute('aria-expanded', 'false');
     copyTypography(sampleLink, moreBtn, brandTextSource);
-    moreBtn.innerHTML = `
-      <span class="glass-mobirise-burger" aria-hidden="true"><span></span><span></span><span></span></span>
-    `;
+    moreBtn.innerHTML = `<span class="split-mobirise-burger" aria-hidden="true"><span></span><span></span><span></span></span>`;
 
     const moreDropdown = document.createElement('div');
-    moreDropdown.className = 'glass-more-dropdown';
+    moreDropdown.className = 'split-more-dropdown';
     moreItems.forEach((m) => {
       const link = document.createElement('a');
       link.href = m.href;
@@ -520,11 +512,51 @@
       moreDropdown.appendChild(link);
     });
 
+    const downloadWrapper = document.createElement('div');
+    downloadWrapper.className = 'split-download-wrapper';
+    downloadWrapper.id = 'split-download-wrapper';
+
+    const downloadBtn = document.createElement('button');
+    downloadBtn.type = 'button';
+    downloadBtn.id = 'split-download-toggle-btn';
+    downloadBtn.className = 'split-nav-item';
+    downloadBtn.setAttribute('aria-label', offlineTrigger?.text || 'Save Offline');
+    downloadBtn.setAttribute('title', offlineTrigger?.text || 'Save Offline');
+    downloadBtn.setAttribute('aria-expanded', 'false');
+    copyTypography(offlineTrigger?.sourceEl || sampleLink, downloadBtn, sampleLink);
+    downloadBtn.innerHTML = `${offlineTrigger?.iconHtml || '<span class="split-item-icon">⬇</span>'}<span class="split-update-badge" aria-hidden="true">1</span>`;
+
+    const downloadDropdown = document.createElement('div');
+    downloadDropdown.id = 'split-download-dropdown';
+    downloadDropdown.className = 'split-download-dropdown';
+    copyTypography(sampleDropItem || sampleLink, downloadDropdown, sampleLink);
+    renderFallbackChoice(downloadDropdown);
+
+    downloadBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const willOpen = !downloadWrapper.classList.contains('is-open');
+      moreWrapper.classList.remove('is-open');
+      moreBtn.setAttribute('aria-expanded', 'false');
+      downloadWrapper.classList.toggle('is-open', willOpen);
+      downloadBtn.setAttribute('aria-expanded', String(willOpen));
+      if (willOpen) {
+        if (!downloadDropdown.innerHTML.trim()) renderFallbackChoice(downloadDropdown);
+        window.rorabinaOfflineDialog?.onOpen?.();
+        positionDropdownBelowTopBar(downloadWrapper, downloadDropdown);
+      }
+    });
+
     const toggleMore = (e) => {
       e.preventDefault();
       e.stopPropagation();
+      downloadWrapper.classList.remove('is-open');
+      downloadBtn.setAttribute('aria-expanded', 'false');
       const isOpen = moreWrapper.classList.toggle('is-open');
       moreBtn.setAttribute('aria-expanded', String(isOpen));
+      if (isOpen) {
+        positionDropdownBelowTopBar(moreWrapper, moreDropdown);
+      }
     };
 
     moreBtn.addEventListener('click', toggleMore);
@@ -534,51 +566,71 @@
         moreWrapper.classList.remove('is-open');
         moreBtn.setAttribute('aria-expanded', 'false');
       }
+      if (!downloadWrapper.contains(e.target)) {
+        downloadWrapper.classList.remove('is-open');
+        downloadBtn.setAttribute('aria-expanded', 'false');
+      }
     });
 
+    downloadWrapper.appendChild(downloadBtn);
+    downloadWrapper.appendChild(downloadDropdown);
     moreWrapper.appendChild(moreBtn);
     moreWrapper.appendChild(moreDropdown);
+    topRight.appendChild(downloadWrapper);
     topRight.appendChild(moreWrapper);
-    topPill.appendChild(topRight);
+    topBar.appendChild(topRight);
 
-    const bottomPill = document.createElement('nav');
-    bottomPill.id = BOTTOM_PILL_ID;
-    bottomPill.className = 'glass-nav-pill glass-split-pill';
-    bottomPill.style.width = pillWidth;
+    const bottomBar = document.createElement('nav');
+    bottomBar.id = BOTTOM_BAR_ID;
+    bottomBar.className = 'glass-nav-pill split-nav-pill';
 
     const bottomRow = document.createElement('div');
-    bottomRow.className = 'glass-bottom-nav';
+    bottomRow.className = 'split-bottom-nav';
 
     bottomItems.forEach((item) => {
       const link = document.createElement('a');
-      link.className = 'glass-nav-item';
+      link.className = 'split-nav-item';
       link.href = item.href;
       link.setAttribute('aria-label', item.text);
       link.setAttribute('title', item.text);
       copyTypography(item.sourceEl, link, sampleLink);
-      link.innerHTML = `${item.iconHtml}<span class="glass-item-text">${item.text}</span>`;
+      link.innerHTML = `${item.iconHtml}<span class="split-item-text">${item.text}</span>`;
       bottomRow.appendChild(link);
     });
 
-    bottomPill.appendChild(bottomRow);
+    bottomBar.appendChild(bottomRow);
+    document.body.appendChild(topBar);
+    document.body.appendChild(bottomBar);
+    document.documentElement.classList.add('split-nav-ready');
+    syncAllNavTypography();
+    window.splitNavSizeSync?.();
+    window.rorabinaOfflineDialog?.bindHost?.();
+  }
 
-    document.body.appendChild(topPill);
-    document.body.appendChild(bottomPill);
-    document.documentElement.classList.add('glass-split-ready');
-    syncDesktopBarWidths();
+  function resyncNavOnViewportChange() {
+    styleNavbarPill();
+    syncAllNavTypography();
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', styleNavbarPill);
+    document.addEventListener('DOMContentLoaded', resyncNavOnViewportChange);
   } else {
-    styleNavbarPill();
+    resyncNavOnViewportChange();
   }
-
   window.addEventListener('load', () => {
-    styleNavbarPill();
-    syncDesktopBarWidths();
-    setTimeout(syncDesktopBarWidths, 200);
+    resyncNavOnViewportChange();
+    setTimeout(syncAllNavTypography, 180);
   });
-
-  window.addEventListener('resize', syncDesktopBarWidths);
+  window.addEventListener('resize', () => {
+    syncAllNavTypography();
+    setTimeout(syncAllNavTypography, 120);
+  });
+  window.addEventListener('orientationchange', () => {
+    syncAllNavTypography();
+    setTimeout(() => {
+      window.splitNavSizeSync?.();
+      syncAllNavTypography();
+    }, 180);
+  });
+  window.addEventListener('pageshow', syncAllNavTypography);
 })();
