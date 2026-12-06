@@ -10,7 +10,7 @@
     const s = document.createElement("style");
     s.id = "pwa-cache-styles";
     s.textContent = `
-      .pwa-popover-box{display:flex;flex-direction:column;gap:8px;width:100%;min-width:0;max-width:100%;box-sizing:border-box;font:inherit;color:inherit;white-space:normal;overflow-wrap:break-word}
+      .pwa-popover-box{display:flex;flex-direction:column;gap:10px;padding:8px 14px;width:100%;min-width:0;max-width:100%;box-sizing:border-box;font:inherit;color:inherit;white-space:normal;overflow-wrap:break-word}
       .pwa-title{white-space:normal;overflow-wrap:break-word;min-width:0;font-weight:700 !important;color:inherit}
       .pwa-ready-text{white-space:nowrap;font-weight:400 !important;color:inherit}
       .pwa-track{width:100%;height:6px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden}
@@ -26,7 +26,7 @@
       .pwa-yes,#pwa-refresh-btn{background:#3b82f6;color:#fff}
       .pwa-yes:hover,#pwa-refresh-btn:hover{background:#2563eb}
       @media (max-width: 480px){
-        .pwa-popover-box{gap:6px;font-size:.92em}
+        .pwa-popover-box{gap:8px;padding:8px 14px;font-size:.92em}
         .pwa-row{gap:4px 8px}
       }
     `;
