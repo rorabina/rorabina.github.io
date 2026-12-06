@@ -1,6 +1,7 @@
 /**
  * Rorabina Precision Animated Header Setting
  * - Targets the hero title inside #header15-kb / section.header15 on the homepage.
+ * - Preserves an extra empty-line gap above the title so it stays clear of the top nav bar.
  * - Follows natural line wrapping (single line on wide screens, multi-line on narrow screens).
  * - Preserves Mobirise's original font styling and bold vs. non-bold chunk styling across both sentences.
  * - Keeps the "Explore More" section heading centered across viewports.
@@ -25,6 +26,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
   if (window.getComputedStyle(heroSection).position === "static") {
     heroSection.style.position = "relative";
+  }
+
+  function applyTopClearance() {
+    const computedStyle = window.getComputedStyle(headerElement);
+    const fontSizePx = parseFloat(computedStyle.fontSize) || 32;
+    const lineHeightPx = parseFloat(computedStyle.lineHeight) || fontSizePx * 1.2;
+    // Equivalent to one empty line above the title so it stays well clear of the top nav bar
+    const oneLineGapPx = Math.round(lineHeightPx);
+    headerElement.style.setProperty("margin-top", `${oneLineGapPx}px`, "important");
   }
 
   if (!document.getElementById("rorabina-word-fade-style")) {
@@ -89,6 +99,7 @@ document.addEventListener("DOMContentLoaded", function () {
   let currentChunkIndex = 0;
 
   function reserveWrappedHeight() {
+    applyTopClearance();
     const currentWidth = headerElement.getBoundingClientRect().width;
     if (currentWidth <= 0) return;
 
@@ -106,6 +117,7 @@ document.addEventListener("DOMContentLoaded", function () {
     probe.style.pointerEvents = "none";
     probe.style.left = "-9999px";
     probe.style.top = "0";
+    probe.style.marginTop = "0";
     probe.style.width = `${currentWidth}px`;
     probe.style.minHeight = "0";
     probe.style.height = "auto";
