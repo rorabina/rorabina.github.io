@@ -1343,7 +1343,7 @@ a {
 .cid-vCYHaxEj0q {
   padding-top: 2rem;
   padding-bottom: 3rem;
-  background-color: #edefeb;
+  background-image: url("../../../assets/images/20261207-171822-1920x1280.jpg");
 }
 .cid-vCYHaxEj0q .mbr-fallback-image.disabled {
   display: none;
@@ -1396,7 +1396,7 @@ a {
 .cid-vBIfgmubTG {
   padding-top: 0rem;
   padding-bottom: 0rem;
-  background-color: #edefeb;
+  background-image: url("../../../assets/images/20261207-171822-1920x1280.jpg");
 }
 .cid-vBIfgmubTG .mbr-fallback-image.disabled {
   display: none;
@@ -1449,7 +1449,7 @@ a {
 .cid-vCT4MulYfX {
   padding-top: 0rem;
   padding-bottom: 3rem;
-  background-color: #edefeb;
+  background-image: url("../../../assets/images/20261207-171822-1920x1280.jpg");
 }
 .cid-vCT4MulYfX .mbr-fallback-image.disabled {
   display: none;
@@ -1512,7 +1512,11 @@ a {
 .cid-vD01iVIude {
   padding-top: 0rem;
   padding-bottom: 0rem;
-  background-color: #edefeb;
+  background-image: url("../../../assets/images/20261207-171822-1920x1280.jpg");
+}
+.cid-vD01iVIude .mbr-overlay {
+  background: #edefeb;
+  opacity: 0.9;
 }
 .cid-vD01iVIude img,
 .cid-vD01iVIude .item-img {
@@ -1667,7 +1671,11 @@ a {
 .cid-vCq0DB8IXc {
   padding-top: 3rem;
   padding-bottom: 0rem;
-  background-color: #edefeb;
+  background-image: url("../../../assets/images/20261207-171822-1920x1280.jpg");
+}
+.cid-vCq0DB8IXc .mbr-overlay {
+  background: #edefeb;
+  opacity: 0.9;
 }
 .cid-vCq0DB8IXc img,
 .cid-vCq0DB8IXc .item-img {
@@ -1741,7 +1749,11 @@ a {
 .cid-vD69eEBZFo {
   padding-top: 0rem;
   padding-bottom: 10rem;
-  background-color: #edefeb;
+  background-image: url("../../../assets/images/20261207-171822-1920x1280.jpg");
+}
+.cid-vD69eEBZFo .mbr-overlay {
+  background: #edefeb;
+  opacity: 0.9;
 }
 .cid-vD69eEBZFo img,
 .cid-vD69eEBZFo .item-img {
@@ -1811,6 +1823,23 @@ a {
 }
 .cid-vD69eEBZFo .content-head {
   max-width: 800px;
+}
+.cid-vD6vwX4jDk {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  background-color: #edefeb;
+}
+.cid-vD6vwX4jDk .mbr-fallback-image.disabled {
+  display: none;
+}
+.cid-vD6vwX4jDk .mbr-fallback-image {
+  display: block;
+  background-size: cover;
+  background-position: center center;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
 }
 .cid-vD59qdyfHL {
   z-index: 1000;
@@ -4144,7 +4173,7 @@ a {
 .cid-vtOn9mVavZ {
   padding-top: 10rem;
   padding-bottom: 0rem;
-  background-image: url("../../../assets/images/20261207-152336-1920x1280.jpg");
+  background-image: url("../../../assets/images/20261207-171822-1920x1280.jpg");
 }
 .cid-vtOn9mVavZ .mbr-overlay {
   background: #edefeb;
@@ -4222,7 +4251,7 @@ a {
 .cid-vvuAW6XciB {
   padding-top: 6rem;
   padding-bottom: 0rem;
-  background-image: url("../../../assets/images/20261207-152336-1920x1280.jpg");
+  background-image: url("../../../assets/images/20261207-171822-1920x1280.jpg");
 }
 .cid-vvuAW6XciB .mbr-overlay {
   background: #edefeb;
@@ -4300,7 +4329,7 @@ a {
 .cid-vvy77x93Kc {
   padding-top: 6rem;
   padding-bottom: 10rem;
-  background-image: url("../../../assets/images/20261207-152336-1920x1280.jpg");
+  background-image: url("../../../assets/images/20261207-171822-1920x1280.jpg");
 }
 .cid-vvy77x93Kc .mbr-overlay {
   background: #edefeb;
@@ -4955,7 +4984,7 @@ a {
 .cid-vCVdTIpsbC {
   padding-top: 5rem;
   padding-bottom: 0rem;
-  background-image: url("../../../assets/images/20261207-153336-1920x1280.jpg");
+  background-image: url("../../../assets/images/20261207-165425-1920x1280.jpg");
 }
 .cid-vCVdTIpsbC .mbr-fallback-image.disabled {
   display: none;
@@ -5015,7 +5044,7 @@ a {
 .cid-vtQreVBTsE {
   padding-top: 6rem;
   padding-bottom: 10rem;
-  background-image: url("../../../assets/images/20261207-153336-1920x1280.jpg");
+  background-image: url("../../../assets/images/20261207-165425-1920x1280.jpg");
 }
 .cid-vtQreVBTsE .mbr-overlay {
   background: #000000;
@@ -10810,7 +10839,7 @@ a {
 .cid-vxE07OwvkJ {
   padding-top: 10rem;
   padding-bottom: 0rem;
-  background-color: #edefeb;
+  background-image: url("../../../assets/images/20261207-171822-1920x1280.jpg");
 }
 .cid-vxE07OwvkJ .mbr-fallback-image.disabled {
   display: none;
@@ -10893,7 +10922,7 @@ a {
 .cid-vD5JUxXW8m {
   padding-top: 3rem;
   padding-bottom: 0rem;
-  background-color: #edefeb;
+  background-image: url("../../../assets/images/20261207-171822-1920x1280.jpg");
 }
 .cid-vD5JUxXW8m .mbr-fallback-image.disabled {
   display: none;
@@ -10946,7 +10975,7 @@ a {
 .cid-vD1FjqkRP0 {
   padding-top: 4rem;
   padding-bottom: 6rem;
-  background-color: #edefeb;
+  background-image: url("../../../assets/images/20261207-171822-1920x1280.jpg");
 }
 .cid-vD1FjqkRP0 .row {
   flex-direction: row-reverse;
@@ -11056,6 +11085,23 @@ a {
 }
 .cid-vD1FjqkRP0 .mbr-subtitle {
   text-align: center;
+}
+.cid-vD6uuhXxFq {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  background-color: #edefeb;
+}
+.cid-vD6uuhXxFq .mbr-fallback-image.disabled {
+  display: none;
+}
+.cid-vD6uuhXxFq .mbr-fallback-image {
+  display: block;
+  background-size: cover;
+  background-position: center center;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
 }
 .cid-vD59qdyfHL {
   z-index: 1000;
@@ -17023,7 +17069,11 @@ a {
 .cid-vxwZIWjghM {
   padding-top: 10rem;
   padding-bottom: 0rem;
-  background-color: #edefeb;
+  background-image: url("../../../assets/images/20261207-171822-1920x1280.jpg");
+}
+.cid-vxwZIWjghM .mbr-overlay {
+  background: #edefeb;
+  opacity: 0.9;
 }
 .cid-vxwZIWjghM img,
 .cid-vxwZIWjghM .item-img {
@@ -17094,7 +17144,11 @@ a {
 .cid-vxx2tTVe4t {
   padding-top: 0rem;
   padding-bottom: 0rem;
-  background-color: #edefeb;
+  background-image: url("../../../assets/images/20261207-171822-1920x1280.jpg");
+}
+.cid-vxx2tTVe4t .mbr-overlay {
+  background: #edefeb;
+  opacity: 0.9;
 }
 .cid-vxx2tTVe4t img,
 .cid-vxx2tTVe4t .item-img {
@@ -17165,7 +17219,11 @@ a {
 .cid-vxDWSlH26I {
   padding-top: 0rem;
   padding-bottom: 6rem;
-  background-color: #edefeb;
+  background-image: url("../../../assets/images/20261207-171822-1920x1280.jpg");
+}
+.cid-vxDWSlH26I .mbr-overlay {
+  background: #edefeb;
+  opacity: 0.9;
 }
 .cid-vxDWSlH26I img,
 .cid-vxDWSlH26I .item-img {
@@ -17232,6 +17290,23 @@ a {
 }
 .cid-vxDWSlH26I .content-head {
   max-width: 800px;
+}
+.cid-vD6t5NcIjj {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  background-color: #edefeb;
+}
+.cid-vD6t5NcIjj .mbr-fallback-image.disabled {
+  display: none;
+}
+.cid-vD6t5NcIjj .mbr-fallback-image {
+  display: block;
+  background-size: cover;
+  background-position: center center;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
 }
 .cid-vD59qdyfHL {
   z-index: 1000;
@@ -17796,7 +17871,7 @@ a {
 .cid-vCZ12BwdcA {
   padding-top: 2rem;
   padding-bottom: 0rem;
-  background-color: #000000;
+  background-image: url("../../../assets/images/20261207-165425-1920x1280.jpg");
 }
 .cid-vCZ12BwdcA .mbr-fallback-image.disabled {
   display: none;
@@ -17849,7 +17924,7 @@ a {
 .cid-vCpgXVxBQd {
   padding-top: 5rem;
   padding-bottom: 0rem;
-  background-color: #000000;
+  background-image: url("../../../assets/images/20261207-165425-1920x1280.jpg");
 }
 .cid-vCpgXVxBQd .mbr-fallback-image.disabled {
   display: none;
@@ -17950,7 +18025,7 @@ a {
 .cid-vCpgXVHKyw {
   padding-top: 0rem;
   padding-bottom: 10rem;
-  background-color: #000000;
+  background-image: url("../../../assets/images/20261207-165425-1920x1280.jpg");
 }
 .cid-vCpgXVHKyw .mbr-fallback-image.disabled {
   display: none;
@@ -18048,6 +18123,23 @@ a {
 }
 .cid-vCpgXVHKyw .item-content .item-footer {
   margin-top: auto;
+}
+.cid-vD6tN5cfGt {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  background-color: #000000;
+}
+.cid-vD6tN5cfGt .mbr-fallback-image.disabled {
+  display: none;
+}
+.cid-vD6tN5cfGt .mbr-fallback-image {
+  display: block;
+  background-size: cover;
+  background-position: center center;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
 }
 .cid-vD59qdyfHL {
   z-index: 1000;
@@ -18611,7 +18703,7 @@ a {
 }
 .cid-vCTeRs4Qt9 {
   display: flex;
-  background-image: url("../../../assets/images/mbr-5-1920x1280.jpg");
+  background-image: url("../../../assets/images/20261207-165425-1920x1280.jpg");
 }
 .cid-vCTeRs4Qt9 .mbr-overlay {
   background-color: #000000;
