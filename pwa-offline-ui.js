@@ -10,7 +10,7 @@
     const s = document.createElement("style");
     s.id = "pwa-cache-styles";
     s.textContent = `
-      .pwa-popover-box{display:flex;flex-direction:column;gap:8px;padding:8px 14px;width:100%;min-width:0;max-width:100%;box-sizing:border-box;font:inherit;color:inherit;white-space:normal;overflow-wrap:break-word}
+      .pwa-popover-box{display:flex;flex-direction:column;gap:8px;padding:8px 14px;width:100%;min-width:min(230px,calc(100vw - 32px));max-width:100%;box-sizing:border-box;font:inherit;color:inherit;white-space:normal;overflow-wrap:break-word}
       .pwa-popover-box.is-progress{gap:6px}
       .pwa-title{display:block;line-height:1.25;white-space:normal;overflow-wrap:break-word;min-width:0;max-width:100%;font-weight:700 !important;color:inherit}
       .pwa-ready-text{white-space:normal;overflow-wrap:break-word;font-weight:400 !important;color:inherit}
@@ -21,14 +21,14 @@
       .pwa-desc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%;font-size:.88em;line-height:1.3;opacity:.95;white-space:normal;overflow-wrap:break-word;color:inherit}
       .pwa-desc > span{white-space:normal;overflow-wrap:break-word;min-width:0;max-width:100%}
       .pwa-pill{flex-shrink:0;white-space:nowrap;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);padding:1px 6px;border-radius:6px;font-weight:600;color:inherit}
-      .pwa-btns{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;margin-top:2px}
+      .pwa-btns{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:flex-end;align-items:center;gap:8px;margin-top:2px}
       .pwa-btn{flex-shrink:0;border:none;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
       .pwa-no{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);color:inherit}
       .pwa-no:hover{background:rgba(255,255,255,.2)}
       .pwa-yes,#pwa-refresh-btn{background:#3b82f6;color:#fff}
       .pwa-yes:hover,#pwa-refresh-btn:hover{background:#2563eb}
       @media (max-width: 480px){
-        .pwa-popover-box{gap:8px;padding:8px 14px;font-size:.92em}
+        .pwa-popover-box{gap:8px;padding:8px 14px;min-width:min(220px,calc(100vw - 32px));font-size:.92em}
         .pwa-popover-box.is-progress{gap:5px}
         .pwa-row{gap:6px}
       }
@@ -147,7 +147,7 @@
       ensureStyles();
       syncCompactMode(false);
       const host = getHostContainer();
-      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-title">Update<br>downloaded</div><div class="pwa-desc"><span>Refresh to apply the latest changes.</span></div><div class="pwa-btns"><button type="button" id="pwa-refresh-btn" class="pwa-btn">Refresh</button></div></div>`;
+      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-title">Update downloaded</div><div class="pwa-desc"><span>Refresh to apply the latest changes.</span></div><div class="pwa-btns"><button type="button" id="pwa-refresh-btn" class="pwa-btn">Refresh</button></div></div>`;
       enforceSingleHost(host);
       host.querySelector("#pwa-refresh-btn")?.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -160,7 +160,7 @@
       syncCompactMode(false);
       const fmt = window.rorabinaCacheManager?.formatSize || ((b) => `${b} B`);
       const pill = totalBytes > 0 ? `<span class="pwa-pill">${fmt(totalBytes)}</span>` : "";
-      const title = isUpdate ? "Update Offline<br>Cache?" : "Download for<br>Offline Use?";
+      const title = isUpdate ? "Update Offline Cache?" : "Download for Offline Use?";
       const desc = isUpdate ? `<span>Update size</span>${pill}` : `<span>Offline bundle size</span>${pill}`;
       const host = getHostContainer();
       host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-title">${title}</div><div class="pwa-desc">${desc}</div><div class="pwa-btns"><button type="button" class="pwa-btn pwa-yes">Yes</button><button type="button" class="pwa-btn pwa-no">No</button></div></div>`;
