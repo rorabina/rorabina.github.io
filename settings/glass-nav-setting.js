@@ -73,7 +73,7 @@
     }
     @media (min-width:992px){
       #${BOTTOM_BAR_ID} .split-nav-item .split-item-text{
-        transform:translateY(0.5px) !important;
+        transform:translateY(1px) !important;
       }
     }
     #${TOP_BAR_ID} .split-nav-item .split-item-icon,#${TOP_BAR_ID} .split-nav-item .split-item-icon *{
