@@ -32,59 +32,61 @@
   }
 
   function markSectionsAndIgnoredBlocks() {
-    document.querySelectorAll('[data-rorabina-ignore-dark]').forEach((el) => {
-      el.removeAttribute('data-rorabina-ignore-dark');
-    });
-
-    // Only ignore hyperlink text inside section.display-7 while allowing #000000 block backgrounds
-    document.querySelectorAll('section.display-7 a, section.display-7 a *').forEach((linkEl) => {
-      linkEl.setAttribute('data-rorabina-ignore-dark', 'true');
-    });
-
-    // Ensure section#adaptive-below-section7-block is never marked as ignored
-    document.querySelectorAll('section#adaptive-below-section7-block').forEach((belowSec) => {
-      belowSec.removeAttribute('data-rorabina-ignore-dark');
-      belowSec.removeAttribute('data-rorabina-has-bg-image');
-    });
-
-    const firstHeader15 = document.querySelector('section[id^="header15"]');
-    if (firstHeader15) {
-      firstHeader15.setAttribute('data-rorabina-first-header15', 'true');
-      firstHeader15.querySelectorAll('*').forEach((child) => {
-        child.setAttribute('data-rorabina-ignore-dark', 'true');
+    try {
+      document.querySelectorAll('[data-rorabina-ignore-dark]').forEach((el) => {
+        el.removeAttribute('data-rorabina-ignore-dark');
       });
-    }
 
-    document.querySelectorAll('section, header, [class*="cid-"]').forEach((sec) => {
-      if (sec.closest('#split-top-nav-bar, #split-bottom-nav-bar, #' + WRAPPER_ID)) return;
+      // Ignore only hyperlink text inside section.display-7 while allowing #000000 block backgrounds
+      document.querySelectorAll('section.display-7 a, section.display-7 a *').forEach((linkEl) => {
+        linkEl.setAttribute('data-rorabina-ignore-dark', 'true');
+      });
 
-      const id = (sec.id || '').toLowerCase();
-      if (id === 'adaptive-below-section7-block') {
-        sec.removeAttribute('data-rorabina-has-bg-image');
-        return;
-      }
+      // Ensure section#adaptive-below-section7-block is never ignored
+      document.querySelectorAll('section#adaptive-below-section7-block').forEach((belowSec) => {
+        belowSec.removeAttribute('data-rorabina-ignore-dark');
+        belowSec.removeAttribute('data-rorabina-has-bg-image');
+      });
 
-      const isFeatures38Block = id.startsWith('features038') || id.startsWith('features38');
-      const hasParallax = Boolean(sec.querySelector('.mbr-parallax-background'));
-      const hasFullBgAttr = !isFeatures38Block && Boolean(sec.getAttribute('data-bg-video') || sec.classList.contains('mbr-fullscreen'));
-      const secHasBgImg = !isFeatures38Block && (hasBackgroundImage(sec) || hasParallax || hasFullBgAttr);
-
-      if (secHasBgImg) {
-        sec.setAttribute('data-rorabina-has-bg-image', 'true');
-      } else {
-        sec.removeAttribute('data-rorabina-has-bg-image');
-      }
-
-      if (id.startsWith('header')) {
-        sec.querySelectorAll('.card, .card-wrapper, .item-wrapper, .embla__slide, .carousel-item').forEach((cardEl) => {
-          const inlineBg = (cardEl.getAttribute('style') || '').toLowerCase();
-          const hasCardBgColor = inlineBg.includes('background-color') || inlineBg.includes('background:');
-          if (hasBackgroundImage(cardEl) || hasCardBgColor || id.startsWith('header15')) {
-            markIgnoredSubtree(cardEl);
-          }
+      const firstHeader15 = document.querySelector('section[id^="header15"]');
+      if (firstHeader15) {
+        firstHeader15.setAttribute('data-rorabina-first-header15', 'true');
+        firstHeader15.querySelectorAll('*').forEach((child) => {
+          child.setAttribute('data-rorabina-ignore-dark', 'true');
         });
       }
-    });
+
+      document.querySelectorAll('section, header, [class*="cid-"]').forEach((sec) => {
+        if (sec.closest('#split-top-nav-bar, #split-bottom-nav-bar, #' + WRAPPER_ID)) return;
+
+        const id = (sec.id || '').toLowerCase();
+        if (id === 'adaptive-below-section7-block') {
+          sec.removeAttribute('data-rorabina-has-bg-image');
+          return;
+        }
+
+        const isFeatures38Block = id.startsWith('features038') || id.startsWith('features38');
+        const hasParallax = Boolean(sec.querySelector('.mbr-parallax-background'));
+        const hasFullBgAttr = !isFeatures38Block && Boolean(sec.getAttribute('data-bg-video') || sec.classList.contains('mbr-fullscreen'));
+        const secHasBgImg = !isFeatures38Block && (hasBackgroundImage(sec) || hasParallax || hasFullBgAttr);
+
+        if (secHasBgImg) {
+          sec.setAttribute('data-rorabina-has-bg-image', 'true');
+        } else {
+          sec.removeAttribute('data-rorabina-has-bg-image');
+        }
+
+        if (id.startsWith('header')) {
+          sec.querySelectorAll('.card, .card-wrapper, .item-wrapper, .embla__slide, .carousel-item').forEach((cardEl) => {
+            const inlineBg = (cardEl.getAttribute('style') || '').toLowerCase();
+            const hasCardBgColor = inlineBg.includes('background-color') || inlineBg.includes('background:');
+            if (hasBackgroundImage(cardEl) || hasCardBgColor || id.startsWith('header15')) {
+              markIgnoredSubtree(cardEl);
+            }
+          });
+        }
+      });
+    } catch (_) {}
   }
 
   function injectDarkModeStyles() {
@@ -134,7 +136,6 @@
         color: #edefeb !important;
       }
 
-      /* Hyperlinks in dark mode match normal text color (#edefeb), except hyperlinks inside section.display-7 */
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) a:not(.btn):not(.mbr-section-btn):not(.display-7 a):not([data-rorabina-ignore-dark="true"]),
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) a:not(.btn):not(.mbr-section-btn):not(.display-7 a):not([data-rorabina-ignore-dark="true"]) *,
       html.${DARK_CLASS} footer:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) a:not(.btn):not(.mbr-section-btn):not([data-rorabina-ignore-dark="true"]),
@@ -272,4 +273,34 @@
 
     if (!existing) {
       (document.head || document.documentElement).appendChild(style);
-    } else if (document.head && existing.parentElement === document.head && document
+    } else if (document.head && existing.parentElement === document.head && document.head.lastElementChild !== existing) {
+      document.head.appendChild(existing);
+    }
+  }
+
+  function syncRules() {
+    injectDarkModeStyles();
+    markSectionsAndIgnoredBlocks();
+  }
+
+  syncRules();
+  if (window.rorabinaDarkMode && typeof window.rorabinaDarkMode.onChange === 'function') {
+    window.rorabinaDarkMode.onChange(syncRules);
+  }
+
+  const htmlObserver = new MutationObserver(() => {
+    injectDarkModeStyles();
+  });
+  htmlObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class', 'data-rorabina-theme-pref', 'data-rorabina-theme-resolved']
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncRules);
+  }
+  window.addEventListener('load', () => {
+    syncRules();
+    setTimeout(syncRules, 200);
+  });
+})();
