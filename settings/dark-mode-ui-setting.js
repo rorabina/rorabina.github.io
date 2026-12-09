@@ -6,6 +6,8 @@
   const EXISTING_BTN_ID = 'split-dark-mode-btn';
   const DROPDOWN_ID = 'split-dark-mode-dropdown';
   const DIALOG_STYLE_ID = 'rorabina-dark-mode-dialog-styles';
+  const DOWNLOAD_WRAPPER_ID = 'split-download-wrapper';
+  const DOWNLOAD_BTN_ID = 'split-download-toggle-btn';
 
   const mediaQuery = window.matchMedia
     ? window.matchMedia('(prefers-color-scheme: dark)')
@@ -37,27 +39,67 @@
     updateDialogSelectionUI(pref);
   }
 
+  function closeDarkDropdown() {
+    const wrapper = document.getElementById(WRAPPER_ID);
+    const btn = document.getElementById(EXISTING_BTN_ID);
+    if (wrapper) wrapper.classList.remove('is-open');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function closeOtherNavPopovers() {
+    const dlWrapper = document.getElementById(DOWNLOAD_WRAPPER_ID);
+    if (dlWrapper) {
+      dlWrapper.classList.remove('is-open');
+      dlWrapper.querySelectorAll('[aria-expanded="true"]').forEach((el) => {
+        el.setAttribute('aria-expanded', 'false');
+      });
+    }
+    document.getElementById(DOWNLOAD_BTN_ID)?.setAttribute('aria-expanded', 'false');
+
+    document.querySelectorAll('#split-top-nav-bar .is-open, #split-bottom-nav-bar .is-open').forEach((el) => {
+      if (el.id !== WRAPPER_ID) {
+        el.classList.remove('is-open');
+        el.querySelectorAll('[aria-expanded="true"]').forEach((child) => {
+          child.setAttribute('aria-expanded', 'false');
+        });
+      }
+    });
+  }
+
   function injectDialogStyles() {
     const existing = document.getElementById(DIALOG_STYLE_ID);
     const style = existing || document.createElement('style');
     style.id = DIALOG_STYLE_ID;
     style.textContent = `
       #${DROPDOWN_ID} {
+        --dm-glass-bg: var(--rorabina-glass-bg, var(--glass-bg, rgba(255, 255, 255, 0.14)));
+        --dm-glass-border: var(--rorabina-glass-border, var(--glass-border, rgba(255, 255, 255, 0.24)));
+        --dm-glass-shadow: var(--rorabina-glass-shadow, var(--glass-shadow, 0 12px 32px rgba(0, 0, 0, 0.24)));
+        --dm-glass-blur: var(--rorabina-glass-blur, var(--glass-blur, blur(18px) saturate(155%)));
+        --dm-popover-padding: var(--rorabina-popover-padding, var(--nav-popover-padding, 14px 16px));
+        --dm-nav-accent: var(--rorabina-nav-accent, var(--nav-accent-color, #ffa600));
+        --dm-nav-text: var(--rorabina-nav-text, var(--nav-text-color, inherit));
+
         display: none;
         position: absolute;
         top: calc(100% + 20px);
         right: 0;
         left: auto;
         min-width: 210px;
-        padding: 12px 14px;
+        padding: var(--dm-popover-padding);
         border-radius: 20px;
-        background: rgba(15, 23, 42, 0.92);
-        backdrop-filter: blur(16px) saturate(145%);
-        -webkit-backdrop-filter: blur(16px) saturate(145%);
-        border: 1px solid rgba(255, 255, 255, 0.24);
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
-        color: #f8fafc;
+        background: var(--dm-glass-bg);
+        backdrop-filter: var(--dm-glass-blur);
+        -webkit-backdrop-filter: var(--dm-glass-blur);
+        border: 1px solid var(--dm-glass-border);
+        box-shadow: var(--dm-glass-shadow);
+        color: var(--dm-nav-text);
+        font-family: inherit;
         z-index: 1065;
+      }
+
+      html.rorabina-dark-active #${DROPDOWN_ID} {
+        --dm-glass-bg: var(--rorabina-dark-glass-bg, var(--rorabina-glass-bg, rgba(15, 23, 42, 0.42)));
       }
 
       #${WRAPPER_ID}.is-open #${DROPDOWN_ID} {
@@ -67,8 +109,9 @@
       .rorabina-dm-title {
         font-size: 13px;
         font-weight: 700;
-        margin-bottom: 8px;
+        margin-bottom: 10px;
         letter-spacing: 0.02em;
+        color: var(--dm-nav-accent);
       }
 
       .rorabina-dm-options {
@@ -82,11 +125,12 @@
         align-items: center;
         justify-content: space-between;
         width: 100%;
-        padding: 7px 12px;
+        padding: 8px 12px;
         border-radius: 12px;
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        background: rgba(255, 255, 255, 0.06);
-        color: inherit;
+        border: 1px solid var(--dm-glass-border);
+        background: transparent;
+        color: var(--dm-nav-text);
+        font-family: inherit;
         font-size: 13px;
         font-weight: 600;
         cursor: pointer;
@@ -94,13 +138,15 @@
       }
 
       .rorabina-dm-option:hover {
-        background: rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.12);
+        color: var(--dm-nav-accent);
       }
 
       .rorabina-dm-option.is-selected {
-        border-color: #ffa600;
+        border-color: var(--dm-nav-accent);
         background: rgba(255, 166, 0, 0.16);
-        color: #ffa600;
+        color: var(--dm-nav-accent);
+        font-weight: 700;
       }
     `;
     if (!existing) {
@@ -126,7 +172,19 @@
     }
   }
 
+  function bindDownloadDismissListener() {
+    const dlBtn = document.getElementById(DOWNLOAD_BTN_ID);
+    if (dlBtn && !dlBtn.dataset.rorabinaClosesDarkMode) {
+      dlBtn.dataset.rorabinaClosesDarkMode = 'true';
+      dlBtn.addEventListener('click', () => {
+        closeDarkDropdown();
+      });
+    }
+  }
+
   function attachToExistingDarkIcon() {
+    bindDownloadDismissListener();
+
     const topBar = document.getElementById('split-top-nav-bar');
     if (!topBar) return;
 
@@ -142,7 +200,7 @@
       wrapper.style.display = 'inline-flex';
       wrapper.style.alignItems = 'center';
 
-      const downloadWrapper = document.getElementById('split-download-wrapper');
+      const downloadWrapper = document.getElementById(DOWNLOAD_WRAPPER_ID);
       if (downloadWrapper && downloadWrapper.parentElement === topRight) {
         downloadWrapper.insertAdjacentElement('afterend', wrapper);
       } else if (existingBtn.parentElement === topRight) {
@@ -184,8 +242,7 @@
           e.stopPropagation();
           const mode = optBtn.getAttribute('data-dm-mode');
           fallbackSetPreference(mode);
-          wrapper.classList.remove('is-open');
-          existingBtn.setAttribute('aria-expanded', 'false');
+          closeDarkDropdown();
         });
       });
     }
@@ -203,11 +260,7 @@
         e.preventDefault();
         e.stopPropagation();
 
-        const dlWrapper = document.getElementById('split-download-wrapper');
-        if (dlWrapper) {
-          dlWrapper.classList.remove('is-open');
-          document.getElementById('split-download-toggle-btn')?.setAttribute('aria-expanded', 'false');
-        }
+        closeOtherNavPopovers();
 
         const willOpen = !wrapper.classList.contains('is-open');
         wrapper.classList.toggle('is-open', willOpen);
@@ -230,10 +283,8 @@
 
   document.addEventListener('click', (e) => {
     const wrapper = document.getElementById(WRAPPER_ID);
-    const btn = document.getElementById(EXISTING_BTN_ID);
     if (wrapper && !wrapper.contains(e.target)) {
-      wrapper.classList.remove('is-open');
-      btn?.setAttribute('aria-expanded', 'false');
+      closeDarkDropdown();
     }
   });
 
@@ -254,7 +305,7 @@
   });
 
   const navObserver = new MutationObserver(() => {
-    if (document.getElementById(EXISTING_BTN_ID)) {
+    if (document.getElementById(EXISTING_BTN_ID) || document.getElementById(DOWNLOAD_BTN_ID)) {
       attachToExistingDarkIcon();
     }
   });
