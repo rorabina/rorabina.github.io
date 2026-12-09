@@ -36,6 +36,7 @@
       el.removeAttribute('data-rorabina-ignore-dark');
     });
 
+    // Keep section.display-7 and all of its descendants untouched by dark mode
     document.querySelectorAll('section.display-7').forEach((display7Sec) => {
       display7Sec.removeAttribute('data-rorabina-has-bg-image');
       markIgnoredSubtree(display7Sec);
@@ -104,6 +105,7 @@
 
       html.${DARK_CLASS} section:not(.display-7):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h1:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
       html.${DARK_CLASS} section:not(.display-7):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h2:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
+      html.${DARK_CLASS} section:not(.display-7):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h3:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
       html.${DARK_CLASS} section:not(.display-7):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-1:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
       html.${DARK_CLASS} section:not(.display-7):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-2:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]) {
         color: #ffa600 !important;
@@ -111,12 +113,10 @@
 
       html.${DARK_CLASS} section:not(.display-7):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) p:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
       html.${DARK_CLASS} section:not(.display-7):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) li:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
-      html.${DARK_CLASS} section:not(.display-7):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-text:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
-      html.${DARK_CLASS} section:not(.display-7):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-7:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]) {
+      html.${DARK_CLASS} section:not(.display-7):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-text:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]) {
         color: #edefeb !important;
       }
 
-      /* Hyperlinks in dark mode match normal text color (#edefeb) outside buttons, navbars, section.display-7, and ignored blocks */
       html.${DARK_CLASS} section:not(.display-7):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) a:not(.btn):not(.mbr-section-btn):not([data-rorabina-ignore-dark="true"]),
       html.${DARK_CLASS} section:not(.display-7):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) a:not(.btn):not(.mbr-section-btn):not([data-rorabina-ignore-dark="true"]) *,
       html.${DARK_CLASS} footer:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) a:not(.btn):not(.mbr-section-btn):not([data-rorabina-ignore-dark="true"]),
@@ -218,7 +218,6 @@
         color: #edefeb !important;
       }
 
-      /* Features030 ol > li::before digits (1-5) set to #edefeb without filling the box background */
       html.${DARK_CLASS} section[id^="features030"]:not(.display-7) ol > li::before,
       html.${DARK_CLASS} section[id^="features030"]:not(.display-7) ol > li::marker,
       html.${DARK_CLASS} section[id^="features30"]:not(.display-7) ol > li::before,
@@ -275,4 +274,6 @@
   }
   window.addEventListener('load', () => {
     syncRules();
-    setTimeout
+    setTimeout(syncRules, 200);
+  });
+})();
