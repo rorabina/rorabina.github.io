@@ -3,6 +3,7 @@
   if (document.getElementById('glass-nav-setting-styles')) return;
   const TOP_BAR_ID = 'split-top-nav-bar';
   const BOTTOM_BAR_ID = 'split-bottom-nav-bar';
+  const LABEL_FIT_BUFFER_PX = -12;
 
   const style = document.createElement('style');
   style.id = 'glass-nav-setting-styles';
@@ -94,7 +95,9 @@
   `;
   document.head.appendChild(style);
 
-  function shouldHideBottomLabels(bottomBar) {
+  let settleTimers = [];
+
+  function shouldHideBottomLabels(bottomBar, bufferPx = LABEL_FIT_BUFFER_PX) {
     if (!bottomBar) return false;
     const desktopMode = document.documentElement.getAttribute('data-rorabina-desktop-mode');
     if (desktopMode === 'compact-phone') return true;
@@ -109,8 +112,11 @@
         el.style.setProperty('display', 'inline-flex', 'important');
       });
     }
-    const availableWidth = row.clientWidth - 20;
-    const neededWidth = items.reduce((sum, item) => sum + item.getBoundingClientRect().width, 0) + (items.length - 1) * 8;
+    const measuredRowWidth = desktopMode === 'wide-desktop'
+      ? Math.max(row.clientWidth || 0, 1150)
+      : (row.clientWidth || 0);
+    const availableWidth = measuredRowWidth - bufferPx;
+    const neededWidth = items.reduce((sum, item) => sum + item.getBoundingClientRect().width, 0) + (items.length - 1) * 4;
     const hide = availableWidth <= 0 || neededWidth > availableWidth;
     if (wasIconOnly && hide) bottomBar.classList.add('is-icon-only');
     return hide;
@@ -179,6 +185,7 @@
         if (hideLabels) {
           el.style.setProperty('display', 'none', 'important');
         } else {
+          el.style.removeProperty('display');
           el.style.setProperty('display', 'inline-flex', 'important');
           el.style.setProperty('align-items', 'center', 'important');
           el.style.setProperty('justify-content', 'center', 'important');
@@ -188,6 +195,14 @@
       });
       bottomBar.querySelectorAll('.split-more-dropdown a').forEach((el) => copyTypography(sampleDropItem, el, sampleLink));
     }
+  }
+
+  function scheduleSettleTypographySync() {
+    settleTimers.forEach((id) => clearTimeout(id));
+    settleTimers = [220, 350].map((delay) => setTimeout(() => {
+      window.splitNavSizeSync?.();
+      syncAllNavTypography();
+    }, delay));
   }
 
   function setPopoverPlacement(dropdownEl, placement) {
@@ -226,6 +241,7 @@
     shouldHideBottomLabels,
     copyTypography,
     syncAllNavTypography,
+    scheduleSettleTypographySync,
     positionDropdownBelowTopBar,
     positionDropdownAboveBottomBar
   };
@@ -237,4 +253,8 @@
       positionDropdownBelowTopBar(wrapper, dropdown);
     }
   };
+
+  window.addEventListener('resize', scheduleSettleTypographySync);
+  window.addEventListener('orientationchange', scheduleSettleTypographySync);
+  window.addEventListener('load', scheduleSettleTypographySync);
 })();
