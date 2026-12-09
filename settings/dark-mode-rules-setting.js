@@ -32,61 +32,43 @@
   }
 
   function markSectionsAndIgnoredBlocks() {
-    try {
-      document.querySelectorAll('[data-rorabina-ignore-dark]').forEach((el) => {
-        el.removeAttribute('data-rorabina-ignore-dark');
-      });
+    document.querySelectorAll('[data-rorabina-ignore-dark]').forEach((el) => {
+      el.removeAttribute('data-rorabina-ignore-dark');
+    });
 
-      // Ignore only hyperlink text inside section.display-7 while allowing #000000 block backgrounds
-      document.querySelectorAll('section.display-7 a, section.display-7 a *').forEach((linkEl) => {
-        linkEl.setAttribute('data-rorabina-ignore-dark', 'true');
+    const firstHeader15 = document.querySelector('section[id^="header15"]');
+    if (firstHeader15) {
+      firstHeader15.setAttribute('data-rorabina-first-header15', 'true');
+      firstHeader15.querySelectorAll('*').forEach((child) => {
+        child.setAttribute('data-rorabina-ignore-dark', 'true');
       });
+    }
 
-      // Ensure section#adaptive-below-section7-block and matching blocks are never ignored
-      document.querySelectorAll('section#adaptive-below-section7-block, section[id*="adaptive-below-section7"], section.display-7 + section').forEach((belowSec) => {
-        belowSec.removeAttribute('data-rorabina-ignore-dark');
-        belowSec.removeAttribute('data-rorabina-has-bg-image');
-      });
+    document.querySelectorAll('section, header, [class*="cid-"]').forEach((sec) => {
+      if (sec.closest('#split-top-nav-bar, #split-bottom-nav-bar, #' + WRAPPER_ID)) return;
 
-      const firstHeader15 = document.querySelector('section[id^="header15"]');
-      if (firstHeader15) {
-        firstHeader15.setAttribute('data-rorabina-first-header15', 'true');
-        firstHeader15.querySelectorAll('*').forEach((child) => {
-          child.setAttribute('data-rorabina-ignore-dark', 'true');
-        });
+      const id = (sec.id || '').toLowerCase();
+      const isFeatures38Block = id.startsWith('features038') || id.startsWith('features38');
+      const hasParallax = Boolean(sec.querySelector('.mbr-parallax-background'));
+      const hasFullBgAttr = !isFeatures38Block && Boolean(sec.getAttribute('data-bg-video') || sec.classList.contains('mbr-fullscreen'));
+      const secHasBgImg = !isFeatures38Block && (hasBackgroundImage(sec) || hasParallax || hasFullBgAttr);
+
+      if (secHasBgImg) {
+        sec.setAttribute('data-rorabina-has-bg-image', 'true');
+      } else {
+        sec.removeAttribute('data-rorabina-has-bg-image');
       }
 
-      document.querySelectorAll('section, header, [class*="cid-"]').forEach((sec) => {
-        if (sec.closest('#split-top-nav-bar, #split-bottom-nav-bar, #' + WRAPPER_ID)) return;
-
-        const id = (sec.id || '').toLowerCase();
-        if (id === 'adaptive-below-section7-block' || id.includes('adaptive-below-section7')) {
-          sec.removeAttribute('data-rorabina-has-bg-image');
-          return;
-        }
-
-        const isFeatures38Block = id.startsWith('features038') || id.startsWith('features38');
-        const hasParallax = Boolean(sec.querySelector('.mbr-parallax-background'));
-        const hasFullBgAttr = !isFeatures38Block && Boolean(sec.getAttribute('data-bg-video') || sec.classList.contains('mbr-fullscreen'));
-        const secHasBgImg = !isFeatures38Block && (hasBackgroundImage(sec) || hasParallax || hasFullBgAttr);
-
-        if (secHasBgImg) {
-          sec.setAttribute('data-rorabina-has-bg-image', 'true');
-        } else {
-          sec.removeAttribute('data-rorabina-has-bg-image');
-        }
-
-        if (id.startsWith('header')) {
-          sec.querySelectorAll('.card, .card-wrapper, .item-wrapper, .embla__slide, .carousel-item').forEach((cardEl) => {
-            const inlineBg = (cardEl.getAttribute('style') || '').toLowerCase();
-            const hasCardBgColor = inlineBg.includes('background-color') || inlineBg.includes('background:');
-            if (hasBackgroundImage(cardEl) || hasCardBgColor || id.startsWith('header15')) {
-              markIgnoredSubtree(cardEl);
-            }
-          });
-        }
-      });
-    } catch (_) {}
+      if (id.startsWith('header')) {
+        sec.querySelectorAll('.card, .card-wrapper, .item-wrapper, .embla__slide, .carousel-item').forEach((cardEl) => {
+          const inlineBg = (cardEl.getAttribute('style') || '').toLowerCase();
+          const hasCardBgColor = inlineBg.includes('background-color') || inlineBg.includes('background:');
+          if (hasBackgroundImage(cardEl) || hasCardBgColor || id.startsWith('header15')) {
+            markIgnoredSubtree(cardEl);
+          }
+        });
+      }
+    });
   }
 
   function injectDarkModeStyles() {
@@ -103,23 +85,8 @@
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]),
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) > .container,
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) > .container-fluid,
-      html.${DARK_CLASS} section.display-7,
-      html.${DARK_CLASS} section.display-7 > .container,
-      html.${DARK_CLASS} section.display-7 > .container-fluid,
-      html.${DARK_CLASS} section#adaptive-below-section7-block,
-      html.${DARK_CLASS} section#adaptive-below-section7-block > .container,
-      html.${DARK_CLASS} section#adaptive-below-section7-block > .container-fluid,
-      html.${DARK_CLASS} section#adaptive-below-section7-block .card,
-      html.${DARK_CLASS} section#adaptive-below-section7-block .card-wrapper,
-      html.${DARK_CLASS} section[id*="adaptive-below-section7"],
-      html.${DARK_CLASS} section[id*="adaptive-below-section7"] > .container,
-      html.${DARK_CLASS} section[id*="adaptive-below-section7"] > .container-fluid,
-      html.${DARK_CLASS} section.display-7 + section,
-      html.${DARK_CLASS} section.display-7 + section > .container,
-      html.${DARK_CLASS} section.display-7 + section > .container-fluid,
       html.${DARK_CLASS} footer:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) {
         background-color: #000000 !important;
-        transition: none !important;
       }
 
       html.${DARK_CLASS} section[id^="header15"][data-rorabina-first-header15="true"]:not([data-rorabina-has-bg-image="true"]),
@@ -131,7 +98,6 @@
 
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h1:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h2:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h3:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-1:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-2:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]) {
         color: #ffa600 !important;
@@ -139,12 +105,14 @@
 
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) p:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) li:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-text:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]) {
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-text:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-7:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]) {
         color: #edefeb !important;
       }
 
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) a:not(.btn):not(.mbr-section-btn):not(.display-7 a):not([data-rorabina-ignore-dark="true"]),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) a:not(.btn):not(.mbr-section-btn):not(.display-7 a):not([data-rorabina-ignore-dark="true"]) *,
+      /* Hyperlinks in dark mode match normal text color (#edefeb) outside buttons, navbars, and ignored blocks */
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) a:not(.btn):not(.mbr-section-btn):not([data-rorabina-ignore-dark="true"]),
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) a:not(.btn):not(.mbr-section-btn):not([data-rorabina-ignore-dark="true"]) *,
       html.${DARK_CLASS} footer:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) a:not(.btn):not(.mbr-section-btn):not([data-rorabina-ignore-dark="true"]),
       html.${DARK_CLASS} footer:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) a:not(.btn):not(.mbr-section-btn):not([data-rorabina-ignore-dark="true"]) * {
         color: #edefeb !important;
@@ -244,6 +212,7 @@
         color: #edefeb !important;
       }
 
+      /* Features030 ol > li::before digits (1-5) set to #edefeb without filling the box background */
       html.${DARK_CLASS} section[id^="features030"] ol > li::before,
       html.${DARK_CLASS} section[id^="features030"] ol > li::marker,
       html.${DARK_CLASS} section[id^="features30"] ol > li::before,
@@ -285,59 +254,21 @@
     }
   }
 
-  let bodyObserver = null;
-  let resyncTimer = null;
-
-  function scheduleDomResync() {
-    if (resyncTimer) return;
-    resyncTimer = requestAnimationFrame(() => {
-      resyncTimer = null;
-      markSectionsAndIgnoredBlocks();
-    });
-  }
-
-  function observeBodySections() {
-    if (bodyObserver || !document.body) return;
-    bodyObserver = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        if (m.addedNodes && m.addedNodes.length > 0) {
-          scheduleDomResync();
-          break;
-        }
-      }
-    });
-    bodyObserver.observe(document.body, { childList: true, subtree: true });
-  }
-
   function syncRules() {
     injectDarkModeStyles();
     markSectionsAndIgnoredBlocks();
-    observeBodySections();
   }
 
-  // Inject styles and run initial classification immediately without waiting on timers
-  injectDarkModeStyles();
-  markSectionsAndIgnoredBlocks();
-
+  syncRules();
   if (window.rorabinaDarkMode && typeof window.rorabinaDarkMode.onChange === 'function') {
-    window.rorabinaDarkMode.onChange(() => {
-      injectDarkModeStyles();
-      markSectionsAndIgnoredBlocks();
-    });
+    window.rorabinaDarkMode.onChange(syncRules);
   }
-
-  const htmlObserver = new MutationObserver(() => {
-    injectDarkModeStyles();
-  });
-  htmlObserver.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['class', 'data-rorabina-theme-pref', 'data-rorabina-theme-resolved']
-  });
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', syncRules, { once: true });
-  } else {
-    observeBodySections();
+    document.addEventListener('DOMContentLoaded', syncRules);
   }
-  window.addEventListener('load', syncRules, { once: true });
+  window.addEventListener('load', () => {
+    syncRules();
+    setTimeout(syncRules, 200);
+  });
 })();
