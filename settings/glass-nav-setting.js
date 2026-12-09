@@ -3,7 +3,7 @@
   if (document.getElementById('glass-nav-setting-styles')) return;
   const TOP_BAR_ID = 'split-top-nav-bar';
   const BOTTOM_BAR_ID = 'split-bottom-nav-bar';
-  const LABEL_FIT_BUFFER_PX = 64;
+  const LABEL_FIT_BUFFER_PX = 48;
 
   const style = document.createElement('style');
   style.id = 'glass-nav-setting-styles';
@@ -95,16 +95,13 @@
   `;
   document.head.appendChild(style);
 
-  let settleTimers = [];
-
   function shouldHideBottomLabels(bottomBar, bufferPx = LABEL_FIT_BUFFER_PX) {
     if (!bottomBar) return false;
-    const desktopMode = document.documentElement.getAttribute('data-rorabina-desktop-mode');
-    if (desktopMode === 'compact-phone') return true;
     const row = bottomBar.querySelector('.split-bottom-nav');
     if (!row) return false;
     const items = Array.from(row.querySelectorAll(':scope > a.split-nav-item, :scope > .split-more-wrapper'));
     if (!items.length) return false;
+
     const wasIconOnly = bottomBar.classList.contains('is-icon-only');
     if (wasIconOnly) {
       bottomBar.classList.remove('is-icon-only');
@@ -112,11 +109,15 @@
         el.style.setProperty('display', 'inline-flex', 'important');
       });
     }
-    const measuredRowWidth = row.clientWidth || bottomBar.clientWidth || 0;
-    const availableWidth = measuredRowWidth - Math.max(0, bufferPx);
-    const neededWidth = items.reduce((sum, item) => sum + item.getBoundingClientRect().width, 0) + (items.length - 1) * 14;
+
+    const rowWidth = row.clientWidth || bottomBar.clientWidth || 0;
+    const availableWidth = rowWidth - Math.max(0, bufferPx);
+    const neededWidth = items.reduce((sum, item) => sum + item.getBoundingClientRect().width, 0) + (items.length - 1) * 10;
     const hide = availableWidth <= 0 || neededWidth > availableWidth;
-    if (wasIconOnly && hide) bottomBar.classList.add('is-icon-only');
+
+    if (wasIconOnly && hide) {
+      bottomBar.classList.add('is-icon-only');
+    }
     return hide;
   }
 
@@ -195,14 +196,6 @@
     }
   }
 
-  function scheduleSettleTypographySync() {
-    settleTimers.forEach((id) => clearTimeout(id));
-    settleTimers = [220, 350].map((delay) => setTimeout(() => {
-      window.splitNavSizeSync?.();
-      syncAllNavTypography();
-    }, delay));
-  }
-
   function setPopoverPlacement(dropdownEl, placement) {
     dropdownEl.style.setProperty('right', '0px', 'important');
     dropdownEl.style.setProperty('left', 'auto', 'important');
@@ -239,7 +232,6 @@
     shouldHideBottomLabels,
     copyTypography,
     syncAllNavTypography,
-    scheduleSettleTypographySync,
     positionDropdownBelowTopBar,
     positionDropdownAboveBottomBar
   };
@@ -251,8 +243,4 @@
       positionDropdownBelowTopBar(wrapper, dropdown);
     }
   };
-
-  window.addEventListener('resize', scheduleSettleTypographySync);
-  window.addEventListener('orientationchange', scheduleSettleTypographySync);
-  window.addEventListener('load', scheduleSettleTypographySync);
 })();

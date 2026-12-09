@@ -1,4 +1,4 @@
-// Standalone Web Setting: Responsive Desktop Viewport & Zoom Mode
+// Standalone Web Setting: Responsive Viewport & Zoom Mode
 (function applyDesktopViewSetting() {
   if (document.getElementById('desktop-view-setting-styles')) return;
 
@@ -9,6 +9,7 @@
       -webkit-text-size-adjust:100%;
       text-size-adjust:100%;
       overflow-x:clip;
+      max-width:100%;
     }
     body{
       overflow-x:clip;
@@ -32,11 +33,11 @@
   const LANDSCAPE_QUERY = '(orientation: landscape)';
   const WIDE_LANDSCAPE_MIN_WIDTH = 900;
   const RESIZE_DEBOUNCE_MS = 160;
+  const VIEWPORT_CONTENT = 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes';
 
   let resizeTimer = null;
   let isApplyingViewport = false;
   let lastAppliedMode = null;
-  let lastViewportContent = null;
 
   function ensureViewportMeta() {
     let meta = document.querySelector('meta[name="viewport"]');
@@ -69,23 +70,14 @@
       landscapeSpan >= WIDE_LANDSCAPE_MIN_WIDTH;
 
     if (isWideLandscape) {
-      return {
-        mode: 'wide-desktop',
-        content: 'width=1280, initial-scale=1.0, shrink-to-fit=no'
-      };
+      return { mode: 'wide-desktop', content: VIEWPORT_CONTENT };
     }
 
     if (isPortrait && innerW > 0 && innerW <= 768) {
-      return {
-        mode: 'compact-phone',
-        content: 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes'
-      };
+      return { mode: 'compact-phone', content: VIEWPORT_CONTENT };
     }
 
-    return {
-      mode: 'portrait',
-      content: 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes'
-    };
+    return { mode: 'portrait', content: VIEWPORT_CONTENT };
   }
 
   function syncViewport() {
@@ -103,9 +95,8 @@
         lastAppliedMode = mode;
         changed = true;
       }
-      if (currentMeta !== content || lastViewportContent !== content) {
+      if (currentMeta !== content) {
         meta.setAttribute('content', content);
-        lastViewportContent = content;
         changed = true;
       }
 
