@@ -1,4 +1,4 @@
-// Standalone Web Setting Module: Dark Mode Dialog Popover on Existing Top Nav Icon
+// Standalone Web Setting Module: Appearance Dialog Popover on Existing Top Nav Icon
 (function initDarkModeUISetting() {
   const STORAGE_KEY = 'rorabina_dark_mode';
   const DARK_CLASS = 'rorabina-dark-active';
@@ -12,6 +12,12 @@
     ? window.matchMedia('(prefers-color-scheme: dark)')
     : null;
 
+  function resolveDarkState(pref) {
+    if (pref === 'on') return true;
+    if (pref === 'off') return false;
+    return Boolean(mediaQuery && mediaQuery.matches);
+  }
+
   function fallbackGetPreference() {
     if (window.rorabinaDarkMode?.getPreference) return window.rorabinaDarkMode.getPreference();
     try {
@@ -23,15 +29,16 @@
   }
 
   function fallbackSetPreference(pref) {
+    if (pref !== 'on' && pref !== 'off' && pref !== 'system') return;
     if (window.rorabinaDarkMode?.setPreference) {
       window.rorabinaDarkMode.setPreference(pref);
+      updateDialogSelectionUI(pref);
       return;
     }
-    if (pref !== 'on' && pref !== 'off' && pref !== 'system') return;
     try {
       localStorage.setItem(STORAGE_KEY, pref);
     } catch (_) {}
-    const isDark = pref === 'on' ? true : pref === 'off' ? false : Boolean(mediaQuery && mediaQuery.matches);
+    const isDark = resolveDarkState(pref);
     document.documentElement.classList.toggle(DARK_CLASS, isDark);
     document.documentElement.setAttribute('data-rorabina-theme-pref', pref);
     document.documentElement.setAttribute('data-rorabina-theme-resolved', isDark ? 'dark' : 'light');
@@ -69,7 +76,7 @@
         top: calc(100% + 28px);
         right: 0;
         left: auto;
-        min-width: 196px;
+        min-width: 184px;
         z-index: 1065;
       }
 
@@ -125,39 +132,39 @@
         border-color: rgba(255, 255, 255, 0.24);
       }
 
-      .rorabina-dm-label-group {
+      .rorabina-dm-label {
         display: inline-flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 1px;
-      }
-
-      .rorabina-dm-sub {
-        font-size: 0.78em;
-        opacity: 0.8;
+        align-items: center;
+        line-height: 1.25;
       }
 
       .rorabina-dm-radio {
-        position: relative;
-        flex: 0 0 15px;
-        width: 15px;
-        height: 15px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 16px;
+        width: 16px;
+        height: 16px;
+        padding: 0;
         border-radius: 999px;
         border: 1.5px solid currentColor;
         background: transparent;
         box-sizing: border-box;
+        line-height: 0;
+      }
+
+      .rorabina-dm-radio::after {
+        content: '';
+        display: block;
+        width: 0;
+        height: 0;
+        border-radius: 999px;
+        background: #ffa600;
       }
 
       .rorabina-dm-option.is-selected .rorabina-dm-radio::after {
-        content: '';
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 7px;
-        height: 7px;
-        border-radius: 999px;
-        background: #ffa600;
-        transform: translate(-50%, -50%);
+        width: 8px;
+        height: 8px;
       }
     `;
     if (!existing) {
@@ -201,6 +208,39 @@
     });
   }
 
+  function buildDropdownContent(dropdown) {
+    dropdown.setAttribute('role', 'radiogroup');
+    dropdown.setAttribute('aria-label', 'Appearance');
+    dropdown.innerHTML = `
+      <div class="rorabina-dm-header">
+        <div class="rorabina-dm-title">Appearance</div>
+      </div>
+      <div class="rorabina-dm-options">
+        <button type="button" class="rorabina-dm-option" role="radio" data-dm-mode="off">
+          <span class="rorabina-dm-label">Light</span>
+          <span class="rorabina-dm-radio" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="rorabina-dm-option" role="radio" data-dm-mode="on">
+          <span class="rorabina-dm-label">Dark</span>
+          <span class="rorabina-dm-radio" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="rorabina-dm-option" role="radio" data-dm-mode="system">
+          <span class="rorabina-dm-label">Device</span>
+          <span class="rorabina-dm-radio" aria-hidden="true"></span>
+        </button>
+      </div>
+    `;
+
+    dropdown.querySelectorAll('.rorabina-dm-option').forEach((optBtn) => {
+      optBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const mode = optBtn.getAttribute('data-dm-mode');
+        fallbackSetPreference(mode);
+        closeDarkDropdown();
+      });
+    });
+  }
+
   function attachToExistingDarkIcon() {
     bindOtherPopoverTriggers();
 
@@ -237,43 +277,7 @@
       dropdown = document.createElement('div');
       dropdown.id = DROPDOWN_ID;
       dropdown.className = 'rorabina-glass-popover';
-      dropdown.setAttribute('role', 'radiogroup');
-      dropdown.setAttribute('aria-label', 'Dark Mode');
-      dropdown.innerHTML = `
-        <div class="rorabina-dm-header">
-          <div class="rorabina-dm-title">Dark Mode</div>
-        </div>
-        <div class="rorabina-dm-options">
-          <button type="button" class="rorabina-dm-option" role="radio" data-dm-mode="on">
-            <span class="rorabina-dm-label-group">
-              <span>On</span>
-            </span>
-            <span class="rorabina-dm-radio" aria-hidden="true"></span>
-          </button>
-          <button type="button" class="rorabina-dm-option" role="radio" data-dm-mode="off">
-            <span class="rorabina-dm-label-group">
-              <span>Off</span>
-            </span>
-            <span class="rorabina-dm-radio" aria-hidden="true"></span>
-          </button>
-          <button type="button" class="rorabina-dm-option" role="radio" data-dm-mode="system">
-            <span class="rorabina-dm-label-group">
-              <span>System</span>
-              <span class="rorabina-dm-sub">Match device</span>
-            </span>
-            <span class="rorabina-dm-radio" aria-hidden="true"></span>
-          </button>
-        </div>
-      `;
-
-      dropdown.querySelectorAll('.rorabina-dm-option').forEach((optBtn) => {
-        optBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const mode = optBtn.getAttribute('data-dm-mode');
-          fallbackSetPreference(mode);
-          closeDarkDropdown();
-        });
-      });
+      buildDropdownContent(dropdown);
     } else if (!dropdown.classList.contains('rorabina-glass-popover')) {
       dropdown.classList.add('rorabina-glass-popover');
     }
