@@ -113,7 +113,7 @@
         mobileApp = item;
       } else if (label.includes('save offline') || label.includes('offline')) {
         offlineTrigger = item;
-      } else if (label.includes('dark mode')) {
+      } else if (label.includes('dark mode') || label.includes('appearance')) {
         darkModeItem = item;
       } else {
         bottomItems.push(item);
@@ -207,7 +207,7 @@
       } else {
         darkBtn.href = darkModeItem.href;
       }
-      const darkLabel = darkModeItem.text || 'Dark Mode';
+      const darkLabel = darkModeItem.text || 'Appearance';
       darkBtn.setAttribute('aria-label', darkLabel);
       darkBtn.setAttribute('title', darkLabel);
       copyTypography(darkModeItem.sourceEl, darkBtn, sampleLink);
@@ -220,7 +220,7 @@
           darkModeItem.sourceEl.click();
         }
       });
-      topRight.appendChild(darkBtn);
+      downloadWrapper.insertAdjacentElement('afterend', darkBtn);
     }
 
     topBar.appendChild(topRight);
