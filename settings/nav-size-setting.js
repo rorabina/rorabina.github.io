@@ -30,6 +30,10 @@
       max-width: none !important;
     }
 
+    #${TOP_BAR_ID} .split-brand-text {
+      font-weight: 700 !important;
+    }
+
     #${BOTTOM_BAR_ID} {
       width: min(1280px, calc(100% - 48px)) !important;
       min-height: 78px !important;
