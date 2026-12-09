@@ -49,7 +49,13 @@
         if (sec.closest('#split-top-nav-bar, #split-bottom-nav-bar, #' + WRAPPER_ID)) return;
 
         const id = (sec.id || '').toLowerCase();
-        if (id === 'adaptive-below-section7-block' || id.includes('adaptive-below-section7') || sec.matches('section.display-7')) {
+        if (
+          id === 'adaptive-below-section7-block' ||
+          id === 'adaptive-below-display7-block' ||
+          id.includes('adaptive-below-section7') ||
+          id.includes('adaptive-below-display7') ||
+          sec.matches('section.display-7')
+        ) {
           sec.removeAttribute('data-rorabina-has-bg-image');
           return;
         }
@@ -93,13 +99,17 @@
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) > .container,
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) > .container-fluid,
       html.${DARK_CLASS} section.display-7,
+      html.${DARK_CLASS} section.display-7 > div,
       html.${DARK_CLASS} section.display-7 > .container,
       html.${DARK_CLASS} section.display-7 > .container-fluid,
+      html.${DARK_CLASS} section.display-7 .row,
+      html.${DARK_CLASS} section.display-7 [class*="col-"],
       html.${DARK_CLASS} section#adaptive-below-section7-block,
       html.${DARK_CLASS} section#adaptive-below-section7-block > .container,
       html.${DARK_CLASS} section#adaptive-below-section7-block > .container-fluid,
       html.${DARK_CLASS} section#adaptive-below-section7-block .card,
       html.${DARK_CLASS} section#adaptive-below-section7-block .card-wrapper,
+      html.${DARK_CLASS} #adaptive-below-display7-block,
       html.${DARK_CLASS} section[id*="adaptive-below-section7"],
       html.${DARK_CLASS} section[id*="adaptive-below-section7"] > .container,
       html.${DARK_CLASS} section[id*="adaptive-below-section7"] > .container-fluid,
@@ -126,23 +136,24 @@
         color: #ffa600 !important;
       }
 
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) p:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) li:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-text:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]) {
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) p:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *),
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) li:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *),
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-text:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *) {
         color: #edefeb !important;
       }
 
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) a:not(.btn):not(.mbr-section-btn):not([data-rorabina-ignore-dark="true"]),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) a:not(.btn):not(.mbr-section-btn):not([data-rorabina-ignore-dark="true"]) *,
+      /* Exempt hyperlink text inside section.display-7 from the #edefeb dark-mode link color */
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) a:not(.btn):not(.mbr-section-btn):not(.display-7 a):not([data-rorabina-ignore-dark="true"]),
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) a:not(.btn):not(.mbr-section-btn):not(.display-7 a):not([data-rorabina-ignore-dark="true"]) *,
       html.${DARK_CLASS} footer:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) a:not(.btn):not(.mbr-section-btn):not([data-rorabina-ignore-dark="true"]),
       html.${DARK_CLASS} footer:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) a:not(.btn):not(.mbr-section-btn):not([data-rorabina-ignore-dark="true"]) * {
         color: #edefeb !important;
       }
 
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) small:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) label:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-caption:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .caption:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]) {
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) small:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *),
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) label:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *),
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-caption:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *),
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .caption:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *) {
         color: #a6a99c !important;
       }
 
