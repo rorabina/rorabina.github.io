@@ -56,8 +56,8 @@
         width:calc(100% - 24px) !important;max-width:none !important;min-height:66px !important;padding:10px 14px !important;
       }
       #${TOP_BAR_ID} .split-brand-group img{height:30px !important;max-height:30px !important;width:auto !important;margin:0 !important;}
-      #${BOTTOM_BAR_ID} .split-bottom-nav{padding-left:10px !important;padding-right:10px !important;gap:0 !important;}
-      #${BOTTOM_BAR_ID} .split-nav-item{padding:6px !important;gap:0 !important;}
+      #${BOTTOM_BAR_ID} .split-bottom-nav{padding-left:10px !important;padding-right:10px !important;gap:14px !important;justify-content:center !important;}
+      #${BOTTOM_BAR_ID} .split-nav-item{padding:6px 8px !important;gap:0 !important;}
       #${BOTTOM_BAR_ID} .split-nav-item .split-item-icon,#${BOTTOM_BAR_ID} .split-nav-item .split-item-icon *{
         font-size:18px !important;width:18px !important;height:18px !important;
       }
@@ -66,10 +66,14 @@
     }
 
     #${BOTTOM_BAR_ID}.is-icon-only{
-      width:calc(100% - 24px) !important;max-width:none !important;min-height:66px !important;padding:10px 14px !important;
+      width:auto !important;min-width:0 !important;max-width:calc(100% - 24px) !important;
+      min-height:66px !important;padding:10px 22px !important;
     }
-    #${BOTTOM_BAR_ID}.is-icon-only .split-bottom-nav{padding-left:10px !important;padding-right:10px !important;gap:0 !important;}
-    #${BOTTOM_BAR_ID}.is-icon-only .split-nav-item{padding:6px !important;gap:0 !important;}
+    #${BOTTOM_BAR_ID}.is-icon-only .split-bottom-nav{
+      width:auto !important;justify-content:center !important;
+      padding-left:4px !important;padding-right:4px !important;gap:18px !important;
+    }
+    #${BOTTOM_BAR_ID}.is-icon-only .split-nav-item{padding:6px 8px !important;gap:0 !important;}
     #${BOTTOM_BAR_ID}.is-icon-only .split-nav-item .split-item-icon,
     #${BOTTOM_BAR_ID}.is-icon-only .split-nav-item .split-item-icon *{
       font-size:18px !important;width:18px !important;height:18px !important;
@@ -117,15 +121,22 @@
     if (!topBar && !bottomBar) return;
     const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
     const nav = document.querySelector('nav.navbar');
+    const hideLabels = syncBottomBarLabels(bottomBar);
+
     if (viewportWidth <= 640) {
       if (topBar) topBar.style.removeProperty('width');
       if (bottomBar) bottomBar.style.removeProperty('width');
     } else {
       const barWidth = resolveDesktopBarWidth(nav);
       if (topBar) topBar.style.setProperty('width', barWidth, 'important');
-      if (bottomBar) bottomBar.style.setProperty('width', barWidth, 'important');
+      if (bottomBar) {
+        if (hideLabels) {
+          bottomBar.style.removeProperty('width');
+        } else {
+          bottomBar.style.setProperty('width', barWidth, 'important');
+        }
+      }
     }
-    syncBottomBarLabels(bottomBar);
   }
 
   window.splitNavSizeSync = syncDesktopBarWidths;
