@@ -17,10 +17,11 @@
     html[data-rorabina-desktop-mode="wide-desktop"]{
       zoom:1 !important;
     }
+    html[data-rorabina-desktop-mode="portrait"],
     html[data-rorabina-desktop-mode="compact-phone"]{
-      zoom:0.6 !important;
+      zoom:1 !important;
     }
-    @media (max-width:768px){
+    @media (max-width:768px) and (orientation:portrait){
       body{font-size:15px;}
       h1,.display-1{font-size:2.15rem !important;line-height:1.15 !important;}
       h2,.display-2{font-size:1.75rem !important;line-height:1.2 !important;}
@@ -29,7 +30,7 @@
   `;
   document.head.appendChild(style);
 
-  const MOBILE_PORTRAIT_QUERY = '(max-width: 768px) and (orientation: portrait)';
+  const PORTRAIT_QUERY = '(orientation: portrait)';
   const LANDSCAPE_QUERY = '(orientation: landscape) and (max-width: 1199.98px)';
   const WIDE_LANDSCAPE_MIN_WIDTH = 1024;
   const RESIZE_DEBOUNCE_MS = 140;
@@ -52,11 +53,23 @@
   }
 
   function resolveViewportState() {
-    const isPortraitPhone = window.matchMedia(MOBILE_PORTRAIT_QUERY).matches;
+    const isPortrait = window.matchMedia(PORTRAIT_QUERY).matches;
     const isLandscape = window.matchMedia(LANDSCAPE_QUERY).matches;
-    const width = window.innerWidth || document.documentElement.clientWidth || 0;
-    const screenWidth = window.screen?.width || 0;
-    const isWideLandscape = isLandscape && (width >= WIDE_LANDSCAPE_MIN_WIDTH || screenWidth >= WIDE_LANDSCAPE_MIN_WIDTH);
+    const innerW = window.innerWidth || document.documentElement.clientWidth || 0;
+    const innerH = window.innerHeight || document.documentElement.clientHeight || 0;
+    const screenW = window.screen?.width || 0;
+    const screenH = window.screen?.height || 0;
+
+    const physicallyLandscape = screenW > 0 && screenH > 0 ? screenW > screenH : true;
+    const geometricallyLandscape = innerW > innerH;
+    const effectiveLandscapeWidth = Math.max(innerW, screenW);
+
+    const isWideLandscape =
+      !isPortrait &&
+      isLandscape &&
+      physicallyLandscape &&
+      geometricallyLandscape &&
+      effectiveLandscapeWidth >= WIDE_LANDSCAPE_MIN_WIDTH;
 
     if (isWideLandscape) {
       return {
@@ -64,12 +77,14 @@
         content: 'width=1280, initial-scale=1.0, shrink-to-fit=no'
       };
     }
-    if (isPortraitPhone) {
+
+    if (isPortrait && innerW > 0 && innerW <= 768) {
       return {
         mode: 'compact-phone',
         content: 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes'
       };
     }
+
     return {
       mode: 'portrait',
       content: 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes'
@@ -97,7 +112,7 @@
         changed = true;
       }
 
-      if ((changed || forceDispatchResize) && !window.matchMedia(MOBILE_PORTRAIT_QUERY).matches) {
+      if (changed || forceDispatchResize) {
         clearTimeout(settleTimer);
         settleTimer = setTimeout(() => {
           window.dispatchEvent(new Event('resize'));
@@ -124,7 +139,7 @@
   window.addEventListener('resize', () => scheduleViewportSync(false));
   window.addEventListener('orientationchange', () => scheduleViewportSync(true));
 
-  const portraitMq = window.matchMedia(MOBILE_PORTRAIT_QUERY);
+  const portraitMq = window.matchMedia(PORTRAIT_QUERY);
   const landscapeMq = window.matchMedia(LANDSCAPE_QUERY);
   if (portraitMq.addEventListener) {
     portraitMq.addEventListener('change', () => scheduleViewportSync(false));
