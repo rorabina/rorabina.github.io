@@ -15,7 +15,7 @@
     #${TOP_BAR_ID} .split-brand-group,#${TOP_BAR_ID} .split-top-right,#${TOP_BAR_ID} .split-top-right-cluster{
       flex-shrink:0 !important;
     }
-    #${TOP_BAR_ID} .split-brand-group img{height:46px !important;width:auto !important;max-width:none !important;}
+    #${TOP_BAR_ID} .split-brand-group img{height:38px !important;max-height:38px !important;width:auto !important;max-width:none !important;}
     #${TOP_BAR_ID} .split-brand-text{font-weight:700 !important;}
     #${BOTTOM_BAR_ID}{
       width:min(1280px,calc(100% - 48px)) !important;min-height:78px !important;
@@ -39,11 +39,23 @@
     .split-mobirise-burger{width:26px !important;height:24px !important;}
     .split-mobirise-burger span{width:22px !important;height:2.5px !important;}
 
+    @media (orientation: landscape){
+      #${TOP_BAR_ID}{
+        min-height:66px !important;height:auto !important;padding:10px 24px !important;
+      }
+      #${TOP_BAR_ID} .split-brand-group img{
+        height:30px !important;max-height:30px !important;width:auto !important;margin:0 !important;
+      }
+      #${BOTTOM_BAR_ID}{
+        min-height:66px !important;height:auto !important;padding:10px 24px !important;
+      }
+    }
+
     @media (max-width:640px){
       #${TOP_BAR_ID},#${BOTTOM_BAR_ID}{
         width:calc(100% - 24px) !important;max-width:none !important;min-height:66px !important;padding:10px 14px !important;
       }
-      #${TOP_BAR_ID} .split-brand-group img{height:40px !important;width:auto !important;margin:0 !important;}
+      #${TOP_BAR_ID} .split-brand-group img{height:30px !important;max-height:30px !important;width:auto !important;margin:0 !important;}
       #${BOTTOM_BAR_ID} .split-bottom-nav{padding-left:10px !important;padding-right:10px !important;gap:0 !important;}
       #${BOTTOM_BAR_ID} .split-nav-item{padding:6px !important;gap:0 !important;}
       #${BOTTOM_BAR_ID} .split-nav-item .split-item-icon,#${BOTTOM_BAR_ID} .split-nav-item .split-item-icon *{
