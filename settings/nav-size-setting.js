@@ -38,6 +38,30 @@
       box-sizing: border-box !important;
     }
 
+    #${BOTTOM_BAR_ID} .split-bottom-nav {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      width: 100% !important;
+      padding-left: 16px !important;
+      padding-right: 16px !important;
+      gap: 8px !important;
+      box-sizing: border-box !important;
+    }
+
+    #${BOTTOM_BAR_ID} .split-bottom-nav > a.split-nav-item,
+    #${BOTTOM_BAR_ID} .split-bottom-nav > .split-more-wrapper {
+      flex: 0 0 auto !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+
+    #${BOTTOM_BAR_ID} .split-bottom-nav > .split-more-wrapper > button.split-nav-item {
+      width: auto !important;
+    }
+
     #${BOTTOM_BAR_ID} .split-nav-item .split-item-text {
       display: inline !important;
     }
@@ -58,7 +82,7 @@
     }
 
     /* Android / Narrow Screens Sizing (including mobile landscape under 0.8 zoom) */
-    @media (max-width: ${MOBILE_BREAKPOINT}px), (orientation: landscape) and (max-height: 560px) {
+    @media (max-width: 991.98px), (orientation: landscape) and (max-height: 560px) {
       #${TOP_BAR_ID},
       #${BOTTOM_BAR_ID} {
         width: calc(100% - 24px) !important;
@@ -75,32 +99,47 @@
       }
 
       #${BOTTOM_BAR_ID} .split-bottom-nav {
-        gap: 2px !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+        gap: 0 !important;
+        box-sizing: border-box !important;
+      }
+
+      #${BOTTOM_BAR_ID} .split-bottom-nav > a.split-nav-item,
+      #${BOTTOM_BAR_ID} .split-bottom-nav > .split-more-wrapper {
+        flex: 0 0 auto !important;
       }
 
       #${BOTTOM_BAR_ID} .split-nav-item {
-        padding: 6px 4px !important;
+        padding: 6px !important;
+        gap: 0 !important;
       }
 
+      #${BOTTOM_BAR_ID} .split-nav-item .split-item-text,
       #${BOTTOM_BAR_ID} .split-item-text {
         display: none !important;
       }
 
       #${BOTTOM_BAR_ID} .split-nav-item .split-item-icon,
       #${BOTTOM_BAR_ID} .split-nav-item .split-item-icon * {
-        font-size: 19px !important;
-        width: 19px !important;
-        height: 19px !important;
+        font-size: 18px !important;
+        width: 18px !important;
+        height: 18px !important;
       }
 
       #${BOTTOM_BAR_ID} .split-mobirise-burger {
-        width: 20px !important;
-        height: 18px !important;
-        gap: 4px !important;
+        width: 18px !important;
+        height: 16px !important;
+        gap: 3.5px !important;
       }
 
       #${BOTTOM_BAR_ID} .split-mobirise-burger span {
-        width: 18px !important;
+        width: 16px !important;
         height: 2px !important;
       }
     }
@@ -114,6 +153,18 @@
     if (unzoomedWidth <= MOBILE_BREAKPOINT) return true;
     if (unzoomedWidth > unzoomedHeight && unzoomedHeight <= 560) return true;
     return false;
+  }
+
+  function syncBottomBarLabels(isCompact) {
+    const bottomBar = document.getElementById(BOTTOM_BAR_ID);
+    if (!bottomBar) return;
+    bottomBar.querySelectorAll('.split-item-text').forEach((el) => {
+      if (isCompact) {
+        el.style.setProperty('display', 'none', 'important');
+      } else {
+        el.style.removeProperty('display');
+      }
+    });
   }
 
   function resolveDesktopBarWidth(nav) {
@@ -139,8 +190,10 @@
   function syncDesktopBarWidths() {
     const topBar = document.getElementById(TOP_BAR_ID);
     const bottomBar = document.getElementById(BOTTOM_BAR_ID);
+    const compact = isMobileOrHandheldLandscape();
+    syncBottomBarLabels(compact);
     if (!topBar && !bottomBar) return;
-    if (isMobileOrHandheldLandscape()) {
+    if (compact) {
       if (topBar) topBar.style.removeProperty('width');
       if (bottomBar) bottomBar.style.removeProperty('width');
       return;
