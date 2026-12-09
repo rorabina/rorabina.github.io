@@ -204,6 +204,18 @@
         color: #edefeb !important;
       }
 
+      /* Features030 ol > li::before (and related ol > li markers/pseudo-elements) set from #232323 to #edefeb in dark mode */
+      html.${DARK_CLASS} section[id^="features030"] ol > li::before,
+      html.${DARK_CLASS} section[id^="features030"] ol > li::after,
+      html.${DARK_CLASS} section[id^="features030"] ol > li::marker,
+      html.${DARK_CLASS} section[id^="features30"] ol > li::before,
+      html.${DARK_CLASS} section[id^="features30"] ol > li::after,
+      html.${DARK_CLASS} section[id^="features30"] ol > li::marker {
+        color: #edefeb !important;
+        background-color: #edefeb !important;
+        border-color: #edefeb !important;
+      }
+
       html.${DARK_CLASS} section[id^="articles21"] li::before,
       html.${DARK_CLASS} section[id^="articles21"] li::after,
       html.${DARK_CLASS} section[id^="articles21"] li::marker,
