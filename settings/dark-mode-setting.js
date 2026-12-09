@@ -4,7 +4,7 @@
   const DARK_CLASS = 'rorabina-dark-active';
   const STYLE_ID = 'rorabina-dark-mode-styles';
   const WRAPPER_ID = 'split-dark-mode-wrapper';
-  const BTN_ID = 'split-dark-mode-toggle-btn';
+  const EXISTING_BTN_ID = 'split-dark-mode-btn';
   const DROPDOWN_ID = 'split-dark-mode-dropdown';
 
   const mediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -24,9 +24,21 @@
     return isSystemDark();
   }
 
+  function isHeaderSection(sec) {
+    if (!sec) return false;
+    const id = (sec.id || '').toLowerCase();
+    const cls = (sec.className || '').toString().toLowerCase();
+    return id.startsWith('header') || cls.includes('header');
+  }
+
   function markFullBgImageSections() {
     document.querySelectorAll('section, header, [class*="cid-"]').forEach((sec) => {
       if (sec.closest('#split-top-nav-bar, #split-bottom-nav-bar, #' + WRAPPER_ID)) return;
+
+      if (isHeaderSection(sec)) {
+        sec.setAttribute('data-rorabina-ignore-dark', 'true');
+        return;
+      }
 
       const inlineStyle = (sec.getAttribute('style') || '').toLowerCase();
       const hasInlineBgImage = inlineStyle.includes('background-image') && !inlineStyle.includes('background-image: none');
@@ -46,75 +58,121 @@
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
+      /* Base dark background & text */
       html.${DARK_CLASS} body {
         background-color: #000000 !important;
         color: #a6a99c !important;
       }
 
-      /* Non-background-image sections and containers */
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([class*="menu"]):not(.carousel):not(.embla),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([class*="menu"]):not(.carousel):not(.embla) > .container,
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([class*="menu"]):not(.carousel):not(.embla) > .container-fluid,
-      html.${DARK_CLASS} footer:not([data-rorabina-has-bg-image="true"]) {
+      /* Non-background-image sections and containers (excluding headers & nav/footer) */
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]),
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) > .container,
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) > .container-fluid,
+      html.${DARK_CLASS} footer:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) {
         background-color: #000000 !important;
       }
 
-      /* Explicitly keep blocks with full background images untouched */
-      html.${DARK_CLASS} [data-rorabina-has-bg-image="true"],
-      html.${DARK_CLASS} [data-rorabina-has-bg-image="true"] * {
-        /* Intentionally preserved */
+      /* Blocks with #0f172a backgrounds that should match #000000 page background */
+      html.${DARK_CLASS} section[id^="features012"]:not([data-rorabina-has-bg-image="true"]),
+      html.${DARK_CLASS} section[id^="features012"]:not([data-rorabina-has-bg-image="true"]) .container,
+      html.${DARK_CLASS} section[id^="features012"]:not([data-rorabina-has-bg-image="true"]) .container-fluid,
+      html.${DARK_CLASS} section[id^="features38"]:not([data-rorabina-has-bg-image="true"]),
+      html.${DARK_CLASS} section[id^="features38"]:not([data-rorabina-has-bg-image="true"]) .container,
+      html.${DARK_CLASS} section[id^="features38"]:not([data-rorabina-has-bg-image="true"]) .container-fluid,
+      html.${DARK_CLASS} section[id^="features38"]:not([data-rorabina-has-bg-image="true"]) .card,
+      html.${DARK_CLASS} section[id^="features38"]:not([data-rorabina-has-bg-image="true"]) .card-wrapper,
+      html.${DARK_CLASS} section[id^="features38"]:not([data-rorabina-has-bg-image="true"]) .item-wrapper,
+      html.${DARK_CLASS} section[id^="timeline03"]:not([data-rorabina-has-bg-image="true"]),
+      html.${DARK_CLASS} section[id^="timeline03"]:not([data-rorabina-has-bg-image="true"]) .container,
+      html.${DARK_CLASS} section[id^="timeline03"]:not([data-rorabina-has-bg-image="true"]) .container-fluid,
+      html.${DARK_CLASS} section[id^="timeline03"]:not([data-rorabina-has-bg-image="true"]) .row,
+      html.${DARK_CLASS} section[id^="timeline03"]:not([data-rorabina-has-bg-image="true"]) .card,
+      html.${DARK_CLASS} section[id^="timeline03"]:not([data-rorabina-has-bg-image="true"]) .card-wrapper,
+      html.${DARK_CLASS} section[id^="timeline03"]:not([data-rorabina-has-bg-image="true"]) .timeline-panel,
+      html.${DARK_CLASS} section[id^="timeline03"]:not([data-rorabina-has-bg-image="true"]) .item-wrapper {
+        background-color: #000000 !important;
+        background: #000000 !important;
       }
 
-      /* Title 1 & 2 outside protected full-bg blocks */
-      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]) > h1,
-      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]) > h2,
-      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]) > .display-1,
-      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]) > .display-2,
-      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]) h1:not(.mbr-card-title):not(.card-title),
-      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]) h2:not(.mbr-card-title):not(.card-title) {
+      /* Title 1 & 2 outside protected/header blocks */
+      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h1:not(.btn):not(.mbr-section-btn *),
+      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h2:not(.btn):not(.mbr-section-btn *),
+      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-1:not(.btn):not(.mbr-section-btn *),
+      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-2:not(.btn):not(.mbr-section-btn *) {
         color: #ffa600 !important;
       }
 
-      /* General text (outside or inside non-protected containers) */
-      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]) p:not(.mbr-card-title):not(.card-title),
-      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]) li,
-      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]) small,
-      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]) label,
-      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]) .mbr-text:not(.mbr-card-title):not(.card-title),
-      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]) .display-7:not(.mbr-card-title):not(.card-title) {
+      /* General text outside or inside non-protected blocks (excluding buttons & headers) */
+      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) p:not(.btn):not(.mbr-section-btn *),
+      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) li:not(.btn):not(.mbr-section-btn *),
+      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) small:not(.btn):not(.mbr-section-btn *),
+      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) label:not(.btn):not(.mbr-section-btn *),
+      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-text:not(.btn):not(.mbr-section-btn *),
+      html.${DARK_CLASS} :not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-7:not(.btn):not(.mbr-section-btn *) {
         color: #a6a99c !important;
       }
 
-      /* Features blocks & cards (e.g., Features 017-kz) */
-      html.${DARK_CLASS} section[id^="features"]:not([data-rorabina-has-bg-image="true"]) .card,
-      html.${DARK_CLASS} section[id^="features"]:not([data-rorabina-has-bg-image="true"]) .card-wrapper,
-      html.${DARK_CLASS} section[id^="features"]:not([data-rorabina-has-bg-image="true"]) .item-wrapper,
-      html.${DARK_CLASS} [class*="features"]:not([data-rorabina-has-bg-image="true"]) .card,
-      html.${DARK_CLASS} [class*="features"]:not([data-rorabina-has-bg-image="true"]) .card-wrapper,
-      html.${DARK_CLASS} [class*="features"]:not([data-rorabina-has-bg-image="true"]) .item-wrapper,
-      html.${DARK_CLASS} .mbr-card:not([data-rorabina-has-bg-image="true"]) {
+      /* Feature & Pricing cards (including carousel cards like features017, features04, features037, pricing02) */
+      html.${DARK_CLASS} section[id^="features"]:not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card,
+      html.${DARK_CLASS} section[id^="features"]:not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-wrapper,
+      html.${DARK_CLASS} section[id^="features"]:not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-wrapper,
+      html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card,
+      html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-wrapper,
+      html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-wrapper,
+      html.${DARK_CLASS} .embla:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card,
+      html.${DARK_CLASS} .embla:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-wrapper,
+      html.${DARK_CLASS} .embla:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-wrapper,
+      html.${DARK_CLASS} .carousel:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card,
+      html.${DARK_CLASS} .carousel:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-wrapper,
+      html.${DARK_CLASS} .carousel:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-wrapper {
         background-color: #0f172a !important;
         color: #a6a99c !important;
       }
 
-      html.${DARK_CLASS} section[id^="features"]:not([data-rorabina-has-bg-image="true"]) .card-title,
-      html.${DARK_CLASS} section[id^="features"]:not([data-rorabina-has-bg-image="true"]) .mbr-card-title,
-      html.${DARK_CLASS} section[id^="features"]:not([data-rorabina-has-bg-image="true"]) .card-box .mbr-section-title,
-      html.${DARK_CLASS} section[id^="features"]:not([data-rorabina-has-bg-image="true"]) .item-title,
-      html.${DARK_CLASS} [class*="features"]:not([data-rorabina-has-bg-image="true"]) .card-title,
-      html.${DARK_CLASS} [class*="features"]:not([data-rorabina-has-bg-image="true"]) .mbr-card-title,
-      html.${DARK_CLASS} [class*="features"]:not([data-rorabina-has-bg-image="true"]) .item-title {
+      /* Card titles & pricing card titles (#ffa600) */
+      html.${DARK_CLASS} section[id^="features"]:not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-title,
+      html.${DARK_CLASS} section[id^="features"]:not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-card-title,
+      html.${DARK_CLASS} section[id^="features"]:not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-title,
+      html.${DARK_CLASS} section[id^="features"]:not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-box h1,
+      html.${DARK_CLASS} section[id^="features"]:not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-box h2,
+      html.${DARK_CLASS} section[id^="features"]:not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-box h3,
+      html.${DARK_CLASS} section[id^="features"]:not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-box h4,
+      html.${DARK_CLASS} section[id^="features"]:not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-box h5,
+      html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-title,
+      html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-card-title,
+      html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-title,
+      html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-box h3,
+      html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-box h4,
+      html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-box h5,
+      html.${DARK_CLASS} .embla:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-title,
+      html.${DARK_CLASS} .embla:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-title,
+      html.${DARK_CLASS} .carousel:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-title,
+      html.${DARK_CLASS} .carousel:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-title {
         color: #ffa600 !important;
       }
 
-      /* Dialog popover styling matching glass nav */
+      /* Text & prices inside feature/pricing cards (#a6a99c) */
+      html.${DARK_CLASS} section[id^="features"]:not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-text,
+      html.${DARK_CLASS} section[id^="features"]:not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-text,
+      html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-text,
+      html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-price,
+      html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .price-text,
+      html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-text,
+      html.${DARK_CLASS} .embla:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-text,
+      html.${DARK_CLASS} .embla:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-text,
+      html.${DARK_CLASS} .carousel:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-text,
+      html.${DARK_CLASS} .carousel:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-text {
+        color: #a6a99c !important;
+      }
+
+      /* Dialog popover attached to existing #split-dark-mode-btn */
       #${DROPDOWN_ID} {
         display: none;
         position: absolute;
         top: calc(100% + 20px);
         right: 0;
         left: auto;
-        min-width: 220px;
+        min-width: 210px;
         padding: 12px 14px;
         border-radius: 20px;
         background: rgba(15, 23, 42, 0.92);
@@ -205,33 +263,24 @@
     }
   }
 
-  function mountDarkModeControl() {
+  function attachToExistingDarkIcon() {
     const topBar = document.getElementById('split-top-nav-bar');
     if (!topBar) return;
 
     const topRight = topBar.querySelector('.split-top-right');
-    if (!topRight || document.getElementById(WRAPPER_ID)) return;
+    const existingBtn = document.getElementById(EXISTING_BTN_ID);
+    if (!topRight || !existingBtn || document.getElementById(WRAPPER_ID)) return;
 
     const wrapper = document.createElement('div');
     wrapper.id = WRAPPER_ID;
-    wrapper.className = 'split-download-wrapper';
     wrapper.style.position = 'relative';
     wrapper.style.display = 'inline-flex';
     wrapper.style.alignItems = 'center';
 
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = BTN_ID;
-    btn.className = 'split-nav-item';
-    btn.setAttribute('aria-label', 'Dark Mode Settings');
-    btn.setAttribute('title', 'Dark Mode Settings');
-    btn.setAttribute('aria-expanded', 'false');
-    btn.innerHTML = `<span class="split-item-icon" aria-hidden="true">🌓</span>`;
-
-    const sampleLink = document.querySelector('nav.navbar .nav-link') || topBar.querySelector('.split-nav-item');
-    if (window.rorabinaGlassNav?.copyTypography && sampleLink) {
-      window.rorabinaGlassNav.copyTypography(sampleLink, btn, sampleLink);
+    if (existingBtn.tagName === 'A' && (!existingBtn.getAttribute('href') || existingBtn.getAttribute('href') === '#')) {
+      existingBtn.setAttribute('href', 'javascript:void(0)');
     }
+    existingBtn.setAttribute('aria-expanded', 'false');
 
     const dropdown = document.createElement('div');
     dropdown.id = DROPDOWN_ID;
@@ -255,11 +304,20 @@
       </div>
     `;
 
-    btn.addEventListener('click', (e) => {
+    const downloadWrapper = document.getElementById('split-download-wrapper');
+    if (downloadWrapper && downloadWrapper.parentElement === topRight) {
+      downloadWrapper.insertAdjacentElement('afterend', wrapper);
+    } else if (existingBtn.parentElement === topRight) {
+      topRight.insertBefore(wrapper, existingBtn);
+    }
+
+    wrapper.appendChild(existingBtn);
+    wrapper.appendChild(dropdown);
+
+    existingBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
 
-      // Close offline dropdown if open so popovers don't overlap
       const dlWrapper = document.getElementById('split-download-wrapper');
       if (dlWrapper) {
         dlWrapper.classList.remove('is-open');
@@ -268,7 +326,7 @@
 
       const willOpen = !wrapper.classList.contains('is-open');
       wrapper.classList.toggle('is-open', willOpen);
-      btn.setAttribute('aria-expanded', String(willOpen));
+      existingBtn.setAttribute('aria-expanded', String(willOpen));
       if (willOpen) {
         updateDialogSelectionUI(getSavedPreference());
         positionDarkDropdown(wrapper, dropdown);
@@ -281,27 +339,16 @@
         const mode = optBtn.getAttribute('data-dm-mode');
         setPreference(mode);
         wrapper.classList.remove('is-open');
-        btn.setAttribute('aria-expanded', 'false');
+        existingBtn.setAttribute('aria-expanded', 'false');
       });
     });
 
     document.addEventListener('click', (e) => {
       if (!wrapper.contains(e.target)) {
         wrapper.classList.remove('is-open');
-        btn.setAttribute('aria-expanded', 'false');
+        existingBtn.setAttribute('aria-expanded', 'false');
       }
     });
-
-    wrapper.appendChild(btn);
-    wrapper.appendChild(dropdown);
-
-    // Place right beside the offline download button on the rightmost part of top nav
-    const downloadWrapper = document.getElementById('split-download-wrapper');
-    if (downloadWrapper && downloadWrapper.parentElement === topRight) {
-      downloadWrapper.insertAdjacentElement('afterend', wrapper);
-    } else {
-      topRight.appendChild(wrapper);
-    }
 
     updateDialogSelectionUI(getSavedPreference());
   }
@@ -309,11 +356,10 @@
   function syncAll() {
     injectDarkModeStyles();
     markFullBgImageSections();
-    mountDarkModeControl();
+    attachToExistingDarkIcon();
     applyTheme(getSavedPreference());
   }
 
-  // Run immediately to prevent light flash in dark/system mode
   injectDarkModeStyles();
   applyTheme(getSavedPreference());
 
@@ -328,10 +374,9 @@
     setTimeout(syncAll, 200);
   });
 
-  // Watch for split navbar creation in split-nav-builder-setting.js
   const navObserver = new MutationObserver(() => {
-    if (document.getElementById('split-top-nav-bar') && !document.getElementById(WRAPPER_ID)) {
-      mountDarkModeControl();
+    if (document.getElementById(EXISTING_BTN_ID) && !document.getElementById(WRAPPER_ID)) {
+      attachToExistingDarkIcon();
       applyTheme(getSavedPreference());
     }
   });
