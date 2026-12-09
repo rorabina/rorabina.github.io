@@ -1,0 +1,362 @@
+// Standalone Web Setting: Split Navbar DOM Construction, Controls & Viewport Sync
+(function applySplitNavBuilderSetting() {
+  const TOP_BAR_ID = 'split-top-nav-bar';
+  const BOTTOM_BAR_ID = 'split-bottom-nav-bar';
+
+  function getHelpers() {
+    return window.rorabinaGlassNav || {
+      copyTypography: () => {},
+      syncAllNavTypography: () => {},
+      positionDropdownBelowTopBar: () => {},
+      positionDropdownAboveBottomBar: () => {}
+    };
+  }
+
+  function extractIcon(el) {
+    const icon = el.querySelector('[class*="mobi"], [class*="mbr-iconfont"], [class*="fa"], svg, i');
+    if (icon) {
+      const clone = icon.cloneNode(true);
+      clone.classList.add('split-item-icon');
+      return clone.outerHTML;
+    }
+    const text = (el.textContent || '').trim();
+    const firstCode = text.codePointAt(0);
+    if (firstCode && firstCode > 0x2500) {
+      return `<span class="split-item-icon">${String.fromCodePoint(firstCode)}</span>`;
+    }
+    return '<span class="split-item-icon">•</span>';
+  }
+
+  function cleanText(el) {
+    const clone = el.cloneNode(true);
+    clone.querySelectorAll('[class*="mobi"], [class*="mbr-iconfont"], [class*="fa"], svg, i').forEach((n) => n.remove());
+    return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function renderFallbackChoice(dropdownEl) {
+    if (!dropdownEl) return;
+    if (localStorage.getItem('pwa_fully_cached') === 'true') {
+      dropdownEl.classList.add('is-ready-compact');
+      dropdownEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;font:inherit;color:inherit"><div style="font-weight:700">Ready for offline use!</div></div>`;
+      return;
+    }
+    dropdownEl.classList.remove('is-ready-compact');
+    dropdownEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;font:inherit;color:inherit"><div style="font-weight:700">Download for Offline Use?</div><div style="font-size:.88em;line-height:1.35;opacity:.95">Offline bundle size.</div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px"><button type="button" class="split-dl-no" style="border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.12);color:inherit;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">No</button><button type="button" class="split-dl-yes" style="border:none;background:#3b82f6;color:#fff;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">Yes</button></div></div>`;
+    dropdownEl.querySelector('.split-dl-no')?.addEventListener('click', () => {
+      document.getElementById('split-download-wrapper')?.classList.remove('is-open');
+      document.getElementById('split-download-toggle-btn')?.setAttribute('aria-expanded', 'false');
+    });
+    dropdownEl.querySelector('.split-dl-yes')?.addEventListener('click', () => {
+      localStorage.setItem('pwa_offline_opt_in', 'yes');
+      window.rorabinaOfflineDialog?.onOpen?.();
+      window.positionSplitDownloadDropdown?.();
+    });
+  }
+
+  function styleNavbarPill() {
+    const {
+      copyTypography,
+      syncAllNavTypography,
+      positionDropdownBelowTopBar,
+      positionDropdownAboveBottomBar
+    } = getHelpers();
+
+    if (document.getElementById(TOP_BAR_ID) && document.getElementById(BOTTOM_BAR_ID)) {
+      document.documentElement.classList.add('split-nav-ready');
+      syncAllNavTypography();
+      window.splitNavSizeSync?.();
+      window.rorabinaOfflineDialog?.bindHost?.();
+      window.positionSplitDownloadDropdown?.();
+      return;
+    }
+
+    const nav = document.querySelector('nav.navbar');
+    if (!nav) return;
+
+    const brandEl = nav.querySelector('.navbar-brand, a[href*="index.html"], a[href="/"]');
+    const brandImg = brandEl ? brandEl.querySelector('img') : null;
+    const brandHref = (brandEl && brandEl.getAttribute('href')) || 'index.html';
+    const brandName = 'Rorabina';
+    const sampleLink = nav.querySelector('.nav-link') || brandEl || nav;
+    const brandTextSource = (brandEl && brandEl.querySelector('span, a')) || sampleLink || brandEl;
+    const sampleDropItem = nav.querySelector('.dropdown-menu .dropdown-item, .dropdown-menu a') || sampleLink;
+
+    let mobileApp = null;
+    let offlineTrigger = null;
+    let darkModeItem = null;
+    const bottomItems = [];
+    const moreItems = [];
+
+    nav.querySelectorAll('.navbar-nav > .nav-item, .navbar-nav > li').forEach((li) => {
+      const dropLinks = Array.from(li.querySelectorAll('.dropdown-menu a, .dropdown-item'));
+      const mainLink = li.querySelector(':scope > a.nav-link, :scope > a, :scope > button');
+      const label = cleanText(mainLink || li).toLowerCase();
+
+      if (dropLinks.length > 0 || label.includes('more')) {
+        dropLinks.forEach((a) => {
+          const text = cleanText(a);
+          const href = a.getAttribute('href');
+          if (text && href) moreItems.push({ text, href, sourceEl: a });
+        });
+        return;
+      }
+
+      if (!mainLink) return;
+      const item = {
+        text: cleanText(mainLink),
+        href: mainLink.getAttribute('href') || '#',
+        iconHtml: extractIcon(mainLink),
+        sourceEl: mainLink
+      };
+
+      if (label.includes('mobile app')) {
+        mobileApp = item;
+      } else if (label.includes('save offline') || label.includes('offline')) {
+        offlineTrigger = item;
+      } else if (label.includes('dark mode')) {
+        darkModeItem = item;
+      } else {
+        bottomItems.push(item);
+      }
+    });
+
+    const topBar = document.createElement('nav');
+    topBar.id = TOP_BAR_ID;
+    topBar.className = 'glass-nav-pill split-nav-pill';
+
+    const brandGroup = document.createElement('a');
+    brandGroup.className = 'split-brand-group';
+    brandGroup.href = brandHref;
+    copyTypography(brandTextSource, brandGroup, sampleLink);
+
+    if (brandImg && brandImg.getAttribute('src')) {
+      const imgClone = document.createElement('img');
+      imgClone.src = brandImg.getAttribute('src');
+      imgClone.alt = brandName;
+      brandGroup.appendChild(imgClone);
+    }
+
+    const brandLabel = document.createElement('span');
+    brandLabel.className = 'split-brand-text';
+    brandLabel.textContent = brandName;
+    copyTypography(sampleLink, brandLabel, brandTextSource);
+    brandLabel.style.setProperty('font-weight', '700', 'important');
+    brandGroup.appendChild(brandLabel);
+    topBar.appendChild(brandGroup);
+
+    const topRight = document.createElement('div');
+    topRight.className = 'split-top-right';
+
+    if (mobileApp) {
+      const appBtn = document.createElement('a');
+      appBtn.className = 'split-nav-item';
+      appBtn.href = mobileApp.href;
+      copyTypography(mobileApp.sourceEl, appBtn, sampleLink);
+      appBtn.innerHTML = `<span class="split-item-text">${mobileApp.text}</span>`;
+      topRight.appendChild(appBtn);
+    }
+
+    const downloadWrapper = document.createElement('div');
+    downloadWrapper.className = 'split-download-wrapper';
+    downloadWrapper.id = 'split-download-wrapper';
+
+    const downloadBtn = document.createElement('button');
+    downloadBtn.type = 'button';
+    downloadBtn.id = 'split-download-toggle-btn';
+    downloadBtn.className = 'split-nav-item';
+    downloadBtn.setAttribute('aria-label', offlineTrigger?.text || 'Save Offline');
+    downloadBtn.setAttribute('title', offlineTrigger?.text || 'Save Offline');
+    downloadBtn.setAttribute('aria-expanded', 'false');
+    copyTypography(offlineTrigger?.sourceEl || sampleLink, downloadBtn, sampleLink);
+    downloadBtn.innerHTML = `${offlineTrigger?.iconHtml || '<span class="split-item-icon">⬇</span>'}<span class="split-update-badge" aria-hidden="true">1</span>`;
+
+    const downloadDropdown = document.createElement('div');
+    downloadDropdown.id = 'split-download-dropdown';
+    downloadDropdown.className = 'split-download-dropdown';
+    copyTypography(sampleDropItem || sampleLink, downloadDropdown, sampleLink);
+    renderFallbackChoice(downloadDropdown);
+
+    downloadBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const willOpen = !downloadWrapper.classList.contains('is-open');
+      const openMoreWrapper = document.querySelector('.split-more-wrapper.is-open');
+      if (openMoreWrapper) {
+        openMoreWrapper.classList.remove('is-open');
+        openMoreWrapper.querySelector('[aria-expanded]')?.setAttribute('aria-expanded', 'false');
+      }
+      downloadWrapper.classList.toggle('is-open', willOpen);
+      downloadBtn.setAttribute('aria-expanded', String(willOpen));
+      if (willOpen) {
+        if (!downloadDropdown.innerHTML.trim()) renderFallbackChoice(downloadDropdown);
+        window.rorabinaOfflineDialog?.onOpen?.();
+        positionDropdownBelowTopBar(downloadWrapper, downloadDropdown);
+      }
+    });
+
+    downloadWrapper.appendChild(downloadBtn);
+    downloadWrapper.appendChild(downloadDropdown);
+    topRight.appendChild(downloadWrapper);
+
+    if (darkModeItem) {
+      const darkBtn = document.createElement(darkModeItem.sourceEl?.tagName === 'BUTTON' ? 'button' : 'a');
+      darkBtn.id = 'split-dark-mode-btn';
+      darkBtn.className = 'split-nav-item';
+      if (darkBtn.tagName === 'BUTTON') {
+        darkBtn.type = 'button';
+      } else {
+        darkBtn.href = darkModeItem.href;
+      }
+      const darkLabel = darkModeItem.text || 'Dark Mode';
+      darkBtn.setAttribute('aria-label', darkLabel);
+      darkBtn.setAttribute('title', darkLabel);
+      copyTypography(darkModeItem.sourceEl, darkBtn, sampleLink);
+      darkBtn.innerHTML = darkModeItem.iconHtml;
+      darkBtn.addEventListener('click', (e) => {
+        if (darkModeItem.sourceEl && darkModeItem.sourceEl !== darkBtn) {
+          if (darkBtn.tagName === 'A' && (!darkModeItem.href || darkModeItem.href === '#')) {
+            e.preventDefault();
+          }
+          darkModeItem.sourceEl.click();
+        }
+      });
+      topRight.appendChild(darkBtn);
+    }
+
+    topBar.appendChild(topRight);
+
+    const bottomBar = document.createElement('nav');
+    bottomBar.id = BOTTOM_BAR_ID;
+    bottomBar.className = 'glass-nav-pill split-nav-pill';
+
+    const bottomRow = document.createElement('div');
+    bottomRow.className = 'split-bottom-nav';
+
+    bottomItems.forEach((item) => {
+      const link = document.createElement('a');
+      link.className = 'split-nav-item';
+      link.href = item.href;
+      link.setAttribute('aria-label', item.text);
+      link.setAttribute('title', item.text);
+      copyTypography(item.sourceEl, link, sampleLink);
+      link.innerHTML = `${item.iconHtml}<span class="split-item-text">${item.text}</span>`;
+      bottomRow.appendChild(link);
+    });
+
+    const moreWrapper = document.createElement('div');
+    moreWrapper.className = 'split-more-wrapper';
+
+    const moreBtn = document.createElement('button');
+    moreBtn.type = 'button';
+    moreBtn.className = 'split-nav-item';
+    moreBtn.setAttribute('aria-label', 'More menu');
+    moreBtn.setAttribute('title', 'More');
+    moreBtn.setAttribute('aria-expanded', 'false');
+    copyTypography(sampleLink, moreBtn, brandTextSource);
+    moreBtn.innerHTML = `<span class="split-mobirise-burger" aria-hidden="true"><span></span><span></span><span></span></span><span class="split-item-text">More</span>`;
+
+    const moreDropdown = document.createElement('div');
+    moreDropdown.className = 'split-more-dropdown';
+    moreItems.forEach((m) => {
+      const link = document.createElement('a');
+      link.href = m.href;
+      link.textContent = m.text;
+      copyTypography(m.sourceEl, link, sampleDropItem);
+      link.addEventListener('click', () => {
+        moreWrapper.classList.remove('is-open');
+        moreBtn.setAttribute('aria-expanded', 'false');
+      });
+      moreDropdown.appendChild(link);
+    });
+
+    const toggleMore = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      downloadWrapper.classList.remove('is-open');
+      downloadBtn.setAttribute('aria-expanded', 'false');
+      const isOpen = moreWrapper.classList.toggle('is-open');
+      moreBtn.setAttribute('aria-expanded', String(isOpen));
+      if (isOpen) {
+        positionDropdownAboveBottomBar(moreWrapper, moreDropdown);
+      }
+    };
+
+    moreBtn.addEventListener('click', toggleMore);
+
+    document.addEventListener('click', (e) => {
+      if (!moreWrapper.contains(e.target)) {
+        moreWrapper.classList.remove('is-open');
+        moreBtn.setAttribute('aria-expanded', 'false');
+      }
+      if (!downloadWrapper.contains(e.target)) {
+        downloadWrapper.classList.remove('is-open');
+        downloadBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    moreWrapper.appendChild(moreBtn);
+    moreWrapper.appendChild(moreDropdown);
+    bottomRow.appendChild(moreWrapper);
+
+    bottomBar.appendChild(bottomRow);
+
+    document.body.appendChild(topBar);
+    document.body.appendChild(bottomBar);
+    document.documentElement.classList.add('split-nav-ready');
+    syncAllNavTypography();
+    window.splitNavSizeSync?.();
+    window.rorabinaOfflineDialog?.bindHost?.();
+    window.positionSplitDownloadDropdown?.();
+  }
+
+  function resyncNavOnViewportChange() {
+    const { syncAllNavTypography, positionDropdownAboveBottomBar } = getHelpers();
+    styleNavbarPill();
+    syncAllNavTypography();
+    window.positionSplitDownloadDropdown?.();
+    const openMoreWrapper = document.querySelector('.split-more-wrapper.is-open');
+    if (openMoreWrapper) {
+      const openMoreDropdown = openMoreWrapper.querySelector('.split-more-dropdown');
+      if (openMoreDropdown) positionDropdownAboveBottomBar(openMoreWrapper, openMoreDropdown);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', resyncNavOnViewportChange);
+  } else {
+    resyncNavOnViewportChange();
+  }
+  window.addEventListener('load', () => {
+    resyncNavOnViewportChange();
+    setTimeout(() => getHelpers().syncAllNavTypography(), 180);
+  });
+  window.addEventListener('resize', () => {
+    const { syncAllNavTypography, positionDropdownAboveBottomBar } = getHelpers();
+    syncAllNavTypography();
+    window.positionSplitDownloadDropdown?.();
+    const openMoreWrapper = document.querySelector('.split-more-wrapper.is-open');
+    if (openMoreWrapper) {
+      const openMoreDropdown = openMoreWrapper.querySelector('.split-more-dropdown');
+      if (openMoreDropdown) positionDropdownAboveBottomBar(openMoreWrapper, openMoreDropdown);
+    }
+    setTimeout(syncAllNavTypography, 120);
+  });
+  window.addEventListener('orientationchange', () => {
+    const { syncAllNavTypography, positionDropdownAboveBottomBar } = getHelpers();
+    syncAllNavTypography();
+    setTimeout(() => {
+      window.splitNavSizeSync?.();
+      syncAllNavTypography();
+      window.positionSplitDownloadDropdown?.();
+      const openMoreWrapper = document.querySelector('.split-more-wrapper.is-open');
+      if (openMoreWrapper) {
+        const openMoreDropdown = openMoreWrapper.querySelector('.split-more-dropdown');
+        if (openMoreDropdown) positionDropdownAboveBottomBar(openMoreWrapper, openMoreDropdown);
+      }
+    }, 180);
+  });
+  window.addEventListener('pageshow', () => {
+    getHelpers().syncAllNavTypography();
+    window.positionSplitDownloadDropdown?.();
+  });
+})();
