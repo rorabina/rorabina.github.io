@@ -14,9 +14,7 @@
       overflow-x:clip;
       max-width:100%;
     }
-    html[data-rorabina-desktop-mode="wide-desktop"]{
-      zoom:1 !important;
-    }
+    html[data-rorabina-desktop-mode="wide-desktop"],
     html[data-rorabina-desktop-mode="portrait"],
     html[data-rorabina-desktop-mode="compact-phone"]{
       zoom:1 !important;
@@ -31,13 +29,11 @@
   document.head.appendChild(style);
 
   const PORTRAIT_QUERY = '(orientation: portrait)';
-  const LANDSCAPE_QUERY = '(orientation: landscape) and (max-width: 1199.98px)';
-  const WIDE_LANDSCAPE_MIN_WIDTH = 1024;
-  const RESIZE_DEBOUNCE_MS = 140;
-  const SETTLE_DELAY_MS = 180;
+  const LANDSCAPE_QUERY = '(orientation: landscape)';
+  const WIDE_LANDSCAPE_MIN_WIDTH = 900;
+  const RESIZE_DEBOUNCE_MS = 160;
 
   let resizeTimer = null;
-  let settleTimer = null;
   let isApplyingViewport = false;
   let lastAppliedMode = null;
   let lastViewportContent = null;
@@ -59,17 +55,18 @@
     const innerH = window.innerHeight || document.documentElement.clientHeight || 0;
     const screenW = window.screen?.width || 0;
     const screenH = window.screen?.height || 0;
+    const outerW = window.outerWidth || 0;
 
     const physicallyLandscape = screenW > 0 && screenH > 0 ? screenW > screenH : true;
     const geometricallyLandscape = innerW > innerH;
-    const effectiveLandscapeWidth = Math.max(innerW, screenW);
+    const landscapeSpan = Math.max(screenW, screenH, outerW, innerW);
 
     const isWideLandscape =
       !isPortrait &&
       isLandscape &&
       physicallyLandscape &&
       geometricallyLandscape &&
-      effectiveLandscapeWidth >= WIDE_LANDSCAPE_MIN_WIDTH;
+      landscapeSpan >= WIDE_LANDSCAPE_MIN_WIDTH;
 
     if (isWideLandscape) {
       return {
@@ -91,7 +88,7 @@
     };
   }
 
-  function syncViewport(forceDispatchResize = false) {
+  function syncViewport() {
     if (isApplyingViewport) return;
     isApplyingViewport = true;
     try {
@@ -112,37 +109,33 @@
         changed = true;
       }
 
-      if (changed || forceDispatchResize) {
-        clearTimeout(settleTimer);
-        settleTimer = setTimeout(() => {
-          window.dispatchEvent(new Event('resize'));
-        }, SETTLE_DELAY_MS);
+      if (changed) {
+        window.splitNavSizeSync?.();
+        window.rorabinaGlassNav?.syncAllNavTypography?.();
       }
     } finally {
       isApplyingViewport = false;
     }
   }
 
-  function scheduleViewportSync(forceDispatchResize = false) {
+  function scheduleViewportSync() {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      syncViewport(forceDispatchResize);
-    }, RESIZE_DEBOUNCE_MS);
+    resizeTimer = setTimeout(syncViewport, RESIZE_DEBOUNCE_MS);
   }
 
-  syncViewport(false);
+  syncViewport();
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => syncViewport(false), { once: true });
+    document.addEventListener('DOMContentLoaded', syncViewport, { once: true });
   }
-  window.addEventListener('load', () => scheduleViewportSync(false), { once: true });
-  window.addEventListener('resize', () => scheduleViewportSync(false));
-  window.addEventListener('orientationchange', () => scheduleViewportSync(true));
+  window.addEventListener('load', scheduleViewportSync, { once: true });
+  window.addEventListener('resize', scheduleViewportSync);
+  window.addEventListener('orientationchange', scheduleViewportSync);
 
   const portraitMq = window.matchMedia(PORTRAIT_QUERY);
   const landscapeMq = window.matchMedia(LANDSCAPE_QUERY);
   if (portraitMq.addEventListener) {
-    portraitMq.addEventListener('change', () => scheduleViewportSync(false));
-    landscapeMq.addEventListener('change', () => scheduleViewportSync(false));
+    portraitMq.addEventListener('change', scheduleViewportSync);
+    landscapeMq.addEventListener('change', scheduleViewportSync);
   }
 })();
