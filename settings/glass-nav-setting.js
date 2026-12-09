@@ -3,7 +3,7 @@
   if (document.getElementById('glass-nav-setting-styles')) return;
   const TOP_BAR_ID = 'split-top-nav-bar';
   const BOTTOM_BAR_ID = 'split-bottom-nav-bar';
-  const LABEL_FIT_BUFFER_PX = -12;
+  const LABEL_FIT_BUFFER_PX = 64;
 
   const style = document.createElement('style');
   style.id = 'glass-nav-setting-styles';
@@ -112,11 +112,9 @@
         el.style.setProperty('display', 'inline-flex', 'important');
       });
     }
-    const measuredRowWidth = desktopMode === 'wide-desktop'
-      ? Math.max(row.clientWidth || 0, 1150)
-      : (row.clientWidth || 0);
-    const availableWidth = measuredRowWidth - bufferPx;
-    const neededWidth = items.reduce((sum, item) => sum + item.getBoundingClientRect().width, 0) + (items.length - 1) * 4;
+    const measuredRowWidth = row.clientWidth || bottomBar.clientWidth || 0;
+    const availableWidth = measuredRowWidth - Math.max(0, bufferPx);
+    const neededWidth = items.reduce((sum, item) => sum + item.getBoundingClientRect().width, 0) + (items.length - 1) * 14;
     const hide = availableWidth <= 0 || neededWidth > availableWidth;
     if (wasIconOnly && hide) bottomBar.classList.add('is-icon-only');
     return hide;
