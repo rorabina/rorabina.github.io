@@ -116,9 +116,23 @@
       display: flex !important;
       flex-direction: row !important;
       align-items: center !important;
-      justify-content: space-evenly !important;
+      justify-content: space-between !important;
       width: 100% !important;
-      gap: 10px !important;
+      min-width: 0 !important;
+      gap: 6px !important;
+    }
+
+    #${BOTTOM_BAR_ID} .split-bottom-nav > a.split-nav-item,
+    #${BOTTOM_BAR_ID} .split-bottom-nav > .split-more-wrapper {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+
+    #${BOTTOM_BAR_ID} .split-bottom-nav > .split-more-wrapper > button.split-nav-item {
+      width: 100% !important;
     }
 
     .split-nav-item {
@@ -127,7 +141,7 @@
       align-items: center !important;
       justify-content: center !important;
       gap: 8px !important;
-      padding: 8px 12px !important;
+      padding: 8px 10px !important;
       border-radius: 999px !important;
       text-decoration: none !important;
       white-space: nowrap !important;
@@ -181,6 +195,7 @@
       align-items: center !important;
       justify-content: center !important;
       gap: 5px !important;
+      flex-shrink: 0 !important;
     }
 
     .split-mobirise-burger span {
@@ -223,6 +238,7 @@
       right: 0 !important;
       left: auto !important;
       min-width: 190px !important;
+      max-width: calc(100vw - 24px) !important;
     }
 
     .split-more-wrapper.is-open .split-more-dropdown {
@@ -383,8 +399,8 @@
     if (!wrapperEl || !dropdownEl) return;
     const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
     const wrapRect = wrapperEl.getBoundingClientRect();
-    const bottomTop = bottomBar ? bottomBar.getBoundingClientRect().top : wrapRect.top;
-    const offsetPx = Math.max(12, Math.round((wrapRect.top - bottomTop) / zoom) + 12);
+    const bottomRect = bottomBar ? bottomBar.getBoundingClientRect() : wrapRect;
+    const offsetPx = Math.max(10, Math.round((wrapRect.bottom - bottomRect.top) / zoom) + 10);
     dropdownEl.style.setProperty('bottom', `${offsetPx}px`, 'important');
     dropdownEl.style.setProperty('top', 'auto', 'important');
     dropdownEl.style.setProperty('right', '0px', 'important');
@@ -516,31 +532,6 @@
       topRight.appendChild(appBtn);
     }
 
-    if (darkModeItem) {
-      const darkBtn = document.createElement(darkModeItem.sourceEl?.tagName === 'BUTTON' ? 'button' : 'a');
-      darkBtn.id = 'split-dark-mode-btn';
-      darkBtn.className = 'split-nav-item';
-      if (darkBtn.tagName === 'BUTTON') {
-        darkBtn.type = 'button';
-      } else {
-        darkBtn.href = darkModeItem.href;
-      }
-      const darkLabel = darkModeItem.text || 'Dark Mode';
-      darkBtn.setAttribute('aria-label', darkLabel);
-      darkBtn.setAttribute('title', darkLabel);
-      copyTypography(darkModeItem.sourceEl, darkBtn, sampleLink);
-      darkBtn.innerHTML = darkModeItem.iconHtml;
-      darkBtn.addEventListener('click', (e) => {
-        if (darkModeItem.sourceEl && darkModeItem.sourceEl !== darkBtn) {
-          if (darkBtn.tagName === 'A' && (!darkModeItem.href || darkModeItem.href === '#')) {
-            e.preventDefault();
-          }
-          darkModeItem.sourceEl.click();
-        }
-      });
-      topRight.appendChild(darkBtn);
-    }
-
     const downloadWrapper = document.createElement('div');
     downloadWrapper.className = 'split-download-wrapper';
     downloadWrapper.id = 'split-download-wrapper';
@@ -582,6 +573,32 @@
     downloadWrapper.appendChild(downloadBtn);
     downloadWrapper.appendChild(downloadDropdown);
     topRight.appendChild(downloadWrapper);
+
+    if (darkModeItem) {
+      const darkBtn = document.createElement(darkModeItem.sourceEl?.tagName === 'BUTTON' ? 'button' : 'a');
+      darkBtn.id = 'split-dark-mode-btn';
+      darkBtn.className = 'split-nav-item';
+      if (darkBtn.tagName === 'BUTTON') {
+        darkBtn.type = 'button';
+      } else {
+        darkBtn.href = darkModeItem.href;
+      }
+      const darkLabel = darkModeItem.text || 'Dark Mode';
+      darkBtn.setAttribute('aria-label', darkLabel);
+      darkBtn.setAttribute('title', darkLabel);
+      copyTypography(darkModeItem.sourceEl, darkBtn, sampleLink);
+      darkBtn.innerHTML = darkModeItem.iconHtml;
+      darkBtn.addEventListener('click', (e) => {
+        if (darkModeItem.sourceEl && darkModeItem.sourceEl !== darkBtn) {
+          if (darkBtn.tagName === 'A' && (!darkModeItem.href || darkModeItem.href === '#')) {
+            e.preventDefault();
+          }
+          darkModeItem.sourceEl.click();
+        }
+      });
+      topRight.appendChild(darkBtn);
+    }
+
     topBar.appendChild(topRight);
 
     const bottomBar = document.createElement('nav');
@@ -691,6 +708,11 @@
   window.addEventListener('resize', () => {
     syncAllNavTypography();
     window.positionSplitDownloadDropdown?.();
+    const openMoreWrapper = document.querySelector('.split-more-wrapper.is-open');
+    if (openMoreWrapper) {
+      const openMoreDropdown = openMoreWrapper.querySelector('.split-more-dropdown');
+      if (openMoreDropdown) positionDropdownAboveBottomBar(openMoreWrapper, openMoreDropdown);
+    }
     setTimeout(syncAllNavTypography, 120);
   });
   window.addEventListener('orientationchange', () => {
@@ -699,6 +721,11 @@
       window.splitNavSizeSync?.();
       syncAllNavTypography();
       window.positionSplitDownloadDropdown?.();
+      const openMoreWrapper = document.querySelector('.split-more-wrapper.is-open');
+      if (openMoreWrapper) {
+        const openMoreDropdown = openMoreWrapper.querySelector('.split-more-dropdown');
+        if (openMoreDropdown) positionDropdownAboveBottomBar(openMoreWrapper, openMoreDropdown);
+      }
     }, 180);
   });
   window.addEventListener('pageshow', () => {
