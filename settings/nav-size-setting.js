@@ -4,7 +4,6 @@
 
   const TOP_BAR_ID = 'split-top-nav-bar';
   const BOTTOM_BAR_ID = 'split-bottom-nav-bar';
-  const MOBILE_BREAKPOINT = 991.98;
 
   const sizeStyle = document.createElement('style');
   sizeStyle.id = 'split-nav-size-styles';
@@ -31,58 +30,53 @@
       flex:0 0 auto !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;
     }
     #${BOTTOM_BAR_ID} .split-bottom-nav > .split-more-wrapper > button.split-nav-item{width:auto !important;}
-    #${BOTTOM_BAR_ID} .split-nav-item .split-item-text{display:inline-flex !important;}
+    #${BOTTOM_BAR_ID}:not(.is-icon-only) .split-nav-item .split-item-text{display:inline-flex !important;}
+    #${BOTTOM_BAR_ID}.is-icon-only .split-nav-item .split-item-text,
+    #${BOTTOM_BAR_ID}.is-icon-only .split-item-text{display:none !important;}
     #${BOTTOM_BAR_ID} .split-nav-item .split-item-icon,#${BOTTOM_BAR_ID} .split-nav-item .split-item-icon *{
       font-size:20px !important;
     }
     .split-mobirise-burger{width:26px !important;height:24px !important;}
     .split-mobirise-burger span{width:22px !important;height:2.5px !important;}
 
-    @media (max-width:991.98px),(orientation:landscape) and (max-height:560px){
+    @media (max-width:640px){
       #${TOP_BAR_ID},#${BOTTOM_BAR_ID}{
         width:calc(100% - 24px) !important;max-width:none !important;min-height:66px !important;padding:10px 14px !important;
       }
-      #${TOP_BAR_ID} .split-brand-group img{
-        height:40px !important;width:auto !important;margin-top:0 !important;margin-bottom:0 !important;
-      }
-      #${BOTTOM_BAR_ID} .split-bottom-nav{
-        display:flex !important;flex-direction:row !important;align-items:center !important;
-        justify-content:space-between !important;width:100% !important;padding-left:10px !important;
-        padding-right:10px !important;gap:0 !important;box-sizing:border-box !important;
-      }
-      #${BOTTOM_BAR_ID} .split-bottom-nav > a.split-nav-item,#${BOTTOM_BAR_ID} .split-bottom-nav > .split-more-wrapper{
-        flex:0 0 auto !important;
-      }
+      #${TOP_BAR_ID} .split-brand-group img{height:40px !important;width:auto !important;margin:0 !important;}
+      #${BOTTOM_BAR_ID} .split-bottom-nav{padding-left:10px !important;padding-right:10px !important;gap:0 !important;}
       #${BOTTOM_BAR_ID} .split-nav-item{padding:6px !important;gap:0 !important;}
-      #${BOTTOM_BAR_ID} .split-nav-item .split-item-text,#${BOTTOM_BAR_ID} .split-item-text{display:none !important;}
       #${BOTTOM_BAR_ID} .split-nav-item .split-item-icon,#${BOTTOM_BAR_ID} .split-nav-item .split-item-icon *{
         font-size:18px !important;width:18px !important;height:18px !important;
       }
       #${BOTTOM_BAR_ID} .split-mobirise-burger{width:18px !important;height:16px !important;gap:3.5px !important;}
       #${BOTTOM_BAR_ID} .split-mobirise-burger span{width:16px !important;height:2px !important;}
     }
+
+    #${BOTTOM_BAR_ID}.is-icon-only{
+      width:calc(100% - 24px) !important;max-width:none !important;min-height:66px !important;padding:10px 14px !important;
+    }
+    #${BOTTOM_BAR_ID}.is-icon-only .split-bottom-nav{padding-left:10px !important;padding-right:10px !important;gap:0 !important;}
+    #${BOTTOM_BAR_ID}.is-icon-only .split-nav-item{padding:6px !important;gap:0 !important;}
+    #${BOTTOM_BAR_ID}.is-icon-only .split-nav-item .split-item-icon,
+    #${BOTTOM_BAR_ID}.is-icon-only .split-nav-item .split-item-icon *{
+      font-size:18px !important;width:18px !important;height:18px !important;
+    }
+    #${BOTTOM_BAR_ID}.is-icon-only .split-mobirise-burger{width:18px !important;height:16px !important;gap:3.5px !important;}
+    #${BOTTOM_BAR_ID}.is-icon-only .split-mobirise-burger span{width:16px !important;height:2px !important;}
   `;
   document.head.appendChild(sizeStyle);
 
-  function isMobileOrHandheldLandscape() {
-    const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
-    const unzoomedWidth = window.innerWidth * zoom;
-    const unzoomedHeight = window.innerHeight * zoom;
-    if (unzoomedWidth <= MOBILE_BREAKPOINT) return true;
-    if (unzoomedWidth > unzoomedHeight && unzoomedHeight <= 560) return true;
-    return false;
-  }
-
-  function syncBottomBarLabels(isCompact) {
-    const bottomBar = document.getElementById(BOTTOM_BAR_ID);
-    if (!bottomBar) return;
+  function syncBottomBarLabels(bottomBar) {
+    if (!bottomBar) return false;
+    const hideLabels = window.rorabinaGlassNav?.shouldHideBottomLabels
+      ? window.rorabinaGlassNav.shouldHideBottomLabels(bottomBar)
+      : (bottomBar.clientWidth < 600);
+    bottomBar.classList.toggle('is-icon-only', hideLabels);
     bottomBar.querySelectorAll('.split-item-text').forEach((el) => {
-      if (isCompact) {
-        el.style.setProperty('display', 'none', 'important');
-      } else {
-        el.style.setProperty('display', 'inline-flex', 'important');
-      }
+      el.style.setProperty('display', hideLabels ? 'none' : 'inline-flex', 'important');
     });
+    return hideLabels;
   }
 
   function resolveDesktopBarWidth(nav) {
@@ -108,18 +102,18 @@
   function syncDesktopBarWidths() {
     const topBar = document.getElementById(TOP_BAR_ID);
     const bottomBar = document.getElementById(BOTTOM_BAR_ID);
-    const compact = isMobileOrHandheldLandscape();
-    syncBottomBarLabels(compact);
     if (!topBar && !bottomBar) return;
-    if (compact) {
+    const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+    const nav = document.querySelector('nav.navbar');
+    if (viewportWidth <= 640) {
       if (topBar) topBar.style.removeProperty('width');
       if (bottomBar) bottomBar.style.removeProperty('width');
-      return;
+    } else {
+      const barWidth = resolveDesktopBarWidth(nav);
+      if (topBar) topBar.style.setProperty('width', barWidth, 'important');
+      if (bottomBar) bottomBar.style.setProperty('width', barWidth, 'important');
     }
-    const nav = document.querySelector('nav.navbar');
-    const barWidth = resolveDesktopBarWidth(nav);
-    if (topBar) topBar.style.setProperty('width', barWidth, 'important');
-    if (bottomBar) bottomBar.style.setProperty('width', barWidth, 'important');
+    syncBottomBarLabels(bottomBar);
   }
 
   window.splitNavSizeSync = syncDesktopBarWidths;

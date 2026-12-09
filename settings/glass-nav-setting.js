@@ -3,7 +3,6 @@
   if (document.getElementById('glass-nav-setting-styles')) return;
   const TOP_BAR_ID = 'split-top-nav-bar';
   const BOTTOM_BAR_ID = 'split-bottom-nav-bar';
-  const COMPACT_QUERY = '(max-width: 991.98px), (orientation: landscape) and (max-height: 560px)';
 
   const style = document.createElement('style');
   style.id = 'glass-nav-setting-styles';
@@ -59,11 +58,12 @@
       display:inline-flex !important;align-items:center !important;justify-content:center !important;
       line-height:1 !important;vertical-align:middle !important;
     }
-    @media (min-width:992px){
-      #${BOTTOM_BAR_ID} .split-nav-item .split-item-text{transform:translateY(2px) !important;}
+    #${BOTTOM_BAR_ID}:not(.is-icon-only) .split-nav-item .split-item-text{
+      transform:translateY(2px) !important;
     }
-    @media (max-width:991.98px),(orientation:landscape) and (max-height:560px){
-      #${BOTTOM_BAR_ID} .split-nav-item .split-item-text,#${BOTTOM_BAR_ID} .split-item-text{display:none !important;}
+    #${BOTTOM_BAR_ID}.is-icon-only .split-nav-item .split-item-text,
+    #${BOTTOM_BAR_ID}.is-icon-only .split-item-text{
+      display:none !important;
     }
     #${TOP_BAR_ID} .split-nav-item .split-item-icon,#${TOP_BAR_ID} .split-nav-item .split-item-icon *{
       font-size:20px !important;line-height:1 !important;
@@ -94,14 +94,26 @@
   `;
   document.head.appendChild(style);
 
-  function isCompactViewport() {
-    const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
-    const unzoomedWidth = window.innerWidth * zoom;
-    const unzoomedHeight = window.innerHeight * zoom;
-    if (window.matchMedia(COMPACT_QUERY).matches) return true;
-    if (unzoomedWidth <= 991.98) return true;
-    if (unzoomedWidth > unzoomedHeight && unzoomedHeight <= 560) return true;
-    return false;
+  function shouldHideBottomLabels(bottomBar) {
+    if (!bottomBar) return false;
+    const desktopMode = document.documentElement.getAttribute('data-rorabina-desktop-mode');
+    if (desktopMode === 'compact-phone') return true;
+    const row = bottomBar.querySelector('.split-bottom-nav');
+    if (!row) return false;
+    const items = Array.from(row.querySelectorAll(':scope > a.split-nav-item, :scope > .split-more-wrapper'));
+    if (!items.length) return false;
+    const wasIconOnly = bottomBar.classList.contains('is-icon-only');
+    if (wasIconOnly) {
+      bottomBar.classList.remove('is-icon-only');
+      bottomBar.querySelectorAll('.split-item-text').forEach((el) => {
+        el.style.setProperty('display', 'inline-flex', 'important');
+      });
+    }
+    const availableWidth = row.clientWidth - 20;
+    const neededWidth = items.reduce((sum, item) => sum + item.getBoundingClientRect().width, 0) + (items.length - 1) * 8;
+    const hide = availableWidth <= 0 || neededWidth > availableWidth;
+    if (wasIconOnly && hide) bottomBar.classList.add('is-icon-only');
+    return hide;
   }
 
   function isBlackOrDefaultColor(color) {
@@ -138,7 +150,6 @@
     const sampleDropItem = nav.querySelector('.dropdown-menu .dropdown-item, .dropdown-menu a') || sampleLink;
     const topBar = document.getElementById(TOP_BAR_ID);
     const bottomBar = document.getElementById(BOTTOM_BAR_ID);
-    const compact = isCompactViewport();
 
     if (topBar) {
       const brandGroup = topBar.querySelector('.split-brand-group');
@@ -162,8 +173,10 @@
         el.style.setProperty('line-height', '1', 'important');
         el.style.setProperty('vertical-align', 'middle', 'important');
       });
+      const hideLabels = shouldHideBottomLabels(bottomBar);
+      bottomBar.classList.toggle('is-icon-only', hideLabels);
       bottomBar.querySelectorAll('.split-item-text').forEach((el) => {
-        if (compact) {
+        if (hideLabels) {
           el.style.setProperty('display', 'none', 'important');
         } else {
           el.style.setProperty('display', 'inline-flex', 'important');
@@ -210,6 +223,7 @@
   window.rorabinaGlassNav = {
     topBarId: TOP_BAR_ID,
     bottomBarId: BOTTOM_BAR_ID,
+    shouldHideBottomLabels,
     copyTypography,
     syncAllNavTypography,
     positionDropdownBelowTopBar,
