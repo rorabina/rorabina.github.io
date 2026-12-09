@@ -66,6 +66,9 @@
     .split-nav-item .split-item-icon{
       display:inline-flex !important;align-items:center !important;justify-content:center !important;line-height:1 !important;
     }
+    #${BOTTOM_BAR_ID} .split-nav-item .split-item-text{
+      display:inline-flex !important;align-items:center !important;line-height:1.2 !important;
+    }
     #${TOP_BAR_ID} .split-nav-item .split-item-icon,#${TOP_BAR_ID} .split-nav-item .split-item-icon *{
       font-size:20px !important;line-height:1 !important;
     }
@@ -172,6 +175,10 @@
 
     if (bottomBar) {
       bottomBar.querySelectorAll('.split-nav-item').forEach((el) => copyTypography(sampleLink, el, brandTextSource));
+      bottomBar.querySelectorAll('.split-item-text').forEach((el) => {
+        el.style.setProperty('align-items', 'center', 'important');
+        el.style.setProperty('line-height', '1.2', 'important');
+      });
       bottomBar.querySelectorAll('.split-more-dropdown a').forEach((el) => copyTypography(sampleDropItem, el, sampleLink));
     }
   }
