@@ -110,6 +110,14 @@
         color: #edefeb !important;
       }
 
+      /* Hyperlinks in dark mode match normal text color (#edefeb) outside buttons, navbars, and ignored blocks */
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) a:not(.btn):not(.mbr-section-btn):not([data-rorabina-ignore-dark="true"]),
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) a:not(.btn):not(.mbr-section-btn):not([data-rorabina-ignore-dark="true"]) *,
+      html.${DARK_CLASS} footer:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) a:not(.btn):not(.mbr-section-btn):not([data-rorabina-ignore-dark="true"]),
+      html.${DARK_CLASS} footer:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) a:not(.btn):not(.mbr-section-btn):not([data-rorabina-ignore-dark="true"]) * {
+        color: #edefeb !important;
+      }
+
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) small:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) label:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-caption:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
