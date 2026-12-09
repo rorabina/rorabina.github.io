@@ -41,6 +41,12 @@
       linkEl.setAttribute('data-rorabina-ignore-dark', 'true');
     });
 
+    // Ensure section#adaptive-below-section7-block is never marked as ignored
+    document.querySelectorAll('section#adaptive-below-section7-block').forEach((belowSec) => {
+      belowSec.removeAttribute('data-rorabina-ignore-dark');
+      belowSec.removeAttribute('data-rorabina-has-bg-image');
+    });
+
     const firstHeader15 = document.querySelector('section[id^="header15"]');
     if (firstHeader15) {
       firstHeader15.setAttribute('data-rorabina-first-header15', 'true');
@@ -53,6 +59,11 @@
       if (sec.closest('#split-top-nav-bar, #split-bottom-nav-bar, #' + WRAPPER_ID)) return;
 
       const id = (sec.id || '').toLowerCase();
+      if (id === 'adaptive-below-section7-block') {
+        sec.removeAttribute('data-rorabina-has-bg-image');
+        return;
+      }
+
       const isFeatures38Block = id.startsWith('features038') || id.startsWith('features38');
       const hasParallax = Boolean(sec.querySelector('.mbr-parallax-background'));
       const hasFullBgAttr = !isFeatures38Block && Boolean(sec.getAttribute('data-bg-video') || sec.classList.contains('mbr-fullscreen'));
@@ -93,6 +104,11 @@
       html.${DARK_CLASS} section.display-7:not([data-rorabina-has-bg-image="true"]),
       html.${DARK_CLASS} section.display-7:not([data-rorabina-has-bg-image="true"]) > .container,
       html.${DARK_CLASS} section.display-7:not([data-rorabina-has-bg-image="true"]) > .container-fluid,
+      html.${DARK_CLASS} section#adaptive-below-section7-block,
+      html.${DARK_CLASS} section#adaptive-below-section7-block > .container,
+      html.${DARK_CLASS} section#adaptive-below-section7-block > .container-fluid,
+      html.${DARK_CLASS} section#adaptive-below-section7-block .card,
+      html.${DARK_CLASS} section#adaptive-below-section7-block .card-wrapper,
       html.${DARK_CLASS} footer:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) {
         background-color: #000000 !important;
       }
@@ -256,26 +272,4 @@
 
     if (!existing) {
       (document.head || document.documentElement).appendChild(style);
-    } else if (document.head && existing.parentElement === document.head && document.head.lastElementChild !== existing) {
-      document.head.appendChild(existing);
-    }
-  }
-
-  function syncRules() {
-    injectDarkModeStyles();
-    markSectionsAndIgnoredBlocks();
-  }
-
-  syncRules();
-  if (window.rorabinaDarkMode && typeof window.rorabinaDarkMode.onChange === 'function') {
-    window.rorabinaDarkMode.onChange(syncRules);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', syncRules);
-  }
-  window.addEventListener('load', () => {
-    syncRules();
-    setTimeout(syncRules, 200);
-  });
-})();
+    } else if (document.head && existing.parentElement === document.head && document
