@@ -58,19 +58,6 @@
     });
   }
 
-  function syncNavFontVariable() {
-    const navSample =
-      document.querySelector('#split-top-nav-bar a, #split-top-nav-bar span, #split-top-nav-bar button, .navbar a, .navbar span') ||
-      document.body;
-    if (!navSample) return;
-    try {
-      const computedFont = window.getComputedStyle(navSample).fontFamily;
-      if (computedFont) {
-        document.documentElement.style.setProperty('--rorabina-nav-font', computedFont);
-      }
-    } catch (_) {}
-  }
-
   function injectDialogStyles() {
     const existing = document.getElementById(DIALOG_STYLE_ID);
     const style = existing || document.createElement('style');
@@ -79,10 +66,10 @@
       #${DROPDOWN_ID}.rorabina-glass-popover {
         display: none;
         position: absolute;
-        top: calc(100% + 14px);
+        top: calc(100% + 28px);
         right: 0;
         left: auto;
-        min-width: 204px;
+        min-width: 196px;
         z-index: 1065;
       }
 
@@ -94,22 +81,21 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 10px;
+        margin-bottom: 8px;
       }
 
       .rorabina-dm-title {
         font-family: var(--rorabina-nav-font, inherit);
-        font-size: 0.9rem;
-        font-weight: 700;
-        line-height: 1.25;
-        letter-spacing: 0.01em;
-        color: var(--pop-text);
+        font-size: var(--rorabina-nav-font-size, inherit);
+        font-weight: 700 !important;
+        letter-spacing: var(--rorabina-nav-letter-spacing, inherit);
+        color: inherit;
       }
 
       .rorabina-dm-options {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 2px;
       }
 
       .rorabina-dm-option {
@@ -118,28 +104,25 @@
         justify-content: space-between;
         gap: 12px;
         width: 100%;
-        padding: 8px 10px;
+        padding: 7px 10px;
         border-radius: 12px;
         border: 1px solid transparent;
         background: transparent;
-        color: var(--pop-text);
+        color: inherit;
         font-family: var(--rorabina-nav-font, inherit);
-        font-size: 0.875rem;
-        font-weight: 500;
-        line-height: 1.3;
+        font-size: var(--rorabina-nav-font-size, inherit);
+        letter-spacing: var(--rorabina-nav-letter-spacing, inherit);
         cursor: pointer;
         text-align: left;
-        transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
       }
 
       .rorabina-dm-option:hover {
-        background: var(--pop-hover-bg);
+        background: rgba(255, 255, 255, 0.12);
       }
 
       .rorabina-dm-option.is-selected {
-        background: var(--pop-active-bg);
-        border-color: rgba(255, 166, 0, 0.35);
-        font-weight: 600;
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.24);
       }
 
       .rorabina-dm-label-group {
@@ -150,25 +133,19 @@
       }
 
       .rorabina-dm-sub {
-        font-size: 0.72rem;
-        font-weight: 400;
-        color: var(--pop-muted);
+        font-size: 0.78em;
+        opacity: 0.8;
       }
 
       .rorabina-dm-radio {
         position: relative;
-        flex: 0 0 16px;
-        width: 16px;
-        height: 16px;
+        flex: 0 0 15px;
+        width: 15px;
+        height: 15px;
         border-radius: 999px;
-        border: 1.5px solid var(--pop-muted);
+        border: 1.5px solid currentColor;
         background: transparent;
         box-sizing: border-box;
-        transition: border-color 0.16s ease, background-color 0.16s ease;
-      }
-
-      .rorabina-dm-option.is-selected .rorabina-dm-radio {
-        border-color: var(--pop-accent);
       }
 
       .rorabina-dm-option.is-selected .rorabina-dm-radio::after {
@@ -176,10 +153,10 @@
         position: absolute;
         top: 50%;
         left: 50%;
-        width: 8px;
-        height: 8px;
+        width: 7px;
+        height: 7px;
         border-radius: 999px;
-        background: var(--pop-accent);
+        background: #ffa600;
         transform: translate(-50%, -50%);
       }
     `;
@@ -225,7 +202,6 @@
   }
 
   function attachToExistingDarkIcon() {
-    syncNavFontVariable();
     bindOtherPopoverTriggers();
 
     const topBar = document.getElementById('split-top-nav-bar');
@@ -321,13 +297,14 @@
         wrapper.classList.toggle('is-open', willOpen);
         existingBtn.setAttribute('aria-expanded', String(willOpen));
         if (willOpen) {
-          syncNavFontVariable();
+          window.rorabinaGlassNav?.syncAllNavTypography?.();
           updateDialogSelectionUI(fallbackGetPreference());
           positionDarkDropdown(wrapper, dropdown);
         }
       });
     }
 
+    window.rorabinaGlassNav?.syncAllNavTypography?.();
     updateDialogSelectionUI(fallbackGetPreference());
   }
 

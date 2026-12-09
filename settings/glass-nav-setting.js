@@ -75,33 +75,11 @@
     .split-mobirise-burger{display:inline-flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:4px !important;}
     .split-mobirise-burger span{display:block !important;border-radius:999px !important;background-color:currentColor !important;opacity:1 !important;}
     .glass-nav-pill .dropdown-menu,.split-more-dropdown,.split-download-dropdown,.rorabina-glass-popover{
-      --pop-bg:rgba(255,255,255,0.82);
-      --pop-border:rgba(255,255,255,0.34);
-      --pop-shadow:0 12px 32px rgba(0,0,0,0.20);
-      --pop-blur:blur(16px) saturate(145%);
-      --pop-padding:12px 16px;
-      --pop-text:#181818;
-      --pop-muted:#52525b;
-      --pop-accent:#ffa600;
-      --pop-hover-bg:rgba(0,0,0,0.05);
-      --pop-active-bg:rgba(255,166,0,0.14);
-
-      padding:var(--pop-padding) !important;border-radius:20px !important;background:var(--pop-bg) !important;
-      backdrop-filter:var(--pop-blur) !important;-webkit-backdrop-filter:blur(16px) saturate(140%) !important;
-      border:1px solid var(--pop-border) !important;box-shadow:var(--pop-shadow) !important;
-      color:var(--pop-text) !important;font-family:var(--rorabina-nav-font,inherit) !important;z-index:1060 !important;
-    }
-    html.rorabina-dark-active .glass-nav-pill .dropdown-menu,
-    html.rorabina-dark-active .split-more-dropdown,
-    html.rorabina-dark-active .split-download-dropdown,
-    html.rorabina-dark-active .rorabina-glass-popover{
-      --pop-bg:rgba(18,22,30,0.82);
-      --pop-border:rgba(255,255,255,0.24);
-      --pop-shadow:0 12px 32px rgba(0,0,0,0.34);
-      --pop-text:#edefeb;
-      --pop-muted:#a6a99c;
-      --pop-hover-bg:rgba(255,255,255,0.08);
-      --pop-active-bg:rgba(255,166,0,0.16);
+      padding:12px 16px !important;border-radius:20px !important;
+      background:rgba(255,255,255,0.04) !important;background-color:rgba(255,255,255,0.04) !important;
+      backdrop-filter:blur(16px) saturate(145%) !important;-webkit-backdrop-filter:blur(16px) saturate(145%) !important;
+      border:1px solid rgba(255,255,255,0.28) !important;box-shadow:0 8px 28px rgba(0,0,0,0.16) !important;
+      font-family:var(--rorabina-nav-font,inherit) !important;z-index:1060 !important;
     }
     .split-more-wrapper,.split-download-wrapper{position:relative !important;display:inline-flex !important;align-items:center !important;}
     .split-more-dropdown{display:none;position:absolute !important;bottom:calc(100% + 22px) !important;top:auto !important;right:0 !important;left:auto !important;min-width:190px !important;max-width:calc(100vw - 24px) !important;}
@@ -167,6 +145,15 @@
       if (computed?.fontFamily) {
         document.documentElement.style.setProperty('--rorabina-nav-font', computed.fontFamily);
       }
+      if (computed?.fontSize) {
+        document.documentElement.style.setProperty('--rorabina-nav-font-size', computed.fontSize);
+      }
+      if (computed?.fontWeight) {
+        document.documentElement.style.setProperty('--rorabina-nav-font-weight', computed.fontWeight);
+      }
+      if (computed?.letterSpacing) {
+        document.documentElement.style.setProperty('--rorabina-nav-letter-spacing', computed.letterSpacing);
+      }
       if (computed?.color && !isBlackOrDefaultColor(computed.color)) {
         document.documentElement.style.setProperty('--rorabina-nav-ink', computed.color);
       }
@@ -197,7 +184,17 @@
       const downloadDropdown = topBar.querySelector('#split-download-dropdown');
       if (downloadDropdown) copyTypography(sampleDropItem || sampleLink, downloadDropdown, sampleLink);
       const darkDropdown = topBar.querySelector('#split-dark-mode-dropdown');
-      if (darkDropdown) copyTypography(sampleDropItem || sampleLink, darkDropdown, sampleLink);
+      if (darkDropdown) {
+        copyTypography(sampleDropItem || sampleLink, darkDropdown, sampleLink);
+        darkDropdown.querySelectorAll('.rorabina-dm-option').forEach((opt) => {
+          copyTypography(sampleDropItem || sampleLink, opt, sampleLink);
+        });
+        const dmTitle = darkDropdown.querySelector('.rorabina-dm-title');
+        if (dmTitle) {
+          copyTypography(sampleLink, dmTitle, sampleDropItem);
+          dmTitle.style.setProperty('font-weight', '700', 'important');
+        }
+      }
     }
 
     if (bottomBar) {
