@@ -42,8 +42,8 @@
         linkEl.setAttribute('data-rorabina-ignore-dark', 'true');
       });
 
-      // Ensure section#adaptive-below-section7-block is never ignored
-      document.querySelectorAll('section#adaptive-below-section7-block').forEach((belowSec) => {
+      // Ensure section#adaptive-below-section7-block and matching blocks are never ignored
+      document.querySelectorAll('section#adaptive-below-section7-block, section[id*="adaptive-below-section7"], section.display-7 + section').forEach((belowSec) => {
         belowSec.removeAttribute('data-rorabina-ignore-dark');
         belowSec.removeAttribute('data-rorabina-has-bg-image');
       });
@@ -60,7 +60,7 @@
         if (sec.closest('#split-top-nav-bar, #split-bottom-nav-bar, #' + WRAPPER_ID)) return;
 
         const id = (sec.id || '').toLowerCase();
-        if (id === 'adaptive-below-section7-block') {
+        if (id === 'adaptive-below-section7-block' || id.includes('adaptive-below-section7')) {
           sec.removeAttribute('data-rorabina-has-bg-image');
           return;
         }
@@ -103,16 +103,23 @@
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]),
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) > .container,
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) > .container-fluid,
-      html.${DARK_CLASS} section.display-7:not([data-rorabina-has-bg-image="true"]),
-      html.${DARK_CLASS} section.display-7:not([data-rorabina-has-bg-image="true"]) > .container,
-      html.${DARK_CLASS} section.display-7:not([data-rorabina-has-bg-image="true"]) > .container-fluid,
+      html.${DARK_CLASS} section.display-7,
+      html.${DARK_CLASS} section.display-7 > .container,
+      html.${DARK_CLASS} section.display-7 > .container-fluid,
       html.${DARK_CLASS} section#adaptive-below-section7-block,
       html.${DARK_CLASS} section#adaptive-below-section7-block > .container,
       html.${DARK_CLASS} section#adaptive-below-section7-block > .container-fluid,
       html.${DARK_CLASS} section#adaptive-below-section7-block .card,
       html.${DARK_CLASS} section#adaptive-below-section7-block .card-wrapper,
+      html.${DARK_CLASS} section[id*="adaptive-below-section7"],
+      html.${DARK_CLASS} section[id*="adaptive-below-section7"] > .container,
+      html.${DARK_CLASS} section[id*="adaptive-below-section7"] > .container-fluid,
+      html.${DARK_CLASS} section.display-7 + section,
+      html.${DARK_CLASS} section.display-7 + section > .container,
+      html.${DARK_CLASS} section.display-7 + section > .container-fluid,
       html.${DARK_CLASS} footer:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) {
         background-color: #000000 !important;
+        transition: none !important;
       }
 
       html.${DARK_CLASS} section[id^="header15"][data-rorabina-first-header15="true"]:not([data-rorabina-has-bg-image="true"]),
@@ -278,14 +285,45 @@
     }
   }
 
+  let bodyObserver = null;
+  let resyncTimer = null;
+
+  function scheduleDomResync() {
+    if (resyncTimer) return;
+    resyncTimer = requestAnimationFrame(() => {
+      resyncTimer = null;
+      markSectionsAndIgnoredBlocks();
+    });
+  }
+
+  function observeBodySections() {
+    if (bodyObserver || !document.body) return;
+    bodyObserver = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.addedNodes && m.addedNodes.length > 0) {
+          scheduleDomResync();
+          break;
+        }
+      }
+    });
+    bodyObserver.observe(document.body, { childList: true, subtree: true });
+  }
+
   function syncRules() {
     injectDarkModeStyles();
     markSectionsAndIgnoredBlocks();
+    observeBodySections();
   }
 
-  syncRules();
+  // Inject styles and run initial classification immediately without waiting on timers
+  injectDarkModeStyles();
+  markSectionsAndIgnoredBlocks();
+
   if (window.rorabinaDarkMode && typeof window.rorabinaDarkMode.onChange === 'function') {
-    window.rorabinaDarkMode.onChange(syncRules);
+    window.rorabinaDarkMode.onChange(() => {
+      injectDarkModeStyles();
+      markSectionsAndIgnoredBlocks();
+    });
   }
 
   const htmlObserver = new MutationObserver(() => {
@@ -297,10 +335,9 @@
   });
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', syncRules);
+    document.addEventListener('DOMContentLoaded', syncRules, { once: true });
+  } else {
+    observeBodySections();
   }
-  window.addEventListener('load', () => {
-    syncRules();
-    setTimeout(syncRules, 200);
-  });
+  window.addEventListener('load', syncRules, { once: true });
 })();
