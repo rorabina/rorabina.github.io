@@ -64,10 +64,17 @@
       -webkit-tap-highlight-color:transparent !important;
     }
     .split-nav-item .split-item-icon{
-      display:inline-flex !important;align-items:center !important;justify-content:center !important;line-height:1 !important;
+      display:inline-flex !important;align-items:center !important;justify-content:center !important;
+      line-height:1 !important;vertical-align:middle !important;
     }
     #${BOTTOM_BAR_ID} .split-nav-item .split-item-text{
-      display:inline-flex !important;align-items:center !important;line-height:1.2 !important;
+      display:inline-flex !important;align-items:center !important;justify-content:center !important;
+      line-height:1 !important;vertical-align:middle !important;
+    }
+    @media (min-width:992px){
+      #${BOTTOM_BAR_ID} .split-nav-item .split-item-text{
+        transform:translateY(0.5px) !important;
+      }
     }
     #${TOP_BAR_ID} .split-nav-item .split-item-icon,#${TOP_BAR_ID} .split-nav-item .split-item-icon *{
       font-size:20px !important;line-height:1 !important;
@@ -175,9 +182,19 @@
 
     if (bottomBar) {
       bottomBar.querySelectorAll('.split-nav-item').forEach((el) => copyTypography(sampleLink, el, brandTextSource));
-      bottomBar.querySelectorAll('.split-item-text').forEach((el) => {
+      bottomBar.querySelectorAll('.split-item-icon').forEach((el) => {
+        el.style.setProperty('display', 'inline-flex', 'important');
         el.style.setProperty('align-items', 'center', 'important');
-        el.style.setProperty('line-height', '1.2', 'important');
+        el.style.setProperty('justify-content', 'center', 'important');
+        el.style.setProperty('line-height', '1', 'important');
+        el.style.setProperty('vertical-align', 'middle', 'important');
+      });
+      bottomBar.querySelectorAll('.split-item-text').forEach((el) => {
+        el.style.setProperty('display', 'inline-flex', 'important');
+        el.style.setProperty('align-items', 'center', 'important');
+        el.style.setProperty('justify-content', 'center', 'important');
+        el.style.setProperty('line-height', '1', 'important');
+        el.style.setProperty('vertical-align', 'middle', 'important');
       });
       bottomBar.querySelectorAll('.split-more-dropdown a').forEach((el) => copyTypography(sampleDropItem, el, sampleLink));
     }
