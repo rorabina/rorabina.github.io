@@ -99,7 +99,7 @@
       html.${DARK_CLASS},
       html.${DARK_CLASS} body {
         background-color: #000000 !important;
-        color: #a6a99c !important;
+        color: #edefeb !important;
       }
 
       /* Non-background-image sections & containers (excluding ignored blocks & menus) */
@@ -133,7 +133,7 @@
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) label:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-text:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-7:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]) {
-        color: #a6a99c !important;
+        color: #edefeb !important;
       }
 
       /* Sections & cards that must use #000000 background in dark mode (including fullscreen features038 / features38) */
@@ -213,75 +213,17 @@
       html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-wrapper,
       html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-wrapper {
         background-color: #0f172a !important;
-        color: #a6a99c !important;
+        color: #edefeb !important;
       }
 
-      /* Card body text & pricing prices (#a6a99c) */
+      /* Card body text & pricing prices (#edefeb) */
       html.${DARK_CLASS} section[id^="features"]:not([id^="features038"]):not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-text,
       html.${DARK_CLASS} section[id^="features"]:not([id^="features038"]):not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-text,
       html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-text,
       html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-price,
       html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .price-text,
       html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-text {
-        color: #a6a99c !important;
-      }
-
-      /* Card titles (including h5.card-title.mbr-fonts-style.display-7 set in text font size) in features017, features04, features037, features05, features012/features12, pricing02, features036, contacts01 (#ffa600) */
-      html.${DARK_CLASS} section[id^="features017"] h5.card-title.mbr-fonts-style.display-7,
-      html.${DARK_CLASS} section[id^="features017"] .card-title,
-      html.${DARK_CLASS} section[id^="features017"] .mbr-card-title,
-      html.${DARK_CLASS} section[id^="features017"] .item-title,
-      html.${DARK_CLASS} section[id^="features017"] .card-box > :first-child:not(.btn):not(.mbr-section-btn),
-      html.${DARK_CLASS} section[id^="features017"] .item-content > :first-child:not(.btn):not(.mbr-section-btn),
-      html.${DARK_CLASS} section[id^="features04"] h5.card-title.mbr-fonts-style.display-7,
-      html.${DARK_CLASS} section[id^="features04"] .card-title,
-      html.${DARK_CLASS} section[id^="features04"] .mbr-card-title,
-      html.${DARK_CLASS} section[id^="features04"] .item-title,
-      html.${DARK_CLASS} section[id^="features04"] .card-box > :first-child:not(.btn):not(.mbr-section-btn),
-      html.${DARK_CLASS} section[id^="features04"] .item-content > :first-child:not(.btn):not(.mbr-section-btn),
-      html.${DARK_CLASS} section[id^="features037"] h5.card-title.mbr-fonts-style.display-7,
-      html.${DARK_CLASS} section[id^="features037"] .card-title,
-      html.${DARK_CLASS} section[id^="features037"] .mbr-card-title,
-      html.${DARK_CLASS} section[id^="features037"] .item-title,
-      html.${DARK_CLASS} section[id^="features037"] .card-box > :first-child:not(.btn):not(.mbr-section-btn),
-      html.${DARK_CLASS} section[id^="features037"] .item-content > :first-child:not(.btn):not(.mbr-section-btn),
-      html.${DARK_CLASS} section[id^="features05"] h5.card-title.mbr-fonts-style.display-7,
-      html.${DARK_CLASS} section[id^="features05"] .card-title,
-      html.${DARK_CLASS} section[id^="features05"] .mbr-card-title,
-      html.${DARK_CLASS} section[id^="features05"] .item-title,
-      html.${DARK_CLASS} section[id^="features05"] .card-box > :first-child:not(.btn):not(.mbr-section-btn),
-      html.${DARK_CLASS} section[id^="features05"] .item-content > :first-child:not(.btn):not(.mbr-section-btn),
-      html.${DARK_CLASS} section[id^="features012"] h5.card-title.mbr-fonts-style.display-7,
-      html.${DARK_CLASS} section[id^="features012"] .card-title,
-      html.${DARK_CLASS} section[id^="features012"] .mbr-card-title,
-      html.${DARK_CLASS} section[id^="features012"] .item-title,
-      html.${DARK_CLASS} section[id^="features012"] .card-box > :first-child:not(.btn):not(.mbr-section-btn),
-      html.${DARK_CLASS} section[id^="features012"] .item-content > :first-child:not(.btn):not(.mbr-section-btn),
-      html.${DARK_CLASS} section[id^="features12"] h5.card-title.mbr-fonts-style.display-7,
-      html.${DARK_CLASS} section[id^="features12"] .card-title,
-      html.${DARK_CLASS} section[id^="features12"] .mbr-card-title,
-      html.${DARK_CLASS} section[id^="features12"] .item-title,
-      html.${DARK_CLASS} section[id^="features12"] .card-box > :first-child:not(.btn):not(.mbr-section-btn),
-      html.${DARK_CLASS} section[id^="features12"] .item-content > :first-child:not(.btn):not(.mbr-section-btn),
-      html.${DARK_CLASS} section[id^="pricing02"] h5.card-title.mbr-fonts-style.display-7,
-      html.${DARK_CLASS} section[id^="pricing02"] .card-title,
-      html.${DARK_CLASS} section[id^="pricing02"] .mbr-card-title,
-      html.${DARK_CLASS} section[id^="pricing02"] .item-title,
-      html.${DARK_CLASS} section[id^="pricing02"] .card-box > :first-child:not(.btn):not(.mbr-section-btn),
-      html.${DARK_CLASS} section[id^="pricing02"] .item-content > :first-child:not(.btn):not(.mbr-section-btn),
-      html.${DARK_CLASS} section[id^="features036"] h5.card-title.mbr-fonts-style.display-7,
-      html.${DARK_CLASS} section[id^="features036"] .card-title,
-      html.${DARK_CLASS} section[id^="features036"] .mbr-card-title,
-      html.${DARK_CLASS} section[id^="features036"] .item-title,
-      html.${DARK_CLASS} section[id^="features036"] .card-box > :first-child:not(.btn):not(.mbr-section-btn),
-      html.${DARK_CLASS} section[id^="features036"] .item-content > :first-child:not(.btn):not(.mbr-section-btn),
-      html.${DARK_CLASS} section[id^="contacts01"] h5.card-title.mbr-fonts-style.display-7,
-      html.${DARK_CLASS} section[id^="contacts01"] .card-title,
-      html.${DARK_CLASS} section[id^="contacts01"] .mbr-card-title,
-      html.${DARK_CLASS} section[id^="contacts01"] .item-title,
-      html.${DARK_CLASS} section[id^="contacts01"] .card-box > :first-child:not(.btn):not(.mbr-section-btn),
-      html.${DARK_CLASS} section[id^="contacts01"] .item-content > :first-child:not(.btn):not(.mbr-section-btn) {
-        color: #ffa600 !important;
+        color: #edefeb !important;
       }
 
       /* Bullets (8x8 / #edefeb) in articles21 / article21 / article021 set to #000000 */
