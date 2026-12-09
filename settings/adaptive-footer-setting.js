@@ -4,6 +4,11 @@
 
   const STYLE_ID = 'adaptive-footer-setting-styles';
   const BELOW_BLOCK_ID = 'adaptive-below-display7-block';
+  const DARK_CLASS = window.rorabinaDarkMode?.DARK_CLASS || 'rorabina-dark-active';
+
+  const isDarkModeActive = () =>
+    document.documentElement.classList.contains(DARK_CLASS) ||
+    document.body?.classList?.contains(DARK_CLASS);
 
   const isTransparent = (bg) => {
     if (!bg || bg === 'transparent' || bg === 'initial' || bg === 'inherit') return true;
@@ -35,6 +40,8 @@
   }
 
   function findTargetBackgroundColor(display7, footerEl) {
+    if (isDarkModeActive()) return '#000000';
+
     const contentSections = Array.from(document.querySelectorAll('section, footer, main > div')).filter((el) => {
       if (el === display7 || el.id === BELOW_BLOCK_ID) return false;
       if (el.closest('section[class*="menu"]')) return false;
@@ -82,7 +89,6 @@
     if (bottomPill) {
       const rect = bottomPill.getBoundingClientRect();
       if (rect.height > 0) {
-        // Measure unzoomed equivalent height + top/bottom floating margins so section.display-7 clears the bar completely
         const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
         const barHeight = Math.round(rect.height / zoom);
         return Math.max(108, barHeight + 44);
@@ -101,7 +107,6 @@
       belowBlock.setAttribute('aria-hidden', 'true');
     }
 
-    // Always keep it positioned right after section.display-7
     if (display7.nextElementSibling !== belowBlock) {
       display7.insertAdjacentElement('afterend', belowBlock);
     }
@@ -114,6 +119,7 @@
     belowBlock.style.setProperty('margin', '0', 'important');
     belowBlock.style.setProperty('padding', '0', 'important');
     belowBlock.style.setProperty('border', 'none', 'important');
+    belowBlock.style.setProperty('transition', 'none', 'important');
     belowBlock.style.setProperty('background', targetBg, 'important');
     belowBlock.style.setProperty('background-color', targetBg, 'important');
     belowBlock.style.setProperty('background-image', 'none', 'important');
@@ -134,7 +140,7 @@
     if (!tag) {
       tag = document.createElement('style');
       tag.id = STYLE_ID;
-      document.head.appendChild(tag);
+      (document.head || document.documentElement).appendChild(tag);
     }
 
     tag.textContent = `
@@ -162,6 +168,21 @@
         background: ${targetBg} !important;
         background-color: ${targetBg} !important;
         background-image: none !important;
+        transition: none !important;
+      }
+
+      html.${DARK_CLASS} section.display-7,
+      html.${DARK_CLASS} section.display-7 > div,
+      html.${DARK_CLASS} section.display-7 .container,
+      html.${DARK_CLASS} section.display-7 .container-fluid,
+      html.${DARK_CLASS} section.display-7 .row,
+      html.${DARK_CLASS} section.display-7 [class*="col-"],
+      html.${DARK_CLASS} section.display-7 [class*="mbr-"],
+      html.${DARK_CLASS} #${BELOW_BLOCK_ID} {
+        background: #000000 !important;
+        background-color: #000000 !important;
+        background-image: none !important;
+        transition: none !important;
       }
 
       section.display-7 {
@@ -204,16 +225,34 @@
     debounceTimer = setTimeout(syncFooterAndDisplay7, 60);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', syncFooterAndDisplay7);
-  } else {
+  // Run immediately on load/execution
+  syncFooterAndDisplay7();
+
+  // Sync immediately whenever <html> dark-mode class or theme attributes change
+  const htmlObserver = new MutationObserver(() => {
+    clearTimeout(debounceTimer);
     syncFooterAndDisplay7();
+  });
+  htmlObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class', 'data-rorabina-theme-pref', 'data-rorabina-theme-resolved']
+  });
+
+  if (window.rorabinaDarkMode && typeof window.rorabinaDarkMode.onChange === 'function') {
+    window.rorabinaDarkMode.onChange(() => {
+      clearTimeout(debounceTimer);
+      syncFooterAndDisplay7();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncFooterAndDisplay7, { once: true });
   }
 
   window.addEventListener('load', () => {
     syncFooterAndDisplay7();
     setTimeout(syncFooterAndDisplay7, 250);
-  });
+  }, { once: true });
 
   window.addEventListener('resize', scheduleSync);
 
