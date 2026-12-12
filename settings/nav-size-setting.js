@@ -61,7 +61,7 @@
       #${BOTTOM_BAR_ID} .split-bottom-nav{gap:14px !important;}
     }
   `;
-  document.head.appendChild(sizeStyle);
+  (document.head || document.documentElement).appendChild(sizeStyle);
 
   function syncBottomBarLabels(bottomBar) {
     if (!bottomBar) return true;

@@ -399,7 +399,7 @@
       }
     }
   `;
-  document.head.appendChild(style);
+  (document.head || document.documentElement).appendChild(style);
 
   function isShortViewport() {
     const vh = document.documentElement.clientHeight || window.innerHeight;
@@ -419,8 +419,8 @@
       .forEach((pop) => {
         if (pop.classList) pop.classList.remove('is-open', 'open', 'show');
         if (pop.style) {
-          pop.style.display = 'none';
-          pop.style.visibility = 'hidden';
+          pop.style.removeProperty('display');
+          pop.style.removeProperty('visibility');
         }
       });
     document.querySelectorAll('#split-dark-mode-wrapper.is-open').forEach((w) => {
