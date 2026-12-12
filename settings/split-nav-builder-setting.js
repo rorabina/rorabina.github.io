@@ -27,10 +27,21 @@
     return '<span class="split-item-icon">•</span>';
   }
 
+  function normalizeLabelText(rawText, href) {
+    const cleaned = (rawText || '').replace(/\s+/g, ' ').trim();
+    if (/^web\s+utilities$/i.test(cleaned) || (href && /web-utilities\.html/i.test(href) && !cleaned)) {
+      return 'Utilities';
+    }
+    if (/^save\s+offline$/i.test(cleaned)) {
+      return 'Save';
+    }
+    return cleaned;
+  }
+
   function cleanText(el) {
     const clone = el.cloneNode(true);
     clone.querySelectorAll('[class*="mobi"], [class*="mbr-iconfont"], [class*="fa"], svg, i').forEach((n) => n.remove());
-    return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+    return normalizeLabelText(clone.textContent || '', el.getAttribute('href') || '');
   }
 
   function renderFallbackChoice(dropdownEl) {
@@ -54,13 +65,7 @@
   }
 
   function styleNavbarPill() {
-    const {
-      copyTypography,
-      syncAllNavTypography,
-      positionDropdownBelowTopBar,
-      positionDropdownAboveBottomBar
-    } = getHelpers();
-
+    const { copyTypography, syncAllNavTypography, positionDropdownBelowTopBar, positionDropdownAboveBottomBar } = getHelpers();
     if (document.getElementById(TOP_BAR_ID) && document.getElementById(BOTTOM_BAR_ID)) {
       document.documentElement.classList.add('split-nav-ready');
       syncAllNavTypography();
@@ -91,28 +96,26 @@
       const dropLinks = Array.from(li.querySelectorAll('.dropdown-menu a, .dropdown-item'));
       const mainLink = li.querySelector(':scope > a.nav-link, :scope > a, :scope > button');
       const label = cleanText(mainLink || li).toLowerCase();
-
       if (dropLinks.length > 0 || label.includes('more')) {
         dropLinks.forEach((a) => {
-          const text = cleanText(a);
           const href = a.getAttribute('href');
+          const text = normalizeLabelText(cleanText(a), href);
           if (text && href) moreItems.push({ text, href, sourceEl: a });
         });
         return;
       }
-
       if (!mainLink) return;
+      const href = mainLink.getAttribute('href') || '#';
       const item = {
-        text: cleanText(mainLink),
-        href: mainLink.getAttribute('href') || '#',
+        text: normalizeLabelText(cleanText(mainLink), href),
+        href,
         iconHtml: extractIcon(mainLink),
         sourceEl: mainLink
       };
-
       if (label.includes('mobile app')) {
         mobileApp = item;
-      } else if (label.includes('save offline') || label.includes('offline')) {
-        offlineTrigger = item;
+      } else if (label === 'save' || label.includes('save offline') || label.includes('offline')) {
+        offlineTrigger = { ...item, text: item.text || 'Save' };
       } else if (label.includes('dark mode') || label.includes('appearance')) {
         darkModeItem = item;
       } else {
@@ -128,14 +131,12 @@
     brandGroup.className = 'split-brand-group';
     brandGroup.href = brandHref;
     copyTypography(brandTextSource, brandGroup, sampleLink);
-
     if (brandImg && brandImg.getAttribute('src')) {
       const imgClone = document.createElement('img');
       imgClone.src = brandImg.getAttribute('src');
       imgClone.alt = brandName;
       brandGroup.appendChild(imgClone);
     }
-
     const brandLabel = document.createElement('span');
     brandLabel.className = 'split-brand-text';
     brandLabel.textContent = brandName;
@@ -164,8 +165,9 @@
     downloadBtn.type = 'button';
     downloadBtn.id = 'split-download-toggle-btn';
     downloadBtn.className = 'split-nav-item';
-    downloadBtn.setAttribute('aria-label', offlineTrigger?.text || 'Save Offline');
-    downloadBtn.setAttribute('title', offlineTrigger?.text || 'Save Offline');
+    const saveLabel = offlineTrigger?.text || 'Save';
+    downloadBtn.setAttribute('aria-label', saveLabel);
+    downloadBtn.setAttribute('title', saveLabel);
     downloadBtn.setAttribute('aria-expanded', 'false');
     copyTypography(offlineTrigger?.sourceEl || sampleLink, downloadBtn, sampleLink);
     downloadBtn.innerHTML = `${offlineTrigger?.iconHtml || '<span class="split-item-icon">⬇</span>'}<span class="split-update-badge" aria-hidden="true">1</span>`;
@@ -282,7 +284,6 @@
     };
 
     moreBtn.addEventListener('click', toggleMore);
-
     document.addEventListener('click', (e) => {
       if (!moreWrapper.contains(e.target)) {
         moreWrapper.classList.remove('is-open');
@@ -299,10 +300,10 @@
     bottomRow.appendChild(moreWrapper);
 
     bottomBar.appendChild(bottomRow);
-
     document.body.appendChild(topBar);
     document.body.appendChild(bottomBar);
     document.documentElement.classList.add('split-nav-ready');
+
     syncAllNavTypography();
     window.splitNavSizeSync?.();
     window.rorabinaOfflineDialog?.bindHost?.();
