@@ -3,12 +3,11 @@
  * Coordinates cache management, offline UI, cancellation/deletion cleanup, and service worker lifecycle updates.
  */
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", async () => {
+  (function bootstrapOfflineController() {
     const OPT_IN_KEY = "pwa_offline_opt_in";
     const CACHED_VERSION_KEY = "pwa_cached_bundle_version";
-    const CACHED_FILES_KEY = "pwa_cached_manifest_files";
     const APP_PAGE_URL = "app.html";
-    const SMALL_UPDATE_LIMIT_BYTES = 10 * 1024 * 1024; // Strictly under 10 MB
+    const SMALL_UPDATE_LIMIT_BYTES = 10 * 1024 * 1024;
 
     const cacheMgr = window.rorabinaCacheManager;
     const ui = window.rorabinaOfflineUi;
@@ -54,11 +53,6 @@ if ("serviceWorker" in navigator) {
       if (state.bundleVersion && cachedVer && cachedVer !== state.bundleVersion) return true;
       if (state.changedFilePaths && state.changedFilePaths.size > 0) return true;
       return false;
-    }
-
-    function isSmallBackgroundUpdate(bytes) {
-      const size = typeof bytes === "number" ? bytes : cacheMgr.getState().deltaBytes;
-      return size > 0 && size < SMALL_UPDATE_LIMIT_BYTES;
     }
 
     function syncBadge() {
@@ -130,11 +124,7 @@ if ("serviceWorker" in navigator) {
     function renderBrowserAppRedirectDialog(autoShow) {
       applyReadyFontStyle();
       ui.ensureStyles();
-      if (typeof ui.syncCompactMode === "function") {
-        ui.syncCompactMode(false);
-      } else {
-        document.getElementById("split-download-dropdown")?.classList.remove("is-ready-compact");
-      }
+      ui.syncCompactMode?.(false);
       currentView = "browser_app_prompt";
       const dropdown = document.getElementById("split-download-dropdown");
       const wrapper = document.getElementById("split-download-wrapper");
@@ -154,9 +144,7 @@ if ("serviceWorker" in navigator) {
       host.querySelector(".pwa-no")?.addEventListener("click", (e) => {
         e.stopPropagation();
         userDismissedPopover = true;
-        if (wrapper) wrapper.classList.remove("is-open");
-        if (btn) btn.setAttribute("aria-expanded", "false");
-        if (host.id === "pwa-cache-status") host.style.display = "none";
+        ui.setOpen(false, false);
       });
       host.querySelector(".pwa-go-app")?.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -164,9 +152,7 @@ if ("serviceWorker" in navigator) {
       });
       if (autoShow && allowAutoOpen()) {
         if (wrapper && dropdown) {
-          wrapper.classList.add("is-open");
-          if (btn) btn.setAttribute("aria-expanded", "true");
-          ui.positionDropdown?.();
+          ui.setOpen(true, false);
         } else if (host.id === "pwa-cache-status") {
           host.style.display = "block";
         }
@@ -176,15 +162,10 @@ if ("serviceWorker" in navigator) {
     function renderRefreshConfirmation(autoShow) {
       applyReadyFontStyle();
       ui.ensureStyles();
-      if (typeof ui.syncCompactMode === "function") {
-        ui.syncCompactMode(false);
-      } else {
-        document.getElementById("split-download-dropdown")?.classList.remove("is-ready-compact");
-      }
+      ui.syncCompactMode?.(false);
       currentView = "refresh";
       const dropdown = document.getElementById("split-download-dropdown");
       const wrapper = document.getElementById("split-download-wrapper");
-      const btn = document.getElementById("split-download-toggle-btn");
       const fallback = document.getElementById("pwa-cache-status");
       const host = dropdown && wrapper ? dropdown : fallback;
       if (!host) return;
@@ -217,7 +198,12 @@ if ("serviceWorker" in navigator) {
 
     document.addEventListener("click", (e) => {
       const wrapper = document.getElementById("split-download-wrapper");
-      if (wrapper?.classList.contains("is-open") && !wrapper.contains(e.target)) {
+      const btn = document.getElementById("split-download-toggle-btn");
+      if (
+        wrapper?.classList.contains("is-open") &&
+        !wrapper.contains(e.target) &&
+        (!btn || !btn.contains(e.target))
+      ) {
         ui.setOpen(false, true, () => {
           userDismissedPopover = true;
         });
@@ -321,66 +307,77 @@ if ("serviceWorker" in navigator) {
       await finishMonitor(false, cacheMgr.getStableTotalBytes(), false);
     }
 
-    document.getElementById("split-download-toggle-btn")?.addEventListener("click", async (e) => {
-      e.preventDefault();
-      e.stopPropagation();
+    function bindDownloadButtonClick() {
+      const btn = document.getElementById("split-download-toggle-btn");
+      if (!btn || btn.dataset.rorabinaSwBound === "true") return;
+      btn.dataset.rorabinaSwBound = "true";
 
-      if (!isAppShellContext()) {
-        const willOpen = !ui.isOpen();
-        if (willOpen) {
-          userDismissedPopover = false;
-          renderBrowserAppRedirectDialog(true);
-        } else {
-          ui.setOpen(false, true, () => {
-            userDismissedPopover = true;
-          });
-        }
-        return;
-      }
+      btn.addEventListener(
+        "click",
+        async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
 
-      if (isMonitoring) {
-        if (!ui.isOpen()) {
-          ui.renderProgress(
-            currentProgressLabel,
-            cacheMgr.formatSize(latestProgress.doneBytes),
-            cacheMgr.formatSize(latestProgress.totalBytes),
-            latestProgress.pct,
-            () => handleCancelOrDelete("cancel")
-          );
-          ui.setOpen(true, false);
-        } else {
-          ui.setOpen(false, true);
-        }
-        return;
-      }
+          if (!isAppShellContext()) {
+            const willOpen = !ui.isOpen();
+            if (willOpen) {
+              userDismissedPopover = false;
+              renderBrowserAppRedirectDialog(true);
+            } else {
+              ui.setOpen(false, true, () => {
+                userDismissedPopover = true;
+              });
+            }
+            return;
+          }
 
-      if (pendingRefreshReady) {
-        if (!ui.isOpen()) {
-          renderRefreshConfirmation(true);
-        } else {
-          ui.setOpen(false, true);
-        }
-        return;
-      }
+          if (isMonitoring) {
+            if (!ui.isOpen()) {
+              ui.renderProgress(
+                currentProgressLabel,
+                cacheMgr.formatSize(latestProgress.doneBytes),
+                cacheMgr.formatSize(latestProgress.totalBytes),
+                latestProgress.pct,
+                () => handleCancelOrDelete("cancel")
+              );
+              ui.setOpen(true, false);
+            } else {
+              ui.setOpen(false, true);
+            }
+            return;
+          }
 
-      if (!cacheMgr.isInitialDownloadNeeded()) {
-        if (!ui.isOpen()) {
-          applyReadyFontStyle();
-          ui.renderReady(true, true, () => handleCancelOrDelete("delete"));
-        } else {
-          ui.setOpen(false, true);
-        }
-        return;
-      }
+          if (pendingRefreshReady) {
+            if (!ui.isOpen()) {
+              renderRefreshConfirmation(true);
+            } else {
+              ui.setOpen(false, true);
+            }
+            return;
+          }
 
-      if (!ui.isOpen()) {
-        userDismissedPopover = false;
-        await cacheMgr.refreshManifestMeta();
-        renderInitialDownloadDialog(true);
-      } else {
-        ui.setOpen(false, true);
-      }
-    });
+          if (!cacheMgr.isInitialDownloadNeeded()) {
+            if (!ui.isOpen()) {
+              applyReadyFontStyle();
+              ui.renderReady(true, true, () => handleCancelOrDelete("delete"));
+            } else {
+              ui.setOpen(false, true);
+            }
+            return;
+          }
+
+          if (!ui.isOpen()) {
+            userDismissedPopover = false;
+            await cacheMgr.refreshManifestMeta();
+            renderInitialDownloadDialog(true);
+          } else {
+            ui.setOpen(false, true);
+          }
+        },
+        true
+      );
+    }
 
     cacheMgr.onChange((ev) => {
       if (ev === "deleted" || ev === "cancelled") {
@@ -389,14 +386,20 @@ if ("serviceWorker" in navigator) {
       }
     });
 
-    try {
-      await cacheMgr.refreshManifestMeta();
-      const reg = await navigator.serviceWorker.register("sw.js", { scope: "./" });
-      activeRegistration = reg;
-      syncBadge();
-      if (!cacheMgr.isInitialDownloadNeeded()) {
-        renderInitialDownloadDialog(false);
-      }
-    } catch (_) {}
-  });
+    const observer = new MutationObserver(() => {
+      bindDownloadButtonClick();
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+    bindDownloadButtonClick();
+
+    window.addEventListener("load", async () => {
+      bindDownloadButtonClick();
+      try {
+        await cacheMgr.refreshManifestMeta();
+        const reg = await navigator.serviceWorker.register("sw.js", { scope: "./" });
+        activeRegistration = reg;
+        syncBadge();
+      } catch (_) {}
+    });
+  })();
 }
