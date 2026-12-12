@@ -50,31 +50,6 @@
     });
   }
 
-  function postMessageToServiceWorker(message) {
-    if (!("serviceWorker" in navigator)) return;
-    try {
-      const targets = [
-        navigator.serviceWorker.controller,
-        navigator.serviceWorker.ready
-      ];
-      if (navigator.serviceWorker.controller) {
-        navigator.serviceWorker.controller.postMessage(message);
-      }
-      navigator.serviceWorker.getRegistrations().then((regs) => {
-        regs.forEach((reg) => {
-          [reg.active, reg.waiting, reg.installing].forEach((sw) => {
-            if (sw && typeof sw.postMessage === "function") {
-              try {
-                sw.postMessage(message);
-              } catch (_) {}
-            }
-          });
-        });
-      }).catch(() => {});
-      void targets;
-    } catch (_) {}
-  }
-
   function loadSavedManifestFiles() {
     try {
       const raw = localStorage.getItem(CACHED_FILES_KEY);
@@ -177,7 +152,6 @@
   }
 
   async function deleteAllCacheStorageEntries() {
-    postMessageToServiceWorker({ type: "CLEAR_OFFLINE_CACHE" });
     if (!("caches" in window)) return;
     try {
       const keys = await caches.keys();
@@ -199,7 +173,6 @@
     }
     activeAbortController = new AbortController();
     warmedBytes = 0;
-    postMessageToServiceWorker({ type: "START_OFFLINE_DOWNLOAD" });
     return activeAbortController.signal;
   }
 
