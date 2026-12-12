@@ -50,12 +50,14 @@
       window.rorabinaGlassNav.closeAllPopovers(WRAPPER_ID);
       return;
     }
-    document.querySelectorAll('#split-download-wrapper.is-open, #split-top-nav-bar .is-open, #split-bottom-nav-bar .is-open').forEach((el) => {
-      if (el.id !== WRAPPER_ID) {
-        el.classList.remove('is-open');
-        el.querySelectorAll('[aria-expanded="true"]').forEach((t) => t.setAttribute('aria-expanded', 'false'));
-      }
-    });
+    document
+      .querySelectorAll('#split-download-wrapper.is-open, #split-top-nav-bar .is-open, #split-bottom-nav-bar .is-open, .split-more-wrapper.is-open')
+      .forEach((el) => {
+        if (el.id !== WRAPPER_ID) {
+          el.classList.remove('is-open');
+          el.querySelectorAll('[aria-expanded="true"]').forEach((t) => t.setAttribute('aria-expanded', 'false'));
+        }
+      });
   }
 
   function positionDarkDropdown(wrapper, dropdown) {
@@ -65,7 +67,11 @@
     }
   }
 
-  function openDarkDropdown(wrapper = document.getElementById(WRAPPER_ID), btn = document.getElementById(EXISTING_BTN_ID), dropdown = document.getElementById(DROPDOWN_ID)) {
+  function openDarkDropdown(
+    wrapper = document.getElementById(WRAPPER_ID),
+    btn = document.getElementById(EXISTING_BTN_ID),
+    dropdown = document.getElementById(DROPDOWN_ID)
+  ) {
     if (!wrapper || !btn || !dropdown) return;
     closeOtherPopovers();
     wrapper.classList.add('is-open');
@@ -89,7 +95,11 @@
     }
   }
 
-  function toggleDarkDropdown(wrapper = document.getElementById(WRAPPER_ID), btn = document.getElementById(EXISTING_BTN_ID), dropdown = document.getElementById(DROPDOWN_ID)) {
+  function toggleDarkDropdown(
+    wrapper = document.getElementById(WRAPPER_ID),
+    btn = document.getElementById(EXISTING_BTN_ID),
+    dropdown = document.getElementById(DROPDOWN_ID)
+  ) {
     if (!wrapper || !btn || !dropdown) return;
     if (wrapper.classList.contains('is-open')) {
       closeDarkDropdown();
@@ -321,6 +331,7 @@
       existingBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
+        e.stopImmediatePropagation();
         toggleDarkDropdown(wrapper, existingBtn, dropdown);
       });
     }
