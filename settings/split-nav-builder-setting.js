@@ -4,12 +4,14 @@
   const BOTTOM_BAR_ID = 'split-bottom-nav-bar';
 
   function getHelpers() {
-    return window.rorabinaGlassNav || {
-      copyTypography: () => {},
-      syncAllNavTypography: () => {},
-      positionDropdownBelowTopBar: () => {},
-      positionDropdownAboveBottomBar: () => {}
-    };
+    return (
+      window.rorabinaGlassNav || {
+        copyTypography: () => {},
+        syncAllNavTypography: () => {},
+        positionDropdownBelowTopBar: () => {},
+        positionDropdownAboveBottomBar: () => {}
+      }
+    );
   }
 
   function extractIcon(el) {
@@ -48,11 +50,23 @@
     if (!dropdownEl) return;
     if (localStorage.getItem('pwa_fully_cached') === 'true') {
       dropdownEl.classList.add('is-ready-compact');
-      dropdownEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;font:inherit;color:inherit"><div style="font-weight:700">Ready for offline use!</div></div>`;
+      dropdownEl.innerHTML =
+        `<div style="display:flex;flex-direction:column;gap:6px;font:inherit;color:inherit">` +
+          `<div style="font-weight:400 !important" class="pwa-ready-text">Ready for offline use!</div>` +
+        `</div>`;
       return;
     }
     dropdownEl.classList.remove('is-ready-compact');
-    dropdownEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;font:inherit;color:inherit"><div style="font-weight:700">Download for Offline Use?</div><div style="font-size:.88em;line-height:1.35;opacity:.95">Offline bundle size.</div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px"><button type="button" class="split-dl-no" style="border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.12);color:inherit;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">No</button><button type="button" class="split-dl-yes" style="border:none;background:#3b82f6;color:#fff;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">Yes</button></div></div>`;
+    dropdownEl.innerHTML =
+      `<div style="display:flex;flex-direction:column;gap:8px;font:inherit;color:inherit">` +
+        `<div style="font-weight:700">Download for Offline Use?</div>` +
+        `<div style="font-size:.88em;line-height:1.35;opacity:.95">Offline bundle size.</div>` +
+        `<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">` +
+          `<button type="button" class="split-dl-no" style="border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.12);color:inherit;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">No</button>` +
+          `<button type="button" class="split-dl-yes" style="border:none;background:#3b82f6;color:#fff;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">Yes</button>` +
+        `</div>` +
+      `</div>`;
+
     dropdownEl.querySelector('.split-dl-no')?.addEventListener('click', () => {
       document.getElementById('split-download-wrapper')?.classList.remove('is-open');
       document.getElementById('split-download-toggle-btn')?.setAttribute('aria-expanded', 'false');
@@ -64,8 +78,62 @@
     });
   }
 
+  function populateMoreDropdown(moreDropdown, moreWrapper, moreBtn, bottomItems, moreItems, sampleLink, sampleDropItem) {
+    if (!moreDropdown) return;
+    const { copyTypography } = getHelpers();
+    const isTight = (document.documentElement.clientWidth || window.innerWidth) <= 380;
+
+    moreDropdown.innerHTML = '';
+
+    if (isTight && bottomItems.length > 0) {
+      const iconsTitle = document.createElement('div');
+      iconsTitle.className = 'split-tight-more-section-title';
+      iconsTitle.textContent = 'Navigation';
+      copyTypography(sampleDropItem || sampleLink, iconsTitle, sampleLink);
+      moreDropdown.appendChild(iconsTitle);
+
+      bottomItems.forEach((item) => {
+        const link = document.createElement('a');
+        link.href = item.href;
+        link.className = 'split-tight-more-item';
+        link.innerHTML = `${item.iconHtml || ''}<span class="split-tight-item-label">${item.text}</span>`;
+        copyTypography(item.sourceEl, link, sampleDropItem || sampleLink);
+        link.addEventListener('click', () => {
+          moreWrapper.classList.remove('is-open');
+          moreBtn.setAttribute('aria-expanded', 'false');
+        });
+        moreDropdown.appendChild(link);
+      });
+
+      if (moreItems.length > 0) {
+        const divider = document.createElement('div');
+        divider.className = 'split-tight-more-divider';
+        moreDropdown.appendChild(divider);
+
+        const moreTitle = document.createElement('div');
+        moreTitle.className = 'split-tight-more-section-title';
+        moreTitle.textContent = 'More';
+        copyTypography(sampleDropItem || sampleLink, moreTitle, sampleLink);
+        moreDropdown.appendChild(moreTitle);
+      }
+    }
+
+    moreItems.forEach((m) => {
+      const link = document.createElement('a');
+      link.href = m.href;
+      link.textContent = m.text;
+      copyTypography(m.sourceEl, link, sampleDropItem);
+      link.addEventListener('click', () => {
+        moreWrapper.classList.remove('is-open');
+        moreBtn.setAttribute('aria-expanded', 'false');
+      });
+      moreDropdown.appendChild(link);
+    });
+  }
+
   function styleNavbarPill() {
     const { copyTypography, syncAllNavTypography, positionDropdownBelowTopBar, positionDropdownAboveBottomBar } = getHelpers();
+
     if (document.getElementById(TOP_BAR_ID) && document.getElementById(BOTTOM_BAR_ID)) {
       document.documentElement.classList.add('split-nav-ready');
       syncAllNavTypography();
@@ -96,6 +164,7 @@
       const dropLinks = Array.from(li.querySelectorAll('.dropdown-menu a, .dropdown-item'));
       const mainLink = li.querySelector(':scope > a.nav-link, :scope > a, :scope > button');
       const label = cleanText(mainLink || li).toLowerCase();
+
       if (dropLinks.length > 0 || label.includes('more')) {
         dropLinks.forEach((a) => {
           const href = a.getAttribute('href');
@@ -104,6 +173,7 @@
         });
         return;
       }
+
       if (!mainLink) return;
       const href = mainLink.getAttribute('href') || '#';
       const item = {
@@ -112,6 +182,7 @@
         iconHtml: extractIcon(mainLink),
         sourceEl: mainLink
       };
+
       if (label.includes('mobile app')) {
         mobileApp = item;
       } else if (label === 'save' || label.includes('save offline') || label.includes('offline')) {
@@ -131,12 +202,14 @@
     brandGroup.className = 'split-brand-group';
     brandGroup.href = brandHref;
     copyTypography(brandTextSource, brandGroup, sampleLink);
+
     if (brandImg && brandImg.getAttribute('src')) {
       const imgClone = document.createElement('img');
       imgClone.src = brandImg.getAttribute('src');
       imgClone.alt = brandName;
       brandGroup.appendChild(imgClone);
     }
+
     const brandLabel = document.createElement('span');
     brandLabel.className = 'split-brand-text';
     brandLabel.textContent = brandName;
@@ -170,7 +243,9 @@
     downloadBtn.setAttribute('title', saveLabel);
     downloadBtn.setAttribute('aria-expanded', 'false');
     copyTypography(offlineTrigger?.sourceEl || sampleLink, downloadBtn, sampleLink);
-    downloadBtn.innerHTML = `${offlineTrigger?.iconHtml || '<span class="split-item-icon">⬇</span>'}<span class="split-update-badge" aria-hidden="true">1</span>`;
+    downloadBtn.innerHTML =
+      `${offlineTrigger?.iconHtml || '<span class="split-item-icon">⬇</span>'}` +
+      `<span class="split-update-badge" aria-hidden="true">1</span>`;
 
     const downloadDropdown = document.createElement('div');
     downloadDropdown.id = 'split-download-dropdown';
@@ -255,21 +330,13 @@
     moreBtn.setAttribute('title', 'More');
     moreBtn.setAttribute('aria-expanded', 'false');
     copyTypography(sampleLink, moreBtn, brandTextSource);
-    moreBtn.innerHTML = `<span class="split-mobirise-burger" aria-hidden="true"><span></span><span></span><span></span></span><span class="split-item-text">More</span>`;
+    moreBtn.innerHTML =
+      `<span class="split-mobirise-burger" aria-hidden="true"><span></span><span></span><span></span></span>` +
+      `<span class="split-item-text">More</span>`;
 
     const moreDropdown = document.createElement('div');
     moreDropdown.className = 'split-more-dropdown';
-    moreItems.forEach((m) => {
-      const link = document.createElement('a');
-      link.href = m.href;
-      link.textContent = m.text;
-      copyTypography(m.sourceEl, link, sampleDropItem);
-      link.addEventListener('click', () => {
-        moreWrapper.classList.remove('is-open');
-        moreBtn.setAttribute('aria-expanded', 'false');
-      });
-      moreDropdown.appendChild(link);
-    });
+    populateMoreDropdown(moreDropdown, moreWrapper, moreBtn, bottomItems, moreItems, sampleLink, sampleDropItem);
 
     const toggleMore = (e) => {
       e.preventDefault();
@@ -279,11 +346,13 @@
       const isOpen = moreWrapper.classList.toggle('is-open');
       moreBtn.setAttribute('aria-expanded', String(isOpen));
       if (isOpen) {
+        populateMoreDropdown(moreDropdown, moreWrapper, moreBtn, bottomItems, moreItems, sampleLink, sampleDropItem);
         positionDropdownAboveBottomBar(moreWrapper, moreDropdown);
       }
     };
 
     moreBtn.addEventListener('click', toggleMore);
+
     document.addEventListener('click', (e) => {
       if (!moreWrapper.contains(e.target)) {
         moreWrapper.classList.remove('is-open');
@@ -298,8 +367,8 @@
     moreWrapper.appendChild(moreBtn);
     moreWrapper.appendChild(moreDropdown);
     bottomRow.appendChild(moreWrapper);
-
     bottomBar.appendChild(bottomRow);
+
     document.body.appendChild(topBar);
     document.body.appendChild(bottomBar);
     document.documentElement.classList.add('split-nav-ready');
@@ -327,10 +396,12 @@
   } else {
     resyncNavOnViewportChange();
   }
+
   window.addEventListener('load', () => {
     resyncNavOnViewportChange();
     setTimeout(() => getHelpers().syncAllNavTypography(), 180);
   });
+
   window.addEventListener('resize', () => {
     const { syncAllNavTypography, positionDropdownAboveBottomBar } = getHelpers();
     syncAllNavTypography();
@@ -342,6 +413,7 @@
     }
     setTimeout(syncAllNavTypography, 120);
   });
+
   window.addEventListener('orientationchange', () => {
     const { syncAllNavTypography, positionDropdownAboveBottomBar } = getHelpers();
     syncAllNavTypography();
@@ -356,6 +428,7 @@
       }
     }, 180);
   });
+
   window.addEventListener('pageshow', () => {
     getHelpers().syncAllNavTypography();
     window.positionSplitDownloadDropdown?.();
