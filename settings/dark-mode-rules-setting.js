@@ -131,16 +131,31 @@
         background-color: #000000 !important;
       }
 
-      /* Primary accent titles (#ffa600), with exception for h1.mbr-section-title.mbr-fonts-style.mb-4.display-2 */
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h1:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(.mbr-section-title.display-2)${NAV_EXCLUSION_SELECTOR},
+      /* Primary accent titles (#ffa600), including App/Mobile App display-2 headings */
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h1:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h2:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-1:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-2:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(h1.mbr-section-title)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-2:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} h1.mbr-section-title.mbr-fonts-style.mb-0.display-2${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} h1.mbr-section-title.mbr-fonts-style.display-2${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} h5.mbr-section-title.mbr-fonts-style.display-7${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} h5.mbr-section-title[class*="display-"]${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} h3.mbr-section-title.mbr-fonts-style.display-2${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} h4.mbr-section-title.mbr-fonts-style.display-2${NAV_EXCLUSION_SELECTOR} {
         color: #ffa600 !important;
+      }
+
+      /* Sub-pages under Insights and Portfolio (e.g. Conscious Dining, Data Annotation): h1.mbr-section-title.mbr-fonts-style.mb-4.display-2 turns #edefeb */
+      html.${DARK_CLASS} body[data-page*="conscious-dining"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} body[data-page*="data-annotation"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} body[data-page*="insights"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} body[data-page*="portfolio"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} main[class*="insights"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} main[class*="portfolio"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section[id*="insights"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section[id*="portfolio"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section.article h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR} {
+        color: #edefeb !important;
       }
 
       /* Body text and display-7 card/item titles in #edefeb (excluding nav bars and section titles) */
