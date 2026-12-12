@@ -110,7 +110,7 @@ if ("serviceWorker" in navigator) {
       host.innerHTML =
         `<div class="pwa-popover-box">` +
           `<div class="pwa-title">Dedicated App Feature</div>` +
-          `<div class="pwa-desc"><span>Downloading for offline use is available on the dedicated app. Please download the app first to use offline downloads.</span></div>` +
+          `<div class="pwa-desc"><span>Downloading for offline use is available on the Rorabina app.</span></div>` +
           `<div class="pwa-btns">` +
             `<button type="button" class="pwa-btn pwa-no">Close</button>` +
             `<button type="button" class="pwa-btn pwa-yes pwa-go-app">Download App</button>` +
