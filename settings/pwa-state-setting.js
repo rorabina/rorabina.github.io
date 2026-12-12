@@ -1,52 +1,105 @@
-/**
- * Rorabina Standalone Setting: Preserve & Restore Last Visited Page in PWA Standalone Mode
- */
-(function managePwaState() {
-  const isStandalone =
-    window.matchMedia("(display-mode: standalone)").matches ||
-    window.navigator.standalone;
-  if (!isStandalone) return;
+// Standalone Web Setting: PWA Offline Opt-In, Completion State & Badge Sync
+(function applyPwaStateSetting() {
+  const OPT_IN_KEY = 'pwa_offline_opt_in';
+  const FULLY_CACHED_KEY = 'pwa_fully_cached';
+  const CACHED_VERSION_KEY = 'pwa_cached_bundle_version';
+  const CACHED_FILES_KEY = 'pwa_cached_manifest_files';
 
-  const isIndex = (p) =>
-    !p || p === "/" || p.endsWith("/index.html") || p.endsWith("index.html");
-
-  const savePage = () => {
-    const p = window.location.pathname;
-    if (isIndex(p)) {
-      localStorage.removeItem("pwa_last_page");
-    } else if (p) {
-      localStorage.setItem("pwa_last_page", p);
+  function hasOptIn() {
+    try {
+      return localStorage.getItem(OPT_IN_KEY) === 'yes';
+    } catch (_) {
+      return false;
     }
+  }
+
+  function setOptIn(val) {
+    try {
+      if (val) {
+        localStorage.setItem(OPT_IN_KEY, 'yes');
+      } else {
+        localStorage.removeItem(OPT_IN_KEY);
+      }
+    } catch (_) {}
+    syncBadgeState();
+  }
+
+  function isFullyCached() {
+    try {
+      return localStorage.getItem(FULLY_CACHED_KEY) === 'true';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function markFullyCached() {
+    try {
+      localStorage.setItem(FULLY_CACHED_KEY, 'true');
+    } catch (_) {}
+    syncBadgeState();
+  }
+
+  function clearOfflineState() {
+    try {
+      localStorage.removeItem(FULLY_CACHED_KEY);
+      localStorage.removeItem(OPT_IN_KEY);
+      localStorage.removeItem(CACHED_VERSION_KEY);
+      localStorage.removeItem(CACHED_FILES_KEY);
+    } catch (_) {}
+    syncBadgeState();
+  }
+
+  function isStandaloneApp() {
+    const standaloneDisplay =
+      window.matchMedia &&
+      (window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.matchMedia('(display-mode: minimal-ui)').matches ||
+        window.matchMedia('(display-mode: window-controls-overlay)').matches);
+    const iosStandalone = Boolean(window.navigator && window.navigator.standalone);
+    const androidTwa =
+      typeof document.referrer === 'string' && document.referrer.startsWith('android-app://');
+    const nativeShell =
+      Boolean(window.Capacitor) ||
+      Boolean(window.cordova) ||
+      Boolean(window.__RORABINA_NATIVE_APP__);
+    return Boolean(standaloneDisplay || iosStandalone || androidTwa || nativeShell);
+  }
+
+  function syncBadgeState() {
+    const btn = document.getElementById('split-download-toggle-btn');
+    if (!btn) return;
+    if (!isStandaloneApp()) {
+      btn.classList.remove('has-update');
+      return;
+    }
+    btn.classList.toggle('has-update', !isFullyCached());
+  }
+
+  window.rorabinaPwaState = {
+    OPT_IN_KEY,
+    FULLY_CACHED_KEY,
+    hasOptIn,
+    setOptIn,
+    isFullyCached,
+    markFullyCached,
+    clearOfflineState,
+    isStandaloneApp,
+    syncBadgeState
   };
 
-  const restorePage = () => {
-    const cur = window.location.pathname;
-    const last = localStorage.getItem("pwa_last_page");
-    if (isIndex(cur) && last && !isIndex(last)) {
-      window.location.replace(last);
-    }
-  };
+  if (window.rorabinaCacheManager && typeof window.rorabinaCacheManager.onChange === 'function') {
+    window.rorabinaCacheManager.onChange((ev) => {
+      if (ev === 'deleted' || ev === 'cancelled') {
+        clearOfflineState();
+      }
+    });
+  }
 
-  savePage();
-  restorePage();
-
-  document.addEventListener("DOMContentLoaded", () => {
-    document
-      .querySelectorAll(
-        'a[href="/"], a[href$="index.html"], .navbar-brand, a.nav-link[href*="index"]'
-      )
-      .forEach((el) => {
-        el.addEventListener("click", () => localStorage.removeItem("pwa_last_page"));
-      });
-  });
-
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") {
-      restorePage();
-    } else {
-      savePage();
-    }
-  });
-
-  window.addEventListener("pageshow", restorePage);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncBadgeState);
+  } else {
+    syncBadgeState();
+  }
+  window.addEventListener('load', syncBadgeState);
 })();
