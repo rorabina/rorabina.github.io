@@ -91,7 +91,9 @@ if ("serviceWorker" in navigator) {
       const sizeLabel = totalBytes > 0 ? cacheMgr.formatSize(totalBytes) : "";
       ui.renderDownloadPrompt(Boolean(autoShow), allowAutoOpen(), sizeLabel, () => {
         userDismissedPopover = false;
-        localStorage.setItem(OPT_IN_KEY, "yes");
+        try {
+          localStorage.setItem(OPT_IN_KEY, "yes");
+        } catch (_) {}
         startInitialOfflineDownload(activeRegistration, true);
       });
     }
@@ -280,7 +282,9 @@ if ("serviceWorker" in navigator) {
     }
 
     async function startInitialOfflineDownload(reg, showProgressBox) {
-      cacheMgr.beginDownloadSession();
+      if (typeof cacheMgr.beginDownloadSession === "function") {
+        cacheMgr.beginDownloadSession();
+      }
       await cacheMgr.refreshManifestMeta();
       startMonitor(false, showProgressBox, false);
       await cacheMgr.warmAppCache(false);
@@ -358,12 +362,14 @@ if ("serviceWorker" in navigator) {
       );
     }
 
-    cacheMgr.onChange((ev) => {
-      if (ev === "cancelled") {
-        renderInitialDownloadDialog(false);
-        syncBadge();
-      }
-    });
+    if (typeof cacheMgr.onChange === "function") {
+      cacheMgr.onChange((ev) => {
+        if (ev === "cancelled") {
+          renderInitialDownloadDialog(false);
+          syncBadge();
+        }
+      });
+    }
 
     const observer = new MutationObserver(() => {
       bindDownloadButtonClick();
