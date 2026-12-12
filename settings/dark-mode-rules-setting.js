@@ -34,6 +34,25 @@
     });
   }
 
+  function clearInlineLinkUnderlines() {
+    try {
+      document.querySelectorAll('a:not(.btn):not(.mbr-section-btn)').forEach((link) => {
+        if (link.closest('nav, [class*="menu"], #split-top-nav-bar, #split-bottom-nav-bar, #glass-top-nav-pill, #glass-bottom-nav-pill, #rorabina-top-glass-bar, #rorabina-bottom-glass-bar')) {
+          return;
+        }
+        const targets = [link, ...link.querySelectorAll('*')];
+        targets.forEach((node) => {
+          if (node.style && node.style.textDecoration) {
+            node.style.textDecoration = 'none';
+          }
+          if (node.style && node.style.textDecorationLine) {
+            node.style.textDecorationLine = 'none';
+          }
+        });
+      });
+    } catch (_) {}
+  }
+
   function markSectionsAndIgnoredBlocks() {
     try {
       document.querySelectorAll('[data-rorabina-ignore-dark]').forEach((el) => {
@@ -84,6 +103,8 @@
           });
         }
       });
+
+      clearInlineLinkUnderlines();
     } catch (_) {}
   }
 
@@ -189,7 +210,7 @@
         color: #edefeb !important;
       }
 
-      /* Hyperlinks in dark mode: #a0e1e1 across states, no darkening or underline on hover, tap/active, or focus */
+      /* Hyperlinks in dark mode: #ffa600 across states, matching section.display-7 behavior with no hover/tap underline or darkening */
       html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn)${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn) *${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):visited${NAV_EXCLUSION_SELECTOR},
@@ -199,21 +220,20 @@
       html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):active${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):active *${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):focus${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):focus *${NAV_EXCLUSION_SELECTOR} {
-        color: #a0e1e1 !important;
+      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):focus *${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section.display-7 a:hover,
+      html.${DARK_CLASS} section.display-7 a:hover *,
+      html.${DARK_CLASS} section.display-7 a:active,
+      html.${DARK_CLASS} section.display-7 a:active *,
+      html.${DARK_CLASS} section.display-7 a:focus,
+      html.${DARK_CLASS} section.display-7 a:focus * {
+        color: #ffa600 !important;
         text-decoration: none !important;
         text-decoration-line: none !important;
-        transition: none !important;
-      }
-
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):hover${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):hover *${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):active${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):active *${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):focus${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):focus *${NAV_EXCLUSION_SELECTOR} {
+        text-decoration-skip-ink: none !important;
         border-bottom: none !important;
         box-shadow: none !important;
+        transition: none !important;
       }
 
       html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):hover::after${NAV_EXCLUSION_SELECTOR},
@@ -401,6 +421,7 @@
 
   const htmlObserver = new MutationObserver(() => {
     injectDarkModeStyles();
+    clearInlineLinkUnderlines();
   });
   htmlObserver.observe(document.documentElement, {
     attributes: true,
