@@ -4,6 +4,9 @@
   const STYLE_ID = 'rorabina-dark-mode-styles';
   const WRAPPER_ID = 'split-dark-mode-wrapper';
 
+  const NAV_EXCLUSION_SELECTOR =
+    ':not(nav):not(nav *):not([class*="menu"]):not([class*="menu"] *):not(#split-top-nav-bar):not(#split-top-nav-bar *):not(#split-bottom-nav-bar):not(#split-bottom-nav-bar *):not(#glass-top-nav-pill):not(#glass-top-nav-pill *):not(#glass-bottom-nav-pill):not(#glass-bottom-nav-pill *):not(#rorabina-top-glass-bar):not(#rorabina-top-glass-bar *):not(#rorabina-bottom-glass-bar):not(#rorabina-bottom-glass-bar *)';
+
   function hasBackgroundImage(el) {
     if (!el) return false;
     const inlineStyle = (el.getAttribute('style') || '').toLowerCase();
@@ -128,55 +131,61 @@
         background-color: #000000 !important;
       }
 
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h1:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h2:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-1:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-2:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]) {
+      /* Primary accent titles (#ffa600), with exception for h1.mbr-section-title.mbr-fonts-style.mb-4.display-2 */
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h1:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(.mbr-section-title.display-2)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h2:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-1:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-2:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(h1.mbr-section-title)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} h5.mbr-section-title.mbr-fonts-style.display-7${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} h5.mbr-section-title[class*="display-"]${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} h3.mbr-section-title.mbr-fonts-style.display-2${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} h4.mbr-section-title.mbr-fonts-style.display-2${NAV_EXCLUSION_SELECTOR} {
         color: #ffa600 !important;
       }
 
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h3:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h4:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h5:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h6:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-section-subtitle:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-title:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-3:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-4:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-5:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-7:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) p:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) li:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-text:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *) {
+      /* Body text and display-7 card/item titles in #edefeb (excluding nav bars and section titles) */
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h3:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(.mbr-section-title.display-2):not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h4:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(.mbr-section-title.display-2):not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h5:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(.mbr-section-title):not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h6:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-section-subtitle:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-title:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-3:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-4:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-5:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-7:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(.mbr-section-title):not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) p:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) li:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-text:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR} {
         color: #edefeb !important;
       }
 
       /* Explicit card/item heading & subtitle classes in display-7 font size */
-      html.${DARK_CLASS} h5.item-title.mbr-fonts-style.display-7:not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} h5.item-title.display-7:not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} h5.card-title.mbr-fonts-style.display-7:not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} h5.card-title.display-7:not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} h6.item-subtitle.mbr-fonts-style.display-7:not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} h6.item-subtitle.display-7:not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} h5.mbr-card-title.mbr-fonts-style.display-7:not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} h5.mbr-card-title.display-7:not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} h6.mbr-card-subtitle.mbr-fonts-style.display-7:not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} h6.mbr-card-subtitle.display-7:not(section.display-7 a):not(section.display-7 a *) {
+      html.${DARK_CLASS} h5.item-title.mbr-fonts-style.display-7:not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} h5.item-title.display-7:not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} h5.card-title.mbr-fonts-style.display-7:not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} h5.card-title.display-7:not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} h6.item-subtitle.mbr-fonts-style.display-7:not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} h6.item-subtitle.display-7:not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} h5.mbr-card-title.mbr-fonts-style.display-7:not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} h5.mbr-card-title.display-7:not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} h6.mbr-card-subtitle.mbr-fonts-style.display-7:not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} h6.mbr-card-subtitle.display-7:not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR} {
         color: #edefeb !important;
       }
 
-      /* Hyperlinks in dark mode match normal text color (#edefeb), except hyperlinks inside section.display-7 */
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) a:not(.btn):not(.mbr-section-btn):not(.display-7 a):not([data-rorabina-ignore-dark="true"]),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) a:not(.btn):not(.mbr-section-btn):not(.display-7 a):not([data-rorabina-ignore-dark="true"]) *,
-      html.${DARK_CLASS} footer:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) a:not(.btn):not(.mbr-section-btn):not([data-rorabina-ignore-dark="true"]),
-      html.${DARK_CLASS} footer:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) a:not(.btn):not(.mbr-section-btn):not([data-rorabina-ignore-dark="true"]) * {
+      /* Hyperlinks in dark mode match normal text color (#edefeb), except nav bars and hyperlinks inside section.display-7 */
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) a:not(.btn):not(.mbr-section-btn):not(.display-7 a):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) a:not(.btn):not(.mbr-section-btn):not(.display-7 a):not([data-rorabina-ignore-dark="true"]) *${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} footer:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) a:not(.btn):not(.mbr-section-btn):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} footer:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) a:not(.btn):not(.mbr-section-btn):not([data-rorabina-ignore-dark="true"]) *${NAV_EXCLUSION_SELECTOR} {
         color: #edefeb !important;
       }
 
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) small:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) label:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-caption:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .caption:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *) {
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) small:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) label:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-caption:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .caption:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(section.display-7 a):not(section.display-7 a *)${NAV_EXCLUSION_SELECTOR} {
         color: #a6a99c !important;
       }
 
