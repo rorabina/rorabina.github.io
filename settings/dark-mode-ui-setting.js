@@ -65,6 +65,14 @@
     if (typeof helper === 'function' && wrapper && dropdown) {
       helper(wrapper, dropdown);
     }
+    if (dropdown && wrapper?.classList.contains('is-open')) {
+      dropdown.style.setProperty('display', 'block', 'important');
+      dropdown.style.setProperty('visibility', 'visible', 'important');
+      const currentTop = parseFloat(dropdown.style.top || '0');
+      if (!Number.isFinite(currentTop) || currentTop <= 0) {
+        dropdown.style.setProperty('top', 'calc(100% + 22px)', 'important');
+      }
+    }
   }
 
   function openDarkDropdown(
@@ -76,8 +84,8 @@
     closeOtherPopovers();
     wrapper.classList.add('is-open');
     btn.setAttribute('aria-expanded', 'true');
-    dropdown.style.removeProperty('display');
-    dropdown.style.removeProperty('visibility');
+    dropdown.style.setProperty('display', 'block', 'important');
+    dropdown.style.setProperty('visibility', 'visible', 'important');
     window.rorabinaGlassNav?.syncAllNavTypography?.();
     updateDialogSelectionUI(fallbackGetPreference());
     positionDarkDropdown(wrapper, dropdown);
@@ -90,8 +98,8 @@
     if (wrapper) wrapper.classList.remove('is-open');
     if (btn) btn.setAttribute('aria-expanded', 'false');
     if (dropdown) {
-      dropdown.style.removeProperty('display');
-      dropdown.style.removeProperty('visibility');
+      dropdown.style.setProperty('display', 'none', 'important');
+      dropdown.style.setProperty('visibility', 'hidden', 'important');
     }
   }
 
@@ -116,7 +124,7 @@
       #${DROPDOWN_ID}.rorabina-glass-popover {
         display: none;
         position: absolute;
-        top: calc(100% + 28px);
+        top: calc(100% + 22px);
         right: 0;
         left: auto;
         min-width: 184px;
@@ -124,7 +132,8 @@
       }
 
       #${WRAPPER_ID}.is-open #${DROPDOWN_ID}.rorabina-glass-popover {
-        display: block;
+        display: block !important;
+        visibility: visible !important;
       }
 
       .rorabina-dm-header {
@@ -324,6 +333,14 @@
     }
     if (dropdown.parentElement !== wrapper) {
       wrapper.appendChild(dropdown);
+    }
+
+    if (isCurrentlyOpen) {
+      dropdown.style.setProperty('display', 'block', 'important');
+      dropdown.style.setProperty('visibility', 'visible', 'important');
+    } else {
+      dropdown.style.setProperty('display', 'none', 'important');
+      dropdown.style.setProperty('visibility', 'hidden', 'important');
     }
 
     if (!existingBtn.dataset.rorabinaDmBound) {
