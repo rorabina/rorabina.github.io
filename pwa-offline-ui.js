@@ -11,6 +11,12 @@
     const s = document.createElement("style");
     s.id = "pwa-cache-styles";
     s.textContent = `
+      #split-download-wrapper.is-open #split-download-dropdown {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        z-index: 2000 !important;
+      }
       .pwa-popover-box{display:flex;flex-direction:column;gap:8px;padding:8px 14px;width:100%;min-width:min(230px,calc(100vw - 32px));max-width:100%;box-sizing:border-box;font:inherit;color:inherit;white-space:normal;overflow-wrap:break-word}
       .pwa-popover-box.is-progress{gap:6px}
       .pwa-popover-box.is-ready-box{gap:0;min-width:0}
@@ -75,15 +81,24 @@
     const topBar = document.getElementById("split-top-nav-bar");
     const wrapper = document.getElementById("split-download-wrapper");
     const dropdown = document.getElementById("split-download-dropdown");
-    if (!topBar || !wrapper || !dropdown) return;
-    const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || "1") || 1;
-    const topRect = topBar.getBoundingClientRect();
-    const wrapRect = wrapper.getBoundingClientRect();
-    const offsetPx = Math.round((topRect.bottom - wrapRect.top) / zoom) + 10;
-    if (offsetPx > 0) {
-      dropdown.style.setProperty("top", `${offsetPx}px`, "important");
+    if (!wrapper || !dropdown) return;
+
+    if (typeof window.rorabinaGlassNav?.positionDropdownBelowTopBar === "function") {
+      window.rorabinaGlassNav.positionDropdownBelowTopBar(wrapper, dropdown);
+    } else if (topBar) {
+      const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || "1") || 1;
+      const topRect = topBar.getBoundingClientRect();
+      const wrapRect = wrapper.getBoundingClientRect();
+      const offsetPx = Math.round((topRect.bottom - wrapRect.top) / zoom) + 10;
+      if (offsetPx > 0) {
+        dropdown.style.setProperty("top", `${offsetPx}px`, "important");
+      }
     }
-    window.positionSplitDownloadDropdown?.();
+
+    dropdown.style.setProperty("display", "block", "important");
+    dropdown.style.setProperty("visibility", "visible", "important");
+    dropdown.style.setProperty("opacity", "1", "important");
+    dropdown.style.setProperty("z-index", "2000", "important");
   }
 
   function getHostContainer() {
@@ -102,7 +117,7 @@
       fallback.id = "pwa-cache-status";
       document.body.appendChild(fallback);
     }
-    fallback.style.cssText = "position:fixed;top:88px;right:24px;z-index:1060;display:block;";
+    fallback.style.cssText = "position:fixed;top:88px;right:24px;z-index:2000;display:block;";
     enforceSingleHost(fallback);
     return fallback;
   }
@@ -116,8 +131,13 @@
   function closeHost(host) {
     const wrapper = document.getElementById("split-download-wrapper");
     const btn = document.getElementById("split-download-toggle-btn");
+    const dropdown = document.getElementById("split-download-dropdown");
     if (wrapper) wrapper.classList.remove("is-open");
     if (btn) btn.setAttribute("aria-expanded", "false");
+    if (dropdown) {
+      dropdown.style.setProperty("display", "none", "important");
+      dropdown.style.setProperty("visibility", "hidden", "important");
+    }
     if (host && host.id === "pwa-cache-status") {
       host.style.setProperty("display", "none", "important");
     }
@@ -129,6 +149,7 @@
     syncCompactMode,
     isOpen: () => Boolean(document.getElementById("split-download-wrapper")?.classList.contains("is-open")),
     setOpen(open, byUserAction, onDismiss) {
+      ensureStyles();
       const wrapper = document.getElementById("split-download-wrapper");
       const btn = document.getElementById("split-download-toggle-btn");
       const dropdown = document.getElementById("split-download-dropdown");
@@ -140,8 +161,14 @@
       if (btn) btn.setAttribute("aria-expanded", String(Boolean(open)));
       if (open) {
         positionDropdown();
-      } else if (wasOpen && byUserAction && typeof onDismiss === "function") {
-        onDismiss();
+      } else {
+        if (dropdown) {
+          dropdown.style.setProperty("display", "none", "important");
+          dropdown.style.setProperty("visibility", "hidden", "important");
+        }
+        if (wasOpen && byUserAction && typeof onDismiss === "function") {
+          onDismiss();
+        }
       }
     },
     renderReady(autoShow, allowAutoOpen) {
