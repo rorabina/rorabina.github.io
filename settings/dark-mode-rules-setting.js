@@ -202,7 +202,26 @@
       html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):focus *${NAV_EXCLUSION_SELECTOR} {
         color: #a0e1e1 !important;
         text-decoration: none !important;
+        text-decoration-line: none !important;
         transition: none !important;
+      }
+
+      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):hover${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):hover *${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):active${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):active *${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):focus${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):focus *${NAV_EXCLUSION_SELECTOR} {
+        border-bottom: none !important;
+        box-shadow: none !important;
+      }
+
+      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):hover::after${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):active::after${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):focus::after${NAV_EXCLUSION_SELECTOR} {
+        content: none !important;
+        display: none !important;
+        border: none !important;
       }
 
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) small:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
