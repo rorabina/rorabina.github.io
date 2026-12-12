@@ -46,6 +46,10 @@
   }
 
   function closeOtherPopovers() {
+    if (typeof window.rorabinaGlassNav?.closeAllPopovers === 'function') {
+      window.rorabinaGlassNav.closeAllPopovers(WRAPPER_ID);
+      return;
+    }
     document
       .querySelectorAll('#split-download-wrapper.is-open, #split-top-nav-bar .is-open, #split-bottom-nav-bar .is-open, .split-more-wrapper.is-open')
       .forEach((el) => {
@@ -56,66 +60,24 @@
       });
   }
 
-  function getAlignedTopOffset(topBar, wrapper) {
-    const dlDropdown = document.getElementById('split-download-dropdown');
-    if (dlDropdown) {
-      const prevDisplay = dlDropdown.style.display;
-      const prevVisibility = dlDropdown.style.visibility;
-      const prevTop = dlDropdown.style.top;
-      const dlWrapper = document.getElementById('split-download-wrapper');
-      const wasOpen = dlWrapper?.classList.contains('is-open');
-      if (!wasOpen) {
-        dlDropdown.style.setProperty('display', 'block', 'important');
-        dlDropdown.style.setProperty('visibility', 'hidden', 'important');
-      }
-      const dlRect = dlDropdown.getBoundingClientRect();
-      if (!wasOpen) {
-        if (prevDisplay) dlDropdown.style.display = prevDisplay;
-        else dlDropdown.style.removeProperty('display');
-        if (prevVisibility) dlDropdown.style.visibility = prevVisibility;
-        else dlDropdown.style.removeProperty('visibility');
-        if (prevTop) dlDropdown.style.top = prevTop;
-        else dlDropdown.style.removeProperty('top');
-      }
-      if (dlRect && dlRect.top > 0) {
-        return Math.round(dlRect.top);
-      }
-    }
-
-    const baseRect = topBar ? topBar.getBoundingClientRect() : wrapper.getBoundingClientRect();
-    return Math.max(56, Math.round(baseRect.bottom + 14));
-  }
-
   function applyPopoverPlacement(wrapper, dropdown) {
     if (!wrapper || !dropdown || !wrapper.classList.contains('is-open')) return;
 
-    const topBar = document.getElementById('split-top-nav-bar');
-    const vw = document.documentElement.clientWidth || window.innerWidth;
-    const vh = document.documentElement.clientHeight || window.innerHeight;
-    const topRect = topBar ? topBar.getBoundingClientRect() : wrapper.getBoundingClientRect();
-    const topPx = getAlignedTopOffset(topBar, wrapper);
-    const maxHeightPx = Math.max(150, Math.round(vh - topPx - 90));
-
-    dropdown.style.setProperty('position', 'fixed', 'important');
-    dropdown.style.setProperty('top', `${topPx}px`, 'important');
-    dropdown.style.setProperty('bottom', 'auto', 'important');
-    dropdown.style.setProperty('max-height', `${maxHeightPx}px`, 'important');
-    dropdown.style.setProperty('overflow-y', 'auto', 'important');
-    dropdown.style.setProperty('display', 'block', 'important');
-    dropdown.style.setProperty('visibility', 'visible', 'important');
-    dropdown.style.setProperty('opacity', '1', 'important');
-    dropdown.style.setProperty('z-index', '2000', 'important');
-
-    if (vw <= 340) {
-      dropdown.style.setProperty('left', '50%', 'important');
-      dropdown.style.setProperty('right', 'auto', 'important');
-      dropdown.style.setProperty('transform', 'translateX(-50%)', 'important');
+    const helper = window.rorabinaGlassNav?.positionDropdownBelowTopBar;
+    if (typeof helper === 'function') {
+      helper(wrapper, dropdown);
     } else {
-      const rightEdge = Math.max(12, Math.round(vw - topRect.right));
-      dropdown.style.setProperty('right', `${rightEdge}px`, 'important');
+      dropdown.style.setProperty('position', 'absolute', 'important');
+      dropdown.style.setProperty('top', 'calc(100% + 28px)', 'important');
+      dropdown.style.setProperty('right', '0px', 'important');
       dropdown.style.setProperty('left', 'auto', 'important');
       dropdown.style.setProperty('transform', 'none', 'important');
     }
+
+    dropdown.style.setProperty('display', 'block', 'important');
+    dropdown.style.setProperty('visibility', 'visible', 'important');
+    dropdown.style.setProperty('opacity', '1', 'important');
+    dropdown.style.setProperty('z-index', '1065', 'important');
   }
 
   function openDarkDropdown(
@@ -164,12 +126,12 @@
     style.textContent = `
       #${DROPDOWN_ID}.rorabina-glass-popover {
         display: none;
-        position: fixed;
-        top: 84px;
-        right: 16px;
+        position: absolute;
+        top: calc(100% + 28px);
+        right: 0;
         left: auto;
         min-width: 184px;
-        z-index: 2000;
+        z-index: 1065;
       }
 
       #${WRAPPER_ID}.is-open #${DROPDOWN_ID}.rorabina-glass-popover {
