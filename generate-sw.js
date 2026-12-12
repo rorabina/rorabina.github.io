@@ -1,162 +1,114 @@
-const fs = require('fs');
-const path = require('path');
-const workboxBuild = require('workbox-build');
+/**
+ * Rorabina Service Worker Generator
+ * Builds sw.js from precache-manifest.json with runtime cache control and offline cache clearing.
+ */
+(function initSwGenerator() {
+  function buildServiceWorkerSource(options = {}) {
+    const cachePrefix = options.cachePrefix || "rorabina-offline-v1";
+    const appCacheName = options.appCacheName || "rorabina-web-utilities-app";
+    const precacheEntries = Array.isArray(options.precacheUrls)
+      ? JSON.stringify(options.precacheUrls)
+      : "[]";
 
-const APP_ORIGIN = 'https://rorabina.github.io';
-const SETTINGS_DIR = 'settings';
+    return `/* Auto-generated Rorabina Service Worker */
+const STATIC_CACHE = ${JSON.stringify(cachePrefix + "-static")};
+const RUNTIME_CACHE = ${JSON.stringify(cachePrefix + "-runtime")};
+const APP_CACHE = ${JSON.stringify(appCacheName)};
+const PRECACHE_URLS = ${precacheEntries};
 
-function collectLocalFiles(baseDir, urlPrefix) {
-  const results = [];
-  if (!fs.existsSync(baseDir) || !fs.statSync(baseDir).isDirectory()) {
-    return results;
-  }
+let offlineCacheCleared = false;
 
-  function walk(currentDir) {
-    for (const entry of fs.readdirSync(currentDir, { withFileTypes: true })) {
-      if (entry.name.startsWith('.')) continue;
-      const fullPath = path.join(currentDir, entry.name);
-      if (entry.isDirectory()) {
-        walk(fullPath);
-      } else if (entry.isFile()) {
-        const lower = entry.name.toLowerCase();
-        if (lower === 'readme.md') continue;
-        const rel = path.relative(baseDir, fullPath).split(path.sep).join('/');
-        const cleanPrefix = urlPrefix.replace(/^\/+|\/+$/g, '');
-        const webPath = `/${cleanPrefix}/${rel}`;
-        results.push({ path: webPath, size: fs.statSync(fullPath).size });
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(STATIC_CACHE).then((cache) => {
+      if (!Array.isArray(PRECACHE_URLS) || PRECACHE_URLS.length === 0) {
+        return Promise.resolve();
       }
-    }
-  }
-
-  walk(baseDir);
-  return results;
-}
-
-module.exports = async function generateServiceWorker() {
-  const rootDir = process.cwd();
-  const cleanSettingsDir = SETTINGS_DIR.replace(/^\/+|\/+$/g, '');
-  const settingsGlob = `${cleanSettingsDir}/**/*.js`;
-
-  const globConfig = {
-    globDirectory: rootDir,
-    globPatterns: [
-      '**/*.html',
-      '*-setting.js',
-      settingsGlob,
-      'assets/**/*.css',
-      'assets/**/*.js',
-      'assets/**/*.{png,jpg,jpeg,svg,gif,woff,woff2,ttf,eot}',
-      'manifest.json'
-    ],
-    globIgnores: [
-      'node_modules/**/*',
-      'app/**/*',
-      'layout-protections.js',
-      'inject-dynamics.js',
-      'inject-sw.js',
-      'generate-sw.js',
-      'build-sw.js',
-      'sw.js',
-      'workbox-*.js',
-      'precache-manifest.json',
-      'releases/**/*',
-      '.github/**/*'
-    ],
-    maximumFileSizeToCacheInBytes: 25 * 1024 * 1024
-  };
-
-  const { manifestEntries } = await workboxBuild.getManifest(globConfig);
-
-  await workboxBuild.generateSW({
-    ...globConfig,
-    swDest: path.join(rootDir, 'sw.js'),
-    inlineWorkboxRuntime: true,
-    ignoreURLParametersMatching: [/./],
-    clientsClaim: true,
-    skipWaiting: false,
-    cleanupOutdatedCaches: true,
-    runtimeCaching: [
-      {
-        urlPattern: ({ url }) => url.origin === APP_ORIGIN && url.pathname.startsWith('/app/'),
-        handler: 'StaleWhileRevalidate',
-        options: {
-          cacheName: 'rorabina-web-utilities-app',
-          expiration: { maxEntries: 150, maxAgeSeconds: 30 * 24 * 60 * 60 },
-          cacheableResponse: { statuses: [0, 200] }
-        }
-      },
-      {
-        urlPattern: ({ request }) => request.mode === 'navigate',
-        handler: 'NetworkFirst',
-        options: {
-          cacheName: 'rorabina-html-pages',
-          networkTimeoutSeconds: 4,
-          expiration: { maxEntries: 50 },
-          cacheableResponse: { statuses: [0, 200] }
-        }
-      },
-      {
-        urlPattern: ({ request, url }) =>
-          request.destination === 'style' ||
-          request.destination === 'script' ||
-          request.destination === 'image' ||
-          request.destination === 'font' ||
-          url.pathname.includes('/assets/') ||
-          url.pathname.startsWith(`/${cleanSettingsDir}/`),
-        handler: 'StaleWhileRevalidate',
-        options: {
-          cacheName: 'rorabina-assets',
-          expiration: { maxEntries: 300, maxAgeSeconds: 60 * 24 * 60 * 60 },
-          cacheableResponse: { statuses: [0, 200] }
-        }
-      }
-    ]
-  });
-
-  const files = {};
-  for (const entry of manifestEntries || []) {
-    const normalizedUrl = entry.url.startsWith('/') ? entry.url : '/' + entry.url;
-    let entrySize = Number(entry.size) || 0;
-    if (!entrySize) {
-      try {
-        const relPath = decodeURIComponent(entry.url.replace(/^\/+/, ''));
-        const localFilePath = path.join(rootDir, relPath);
-        if (fs.existsSync(localFilePath) && fs.statSync(localFilePath).isFile()) {
-          entrySize = fs.statSync(localFilePath).size;
-        }
-      } catch (_) {}
-    }
-    files[normalizedUrl] = Math.max(Number(files[normalizedUrl]) || 0, entrySize);
-  }
-
-  const localAppFiles = collectLocalFiles(path.join(rootDir, 'app'), '/app');
-  for (const appFile of localAppFiles) {
-    files[appFile.path] = Math.max(Number(files[appFile.path]) || 0, Number(appFile.size) || 0);
-  }
-
-  const finalTotalBytes = Object.values(files).reduce((sum, bytes) => sum + (Number(bytes) || 0), 0);
-  const totalCount = Object.keys(files).length;
-  const manifestPayload = { totalBytes: finalTotalBytes, count: totalCount, files };
-
-  fs.writeFileSync(
-    path.join(rootDir, 'precache-manifest.json'),
-    JSON.stringify(manifestPayload, null, 2),
-    'utf8'
+      return Promise.allSettled(
+        PRECACHE_URLS.map((url) =>
+          fetch(url, { cache: "no-store" })
+            .then((res) => (res && res.ok ? cache.put(url, res) : null))
+            .catch(() => null)
+        )
+      );
+    }).then(() => self.skipWaiting())
   );
+});
 
-  const swRegisterPath = path.join(rootDir, 'sw-register.js');
-  if (fs.existsSync(swRegisterPath)) {
-    const existing = fs
-      .readFileSync(swRegisterPath, 'utf8')
-      .replace(/^window\.__PWA_BUNDLE_BYTES__\s*=\s*\d+\s*;?\s*\r?\n?/gm, '');
-    fs.writeFileSync(
-      swRegisterPath,
-      `window.__PWA_BUNDLE_BYTES__ = ${finalTotalBytes};\n` + existing,
-      'utf8'
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((k) => ![STATIC_CACHE, RUNTIME_CACHE, APP_CACHE].includes(k))
+          .map((k) => caches.delete(k))
+      )
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("message", (event) => {
+  const data = event && event.data;
+  if (!data || typeof data !== "object") return;
+
+  if (data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+    return;
+  }
+
+  if (data.type === "START_OFFLINE_DOWNLOAD") {
+    offlineCacheCleared = false;
+    return;
+  }
+
+  if (data.type === "CLEAR_OFFLINE_CACHE") {
+    offlineCacheCleared = true;
+    const clearPromise = caches.keys().then((keys) =>
+      Promise.all(keys.map((key) => caches.delete(key)))
     );
+    if (event.waitUntil) {
+      event.waitUntil(clearPromise);
+    }
+  }
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (!req || req.method !== "GET") return;
+
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (offlineCacheCleared) {
+    event.respondWith(
+      fetch(req).catch(() => caches.match(req))
+    );
+    return;
   }
 
-  console.log(
-    `Successfully generated sw.js: ${totalCount} files (${finalTotalBytes} bytes) including ${localAppFiles.length} local /app/ files.`
+  event.respondWith(
+    caches.match(req).then((cached) => {
+      if (cached) return cached;
+      return fetch(req).then((networkRes) => {
+        if (!networkRes || !networkRes.ok || networkRes.type === "opaque") {
+          return networkRes;
+        }
+        const clone = networkRes.clone();
+        const targetCache = url.pathname.startsWith("/app/") ? APP_CACHE : RUNTIME_CACHE;
+        caches.open(targetCache).then((cache) => {
+          if (!offlineCacheCleared) {
+            cache.put(req, clone).catch(() => {});
+          }
+        }).catch(() => {});
+        return networkRes;
+      }).catch(() => caches.match("/index.html"));
+    })
   );
-};
+});
+`;
+  }
+
+  window.rorabinaSwGenerator = {
+    buildServiceWorkerSource
+  };
+})();

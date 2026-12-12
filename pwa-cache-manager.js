@@ -21,6 +21,7 @@
   let bundleVersion = "";
   let totalCount = 0;
   let isWarmingApp = false;
+  let warmedBytes = 0;
   let isReloadingForUpdate = false;
   let activeAbortController = null;
   const listeners = new Set();
@@ -47,6 +48,31 @@
         fn(eventName, detail);
       } catch (_) {}
     });
+  }
+
+  function postMessageToServiceWorker(message) {
+    if (!("serviceWorker" in navigator)) return;
+    try {
+      const targets = [
+        navigator.serviceWorker.controller,
+        navigator.serviceWorker.ready
+      ];
+      if (navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage(message);
+      }
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        regs.forEach((reg) => {
+          [reg.active, reg.waiting, reg.installing].forEach((sw) => {
+            if (sw && typeof sw.postMessage === "function") {
+              try {
+                sw.postMessage(message);
+              } catch (_) {}
+            }
+          });
+        });
+      }).catch(() => {});
+      void targets;
+    } catch (_) {}
   }
 
   function loadSavedManifestFiles() {
@@ -86,7 +112,8 @@
 
   async function refreshManifestMeta() {
     try {
-      const res = await fetch("/precache-manifest.json", {
+      const cacheBust = `v=${Date.now()}`;
+      const res = await fetch(`/precache-manifest.json?${cacheBust}`, {
         cache: "no-store",
         signal: activeAbortController ? activeAbortController.signal : undefined
       });
@@ -124,6 +151,7 @@
 
   function resetMeasuredSizes() {
     measuredSizes = {};
+    warmedBytes = 0;
   }
 
   function persistCompletedCacheState() {
@@ -149,6 +177,7 @@
   }
 
   async function deleteAllCacheStorageEntries() {
+    postMessageToServiceWorker({ type: "CLEAR_OFFLINE_CACHE" });
     if (!("caches" in window)) return;
     try {
       const keys = await caches.keys();
@@ -169,6 +198,8 @@
       } catch (_) {}
     }
     activeAbortController = new AbortController();
+    warmedBytes = 0;
+    postMessageToServiceWorker({ type: "START_OFFLINE_DOWNLOAD" });
     return activeAbortController.signal;
   }
 
@@ -230,52 +261,57 @@
   async function warmAppCache(onlyChanged) {
     if (!navigator.onLine || !("caches" in window) || isWarmingApp) return;
     isWarmingApp = true;
+    warmedBytes = 0;
     const signal = activeAbortController ? activeAbortController.signal : null;
     try {
       const targets = getManifestAppTargets(onlyChanged);
       if (!targets.length) return;
       const cache = await caches.open(APP_CACHE_NAME);
-      await Promise.all(
-        targets.map(async ({ relPath, size }) => {
+      for (const { relPath, size } of targets) {
+        if (signal?.aborted) return;
+        const cleanUrl = `${window.location.origin}${relPath}`;
+        const bustUrl = `${cleanUrl}${cleanUrl.includes("?") ? "&" : "?"}_cb=${Date.now()}`;
+        try {
+          const r = await fetch(bustUrl, { cache: "no-store", signal });
           if (signal?.aborted) return;
-          const fullUrl = `${window.location.origin}${relPath}`;
-          try {
-            const r = await fetch(fullUrl, { cache: "no-store", signal });
+          if (r && r.ok) {
+            const buf = await r.arrayBuffer();
             if (signal?.aborted) return;
-            if (r && r.ok) {
-              await cache.put(fullUrl, r.clone());
-              const cl = Number(r.headers.get("content-length")) || 0;
-              if (cl > 0) measuredSizes[relPath] = cl;
-              else if (size > 0) measuredSizes[relPath] = size;
-            }
-          } catch (_) {}
-        })
-      );
+            const actualBytes = buf.byteLength || size || 0;
+            const freshResp = new Response(buf, {
+              status: r.status,
+              statusText: r.statusText,
+              headers: r.headers
+            });
+            await cache.put(cleanUrl, freshResp);
+            measuredSizes[relPath] = actualBytes;
+            warmedBytes += actualBytes;
+          }
+        } catch (_) {}
+      }
     } finally {
       isWarmingApp = false;
     }
   }
 
   async function computeProgressSnapshot(isUpdate) {
-    if (!("caches" in window)) {
-      return { doneBytes: 0, totalBytes: getStableTotalBytes(), pct: 0 };
-    }
-    const keys = await caches.keys();
-    const relevantKeys = keys.filter((k) => !k.includes("workbox-precache") || k.includes(APP_CACHE_NAME) || k.includes("rorabina"));
-    const targetCaches = relevantKeys.length ? relevantKeys : keys;
-    const filterSet = isUpdate && changedFilePaths.size > 0 ? changedFilePaths : null;
+    let cacheBytes = 0;
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      const relevantKeys = keys.filter(
+        (k) => !k.includes("workbox-precache") || k.includes(APP_CACHE_NAME) || k.includes("rorabina")
+      );
+      const targetCaches = relevantKeys.length ? relevantKeys : keys;
+      const filterSet = isUpdate && changedFilePaths.size > 0 ? changedFilePaths : null;
 
-    let doneBytes = 0;
-    for (const key of targetCaches) {
-      const m = await measureCacheBytes(key, filterSet);
-      doneBytes += m.bytes;
+      for (const key of targetCaches) {
+        const m = await measureCacheBytes(key, filterSet);
+        cacheBytes += m.bytes;
+      }
     }
 
-    const totalBytes = Math.max(
-      getStableTotalBytes(),
-      doneBytes,
-      1
-    );
+    const doneBytes = Math.max(cacheBytes, warmedBytes);
+    const totalBytes = Math.max(getStableTotalBytes(), doneBytes, 1);
     const pct = Math.max(0, Math.min(100, Math.round((doneBytes / totalBytes) * 100)));
     return { doneBytes, totalBytes, pct };
   }
