@@ -2,10 +2,12 @@
 (function applySplitNavBuilderSetting() {
   const TOP_BAR_ID = 'split-top-nav-bar';
   const BOTTOM_BAR_ID = 'split-bottom-nav-bar';
+  const TIGHT_WIDTH_MAX = 340;
 
   function getHelpers() {
     return (
       window.rorabinaGlassNav || {
+        isTightViewport: () => (document.documentElement.clientWidth || window.innerWidth) <= TIGHT_WIDTH_MAX,
         copyTypography: () => {},
         syncAllNavTypography: () => {},
         positionDropdownBelowTopBar: () => {},
@@ -80,8 +82,8 @@
 
   function populateMoreDropdown(moreDropdown, moreWrapper, moreBtn, bottomItems, moreItems, sampleLink, sampleDropItem) {
     if (!moreDropdown) return;
-    const { copyTypography } = getHelpers();
-    const isTight = (document.documentElement.clientWidth || window.innerWidth) <= 380;
+    const helpers = getHelpers();
+    const isTight = helpers.isTightViewport ? helpers.isTightViewport() : (document.documentElement.clientWidth || window.innerWidth) <= TIGHT_WIDTH_MAX;
 
     moreDropdown.innerHTML = '';
 
@@ -89,7 +91,7 @@
       const iconsTitle = document.createElement('div');
       iconsTitle.className = 'split-tight-more-section-title';
       iconsTitle.textContent = 'Navigation';
-      copyTypography(sampleDropItem || sampleLink, iconsTitle, sampleLink);
+      helpers.copyTypography(sampleDropItem || sampleLink, iconsTitle, sampleLink);
       moreDropdown.appendChild(iconsTitle);
 
       bottomItems.forEach((item) => {
@@ -97,7 +99,17 @@
         link.href = item.href;
         link.className = 'split-tight-more-item';
         link.innerHTML = `${item.iconHtml || ''}<span class="split-tight-item-label">${item.text}</span>`;
-        copyTypography(item.sourceEl, link, sampleDropItem || sampleLink);
+        helpers.copyTypography(item.sourceEl, link, sampleDropItem || sampleLink);
+        link.style.setProperty('display', 'flex', 'important');
+        link.style.setProperty('align-items', 'center', 'important');
+        link.style.setProperty('gap', '10px', 'important');
+        link.querySelectorAll('.split-item-icon, .split-item-icon *').forEach((iconNode) => {
+          iconNode.style.setProperty('position', 'static', 'important');
+          iconNode.style.setProperty('top', 'auto', 'important');
+          iconNode.style.setProperty('bottom', 'auto', 'important');
+          iconNode.style.setProperty('margin', '0', 'important');
+          iconNode.style.setProperty('line-height', '1', 'important');
+        });
         link.addEventListener('click', () => {
           moreWrapper.classList.remove('is-open');
           moreBtn.setAttribute('aria-expanded', 'false');
@@ -113,7 +125,7 @@
         const moreTitle = document.createElement('div');
         moreTitle.className = 'split-tight-more-section-title';
         moreTitle.textContent = 'More';
-        copyTypography(sampleDropItem || sampleLink, moreTitle, sampleLink);
+        helpers.copyTypography(sampleDropItem || sampleLink, moreTitle, sampleLink);
         moreDropdown.appendChild(moreTitle);
       }
     }
@@ -122,7 +134,7 @@
       const link = document.createElement('a');
       link.href = m.href;
       link.textContent = m.text;
-      copyTypography(m.sourceEl, link, sampleDropItem);
+      helpers.copyTypography(m.sourceEl, link, sampleDropItem);
       link.addEventListener('click', () => {
         moreWrapper.classList.remove('is-open');
         moreBtn.setAttribute('aria-expanded', 'false');
