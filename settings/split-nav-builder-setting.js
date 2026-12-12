@@ -146,9 +146,51 @@
     });
   }
 
+  function triggerAppearanceAction(darkModeItem, darkBtn) {
+    const helpers = getHelpers();
+
+    if (helpers.isAppearancePopoverVisible && helpers.isAppearancePopoverVisible()) {
+      helpers.closeAppearancePopovers?.();
+      darkBtn?.setAttribute('aria-expanded', 'false');
+      return;
+    }
+
+    if (typeof window.rorabinaDarkMode?.toggle === 'function') {
+      window.rorabinaDarkMode.toggle();
+      darkBtn?.setAttribute('aria-expanded', 'true');
+      return;
+    }
+    if (typeof window.rorabinaDarkMode?.open === 'function') {
+      window.rorabinaDarkMode.open();
+      darkBtn?.setAttribute('aria-expanded', 'true');
+      return;
+    }
+
+    const externalTrigger = document.querySelector(
+      '[data-dark-mode-toggle], [data-appearance-toggle], #dark-mode-toggle, .dark-mode-toggle'
+    );
+    if (externalTrigger && externalTrigger !== darkBtn) {
+      externalTrigger.click();
+      darkBtn?.setAttribute('aria-expanded', 'true');
+      return;
+    }
+
+    if (darkModeItem?.sourceEl && darkModeItem.sourceEl !== darkBtn) {
+      darkModeItem.sourceEl.click();
+      darkBtn?.setAttribute('aria-expanded', 'true');
+    }
+  }
+
   function styleNavbarPill() {
     const helpers = getHelpers();
-    const { syncTightLayout, closeAppearancePopovers, isAppearancePopoverVisible, copyTypography, syncAllNavTypography, positionDropdownBelowTopBar, positionDropdownAboveBottomBar } = helpers;
+    const {
+      syncTightLayout,
+      closeAppearancePopovers,
+      copyTypography,
+      syncAllNavTypography,
+      positionDropdownBelowTopBar,
+      positionDropdownAboveBottomBar
+    } = helpers;
 
     if (document.getElementById(TOP_BAR_ID) && document.getElementById(BOTTOM_BAR_ID)) {
       document.documentElement.classList.add('split-nav-ready');
@@ -309,7 +351,7 @@
       darkBtn.setAttribute('title', darkLabel);
       darkBtn.setAttribute('aria-expanded', 'false');
       copyTypography(darkModeItem.sourceEl, darkBtn, sampleLink);
-      darkBtn.innerHTML = darkModeItem.iconHtml;
+      darkBtn.innerHTML = darkModeItem.iconHtml || '<span class="split-item-icon">◐</span>';
       darkBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -319,16 +361,7 @@
           moreWrapperRef.classList.remove('is-open');
           moreBtnRef?.setAttribute('aria-expanded', 'false');
         }
-
-        if (isAppearancePopoverVisible()) {
-          closeAppearancePopovers();
-          return;
-        }
-
-        if (darkModeItem.sourceEl && darkModeItem.sourceEl !== darkBtn) {
-          darkModeItem.sourceEl.click();
-          darkBtn.setAttribute('aria-expanded', 'true');
-        }
+        triggerAppearanceAction(darkModeItem, darkBtn);
       });
       downloadWrapper.insertAdjacentElement('afterend', darkBtn);
     }
@@ -404,6 +437,7 @@
       ).some((pop) => pop.contains(e.target));
       if (darkBtnEl && !darkBtnEl.contains(e.target) && !clickedAppearancePop) {
         closeAppearancePopovers();
+        darkBtnEl.setAttribute('aria-expanded', 'false');
       }
     });
 
