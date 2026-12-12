@@ -151,6 +151,20 @@
         color: #edefeb !important;
       }
 
+      /* Explicit card/item heading & subtitle classes in display-7 font size */
+      html.${DARK_CLASS} h5.item-title.mbr-fonts-style.display-7:not(section.display-7 a):not(section.display-7 a *),
+      html.${DARK_CLASS} h5.item-title.display-7:not(section.display-7 a):not(section.display-7 a *),
+      html.${DARK_CLASS} h5.card-title.mbr-fonts-style.display-7:not(section.display-7 a):not(section.display-7 a *),
+      html.${DARK_CLASS} h5.card-title.display-7:not(section.display-7 a):not(section.display-7 a *),
+      html.${DARK_CLASS} h6.item-subtitle.mbr-fonts-style.display-7:not(section.display-7 a):not(section.display-7 a *),
+      html.${DARK_CLASS} h6.item-subtitle.display-7:not(section.display-7 a):not(section.display-7 a *),
+      html.${DARK_CLASS} h5.mbr-card-title.mbr-fonts-style.display-7:not(section.display-7 a):not(section.display-7 a *),
+      html.${DARK_CLASS} h5.mbr-card-title.display-7:not(section.display-7 a):not(section.display-7 a *),
+      html.${DARK_CLASS} h6.mbr-card-subtitle.mbr-fonts-style.display-7:not(section.display-7 a):not(section.display-7 a *),
+      html.${DARK_CLASS} h6.mbr-card-subtitle.display-7:not(section.display-7 a):not(section.display-7 a *) {
+        color: #edefeb !important;
+      }
+
       /* Hyperlinks in dark mode match normal text color (#edefeb), except hyperlinks inside section.display-7 */
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) a:not(.btn):not(.mbr-section-btn):not(.display-7 a):not([data-rorabina-ignore-dark="true"]),
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) a:not(.btn):not(.mbr-section-btn):not(.display-7 a):not([data-rorabina-ignore-dark="true"]) *,
@@ -335,4 +349,17 @@
   }
 
   const htmlObserver = new MutationObserver(() => {
-    injectDark
+    injectDarkModeStyles();
+  });
+  htmlObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class', 'data-rorabina-theme-pref', 'data-rorabina-theme-resolved']
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncRules, { once: true });
+  } else {
+    observeBodySections();
+  }
+  window.addEventListener('load', syncRules, { once: true });
+})();
