@@ -56,6 +56,36 @@
       });
   }
 
+  function getAlignedTopOffset(topBar, wrapper) {
+    const dlDropdown = document.getElementById('split-download-dropdown');
+    if (dlDropdown) {
+      const prevDisplay = dlDropdown.style.display;
+      const prevVisibility = dlDropdown.style.visibility;
+      const prevTop = dlDropdown.style.top;
+      const dlWrapper = document.getElementById('split-download-wrapper');
+      const wasOpen = dlWrapper?.classList.contains('is-open');
+      if (!wasOpen) {
+        dlDropdown.style.setProperty('display', 'block', 'important');
+        dlDropdown.style.setProperty('visibility', 'hidden', 'important');
+      }
+      const dlRect = dlDropdown.getBoundingClientRect();
+      if (!wasOpen) {
+        if (prevDisplay) dlDropdown.style.display = prevDisplay;
+        else dlDropdown.style.removeProperty('display');
+        if (prevVisibility) dlDropdown.style.visibility = prevVisibility;
+        else dlDropdown.style.removeProperty('visibility');
+        if (prevTop) dlDropdown.style.top = prevTop;
+        else dlDropdown.style.removeProperty('top');
+      }
+      if (dlRect && dlRect.top > 0) {
+        return Math.round(dlRect.top);
+      }
+    }
+
+    const baseRect = topBar ? topBar.getBoundingClientRect() : wrapper.getBoundingClientRect();
+    return Math.max(56, Math.round(baseRect.bottom + 14));
+  }
+
   function applyPopoverPlacement(wrapper, dropdown) {
     if (!wrapper || !dropdown || !wrapper.classList.contains('is-open')) return;
 
@@ -63,7 +93,7 @@
     const vw = document.documentElement.clientWidth || window.innerWidth;
     const vh = document.documentElement.clientHeight || window.innerHeight;
     const topRect = topBar ? topBar.getBoundingClientRect() : wrapper.getBoundingClientRect();
-    const topPx = Math.max(64, Math.round(topRect.bottom + 10));
+    const topPx = getAlignedTopOffset(topBar, wrapper);
     const maxHeightPx = Math.max(150, Math.round(vh - topPx - 90));
 
     dropdown.style.setProperty('position', 'fixed', 'important');
