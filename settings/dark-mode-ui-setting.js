@@ -45,24 +45,57 @@
     updateDialogSelectionUI(pref);
   }
 
-  function closeDarkDropdown() {
-    const wrapper = document.getElementById(WRAPPER_ID);
-    const btn = document.getElementById(EXISTING_BTN_ID);
-    if (wrapper) wrapper.classList.remove('is-open');
-    if (btn) btn.setAttribute('aria-expanded', 'false');
-  }
-
   function closeOtherPopovers() {
     if (typeof window.rorabinaGlassNav?.closeAllPopovers === 'function') {
       window.rorabinaGlassNav.closeAllPopovers(WRAPPER_ID);
       return;
     }
-    document.querySelectorAll('#split-download-wrapper.is-open, #split-top-nav-bar .is-open').forEach((el) => {
+    document.querySelectorAll('#split-download-wrapper.is-open, #split-top-nav-bar .is-open, #split-bottom-nav-bar .is-open').forEach((el) => {
       if (el.id !== WRAPPER_ID) {
         el.classList.remove('is-open');
         el.querySelectorAll('[aria-expanded="true"]').forEach((t) => t.setAttribute('aria-expanded', 'false'));
       }
     });
+  }
+
+  function positionDarkDropdown(wrapper, dropdown) {
+    const helper = window.rorabinaGlassNav?.positionDropdownBelowTopBar;
+    if (typeof helper === 'function' && wrapper && dropdown) {
+      helper(wrapper, dropdown);
+    }
+  }
+
+  function openDarkDropdown(wrapper = document.getElementById(WRAPPER_ID), btn = document.getElementById(EXISTING_BTN_ID), dropdown = document.getElementById(DROPDOWN_ID)) {
+    if (!wrapper || !btn || !dropdown) return;
+    closeOtherPopovers();
+    wrapper.classList.add('is-open');
+    btn.setAttribute('aria-expanded', 'true');
+    dropdown.style.removeProperty('display');
+    dropdown.style.removeProperty('visibility');
+    window.rorabinaGlassNav?.syncAllNavTypography?.();
+    updateDialogSelectionUI(fallbackGetPreference());
+    positionDarkDropdown(wrapper, dropdown);
+  }
+
+  function closeDarkDropdown() {
+    const wrapper = document.getElementById(WRAPPER_ID);
+    const btn = document.getElementById(EXISTING_BTN_ID);
+    const dropdown = document.getElementById(DROPDOWN_ID);
+    if (wrapper) wrapper.classList.remove('is-open');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    if (dropdown) {
+      dropdown.style.removeProperty('display');
+      dropdown.style.removeProperty('visibility');
+    }
+  }
+
+  function toggleDarkDropdown(wrapper = document.getElementById(WRAPPER_ID), btn = document.getElementById(EXISTING_BTN_ID), dropdown = document.getElementById(DROPDOWN_ID)) {
+    if (!wrapper || !btn || !dropdown) return;
+    if (wrapper.classList.contains('is-open')) {
+      closeDarkDropdown();
+    } else {
+      openDarkDropdown(wrapper, btn, dropdown);
+    }
   }
 
   function injectDialogStyles() {
@@ -183,13 +216,6 @@
     });
   }
 
-  function positionDarkDropdown(wrapper, dropdown) {
-    const helper = window.rorabinaGlassNav?.positionDropdownBelowTopBar;
-    if (typeof helper === 'function') {
-      helper(wrapper, dropdown);
-    }
-  }
-
   function bindOtherPopoverTriggers() {
     const dlBtn = document.getElementById(DOWNLOAD_BTN_ID);
     if (dlBtn && !dlBtn.dataset.rorabinaClosesDarkMode) {
@@ -267,10 +293,11 @@
       }
     }
 
+    const isCurrentlyOpen = wrapper.classList.contains('is-open');
     if (existingBtn.tagName === 'A' && (!existingBtn.getAttribute('href') || existingBtn.getAttribute('href') === '#')) {
       existingBtn.setAttribute('href', 'javascript:void(0)');
     }
-    existingBtn.setAttribute('aria-expanded', 'false');
+    existingBtn.setAttribute('aria-expanded', String(isCurrentlyOpen));
 
     let dropdown = document.getElementById(DROPDOWN_ID);
     if (!dropdown) {
@@ -294,23 +321,19 @@
       existingBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-
-        closeOtherPopovers();
-
-        const willOpen = !wrapper.classList.contains('is-open');
-        wrapper.classList.toggle('is-open', willOpen);
-        existingBtn.setAttribute('aria-expanded', String(willOpen));
-        if (willOpen) {
-          window.rorabinaGlassNav?.syncAllNavTypography?.();
-          updateDialogSelectionUI(fallbackGetPreference());
-          positionDarkDropdown(wrapper, dropdown);
-        }
+        toggleDarkDropdown(wrapper, existingBtn, dropdown);
       });
     }
 
     window.rorabinaGlassNav?.syncAllNavTypography?.();
     updateDialogSelectionUI(fallbackGetPreference());
   }
+
+  window.rorabinaAppearancePopover = {
+    open: () => openDarkDropdown(),
+    close: () => closeDarkDropdown(),
+    toggle: () => toggleDarkDropdown()
+  };
 
   function syncUI() {
     injectDialogStyles();
