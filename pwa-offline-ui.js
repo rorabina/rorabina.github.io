@@ -1,6 +1,6 @@
 /**
  * Rorabina PWA Offline UI
- * Renders popover prompts, progress bars with Cancel, and completion/update states.
+ * Renders popover prompts, progress bars, and ready/update states.
  */
 (function initPwaOfflineUi() {
   const OPT_IN_KEY = "pwa_offline_opt_in";
@@ -32,7 +32,9 @@
       }
       .pwa-popover-box{display:flex;flex-direction:column;gap:8px;padding:8px 14px;width:100%;min-width:min(230px,calc(100vw - 32px));max-width:100%;box-sizing:border-box;font:inherit;color:inherit;white-space:normal;overflow-wrap:break-word}
       .pwa-popover-box.is-progress{gap:6px}
+      .pwa-popover-box.is-ready-box{gap:0;min-width:0}
       .pwa-title{display:block;line-height:1.25;white-space:normal;overflow-wrap:break-word;min-width:0;max-width:100%;font-weight:700 !important;color:inherit}
+      .pwa-ready-text{white-space:normal;overflow-wrap:break-word;font-weight:400 !important;color:inherit}
       .pwa-track{width:100%;height:5px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden}
       .pwa-fill{height:100%;width:0%;background:#3b82f6;border-radius:999px;transition:width .2s ease-out}
       .pwa-row{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:8px;min-width:0;max-width:100%;line-height:1.25;font:inherit;color:inherit}
@@ -42,8 +44,8 @@
       .pwa-pill{flex-shrink:0;white-space:nowrap;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);padding:1px 6px;border-radius:6px;font-weight:600;color:inherit}
       .pwa-btns{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:flex-end;align-items:center;gap:8px;margin-top:2px}
       .pwa-btn{flex-shrink:0;border:none;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
-      .pwa-no,.pwa-cancel{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);color:inherit}
-      .pwa-no:hover,.pwa-cancel:hover{background:rgba(255,255,255,.2)}
+      .pwa-no{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);color:inherit}
+      .pwa-no:hover{background:rgba(255,255,255,.2)}
       .pwa-yes,#pwa-refresh-btn{background:#3b82f6;color:#fff}
       .pwa-yes:hover,#pwa-refresh-btn:hover{background:#2563eb}
       @media (max-width: 480px){
@@ -53,13 +55,6 @@
       }
     `;
     (document.head || document.documentElement).appendChild(s);
-  }
-
-  function clearElement(el) {
-    if (!el) return;
-    while (el.firstChild) {
-      el.removeChild(el.firstChild);
-    }
   }
 
   function getHostContainer() {
@@ -137,14 +132,20 @@
         }
       }
     },
-    renderReady() {
-      hideLegacyReadyHost();
-      const dropdown = getHostContainer();
-      if (dropdown) clearElement(dropdown);
-      this.setOpen(false, false);
+    renderReady(autoShow, allowAutoOpen) {
+      ensureStyles();
+      this.syncCompactMode(true);
+      const host = getHostContainer();
+      if (!host) return;
+      host.innerHTML =
+        `<div class="pwa-popover-box is-ready-box">` +
+          `<div class="pwa-ready-text">Ready for offline use!</div>` +
+        `</div>`;
+      if (autoShow && allowAutoOpen) this.setOpen(true, false);
     },
     renderDownloadPrompt(autoShow, allowAutoOpen, sizeLabel, onConfirm) {
       ensureStyles();
+      this.syncCompactMode(false);
       const host = getHostContainer();
       if (!host) return;
       const pillHtml = sizeLabel
@@ -169,8 +170,9 @@
       });
       if (autoShow && allowAutoOpen) this.setOpen(true, true);
     },
-    renderProgress(label, doneText, totalText, pct, onCancel) {
+    renderProgress(label, doneText, totalText, pct) {
       ensureStyles();
+      this.syncCompactMode(false);
       const host = getHostContainer();
       if (!host) return;
       const clampedPct = Math.max(0, Math.min(100, Number(pct) || 0));
@@ -182,19 +184,7 @@
             `<span class="pwa-sub">${doneText || "0.00 MB"} / ${totalText || "0.00 MB"}</span>` +
             `<span class="pwa-sub">${clampedPct}%</span>` +
           `</div>` +
-          `<div class="pwa-btns">` +
-            `<button type="button" class="pwa-btn pwa-cancel">Cancel</button>` +
-          `</div>` +
         `</div>`;
-      host.querySelector(".pwa-cancel")?.addEventListener("click", async (e) => {
-        e.stopPropagation();
-        this.setOpen(false, false);
-        if (typeof onCancel === "function") {
-          await onCancel();
-        } else if (typeof window.rorabinaCacheManager?.cancelOfflineDownload === "function") {
-          await window.rorabinaCacheManager.cancelOfflineDownload();
-        }
-      });
       this.setOpen(true, false);
     },
     updateProgressValues(doneText, totalText, pct) {

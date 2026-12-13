@@ -1,6 +1,6 @@
 /**
  * Rorabina Service Worker Controller
- * Coordinates cache management, offline UI, download cancellation, and service worker lifecycle updates.
+ * Coordinates cache management, offline UI, and service worker lifecycle updates.
  */
 if ("serviceWorker" in navigator) {
   (function bootstrapOfflineController() {
@@ -81,15 +81,7 @@ if ("serviceWorker" in navigator) {
       btn.classList.toggle("has-update", show);
     }
 
-    function clearReadyState() {
-      if (currentView === "ready") {
-        currentView = "prompt";
-      }
-      ui.renderReady?.();
-    }
-
     function renderInitialDownloadDialog(autoShow) {
-      clearReadyState();
       ui.ensureStyles();
       ui.syncCompactMode?.(false);
       currentView = "prompt";
@@ -104,30 +96,7 @@ if ("serviceWorker" in navigator) {
       });
     }
 
-    async function handleCancelActiveDownload() {
-      if (checkInterval) {
-        clearInterval(checkInterval);
-        checkInterval = null;
-      }
-      isMonitoring = false;
-      isBackgroundUpdating = false;
-      swInstalled = false;
-      latestProgress = { doneBytes: 0, totalBytes: 0, pct: 0 };
-
-      if (typeof cacheMgr.cancelOfflineDownload === "function") {
-        await cacheMgr.cancelOfflineDownload();
-      }
-      if (typeof window.rorabinaPwaState?.clearOfflineState === "function") {
-        window.rorabinaPwaState.clearOfflineState();
-      }
-
-      currentView = "prompt";
-      ui.setOpen(false, false);
-      syncBadge();
-    }
-
     function renderBrowserAppRedirectDialog(autoShow) {
-      clearReadyState();
       ui.ensureStyles();
       ui.syncCompactMode?.(false);
       currentView = "browser_app_prompt";
@@ -168,7 +137,6 @@ if ("serviceWorker" in navigator) {
     }
 
     function renderRefreshConfirmation(autoShow) {
-      clearReadyState();
       ui.ensureStyles();
       ui.syncCompactMode?.(false);
       currentView = "refresh";
@@ -247,9 +215,18 @@ if ("serviceWorker" in navigator) {
 
       pendingRefreshReady = false;
       pendingUpdateReg = null;
-      currentView = "prompt";
+      currentView = "ready";
       syncBadge();
-      ui.setOpen(false, false);
+      if (!wasSilentBackground) {
+        ui.renderReady(true, allowAutoOpen());
+        setTimeout(() => {
+          if (currentView === "ready") {
+            ui.setOpen(false, false);
+          }
+        }, 1800);
+      } else {
+        ui.setOpen(false, false);
+      }
     }
 
     function startMonitor(isUpdate, showProgressBox, wasSilentBackground) {
@@ -271,8 +248,7 @@ if ("serviceWorker" in navigator) {
           currentProgressLabel,
           cacheMgr.formatSize(0),
           cacheMgr.formatSize(initialTotal),
-          0,
-          handleCancelActiveDownload
+          0
         );
       }
 
@@ -314,9 +290,6 @@ if ("serviceWorker" in navigator) {
     }
 
     async function startInitialOfflineDownload(reg, showProgressBox) {
-      if (typeof cacheMgr.beginDownloadSession === "function") {
-        cacheMgr.beginDownloadSession();
-      }
       await cacheMgr.refreshManifestMeta();
       const targetReg = reg || (await resolveRegistration());
       startMonitor(false, showProgressBox, false);
@@ -345,61 +318,62 @@ if ("serviceWorker" in navigator) {
           e.stopPropagation();
           e.stopImmediatePropagation();
 
-          const dropdown = document.getElementById("split-download-dropdown");
-          const wrapper = document.getElementById("split-download-wrapper");
-          const currentlyOpen =
-            ui.isOpen() ||
-            (dropdown &&
-              window.getComputedStyle(dropdown).display !== "none" &&
-              dropdown.innerHTML.trim().length > 0);
-
-          if (currentlyOpen) {
-            ui.setOpen(false, true, () => {
-              userDismissedPopover = true;
-            });
-            return;
-          }
-
-          userDismissedPopover = false;
-
           if (!isAppShellContext()) {
-            renderBrowserAppRedirectDialog(true);
+            const willOpen = !ui.isOpen();
+            if (willOpen) {
+              userDismissedPopover = false;
+              renderBrowserAppRedirectDialog(true);
+            } else {
+              ui.setOpen(false, true, () => {
+                userDismissedPopover = true;
+              });
+            }
             return;
           }
 
           if (isMonitoring) {
-            ui.renderProgress(
-              currentProgressLabel,
-              cacheMgr.formatSize(latestProgress.doneBytes),
-              cacheMgr.formatSize(latestProgress.totalBytes),
-              latestProgress.pct,
-              handleCancelActiveDownload
-            );
+            if (!ui.isOpen()) {
+              ui.renderProgress(
+                currentProgressLabel,
+                cacheMgr.formatSize(latestProgress.doneBytes),
+                cacheMgr.formatSize(latestProgress.totalBytes),
+                latestProgress.pct
+              );
+              ui.setOpen(true, false);
+            } else {
+              ui.setOpen(false, true);
+            }
             return;
           }
 
           if (pendingRefreshReady) {
-            renderRefreshConfirmation(true);
+            if (!ui.isOpen()) {
+              renderRefreshConfirmation(true);
+            } else {
+              ui.setOpen(false, true);
+            }
             return;
           }
 
-          await cacheMgr.refreshManifestMeta();
-          renderInitialDownloadDialog(true);
-          if (wrapper && dropdown) {
-            ui.setOpen(true, false);
+          if (!cacheMgr.isInitialDownloadNeeded()) {
+            if (!ui.isOpen()) {
+              ui.renderReady(true, true);
+            } else {
+              ui.setOpen(false, true);
+            }
+            return;
+          }
+
+          if (!ui.isOpen()) {
+            userDismissedPopover = false;
+            await cacheMgr.refreshManifestMeta();
+            renderInitialDownloadDialog(true);
+          } else {
+            ui.setOpen(false, true);
           }
         },
         true
       );
-    }
-
-    if (typeof cacheMgr.onChange === "function") {
-      cacheMgr.onChange((ev) => {
-        if (ev === "cancelled") {
-          renderInitialDownloadDialog(false);
-          syncBadge();
-        }
-      });
     }
 
     const observer = new MutationObserver(() => {
@@ -410,7 +384,6 @@ if ("serviceWorker" in navigator) {
 
     window.addEventListener("load", async () => {
       bindDownloadButtonClick();
-      clearReadyState();
       try {
         await cacheMgr.refreshManifestMeta();
         const reg = await navigator.serviceWorker.register("sw.js", { scope: "./" });
