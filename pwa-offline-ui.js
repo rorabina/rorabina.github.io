@@ -148,23 +148,23 @@
       this.syncCompactMode(false);
       const host = getHostContainer();
       if (!host) return;
-      const pillHtml = sizeLabel
-        ? `<span class="pwa-pill">${sizeLabel}</span>`
-        : ``;
+      const sizeText = sizeLabel ? ` ${sizeLabel}` : ``;
       host.innerHTML =
         `<div class="pwa-popover-box">` +
           `<div class="pwa-title">Download for Offline Use?</div>` +
-          `<div class="pwa-desc"><span>Save pages and tools for offline access.</span>${pillHtml}</div>` +
+          `<div class="pwa-desc"><span>Total offline bundle size:${sizeText}</span></div>` +
           `<div class="pwa-btns">` +
             `<button type="button" class="pwa-btn pwa-no">No</button>` +
             `<button type="button" class="pwa-btn pwa-yes">Yes</button>` +
           `</div>` +
         `</div>`;
       host.querySelector(".pwa-no")?.addEventListener("click", (e) => {
+        e.preventDefault();
         e.stopPropagation();
         this.setOpen(false, false);
       });
       host.querySelector(".pwa-yes")?.addEventListener("click", (e) => {
+        e.preventDefault();
         e.stopPropagation();
         onConfirm?.();
       });
