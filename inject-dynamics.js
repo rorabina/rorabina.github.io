@@ -15,16 +15,16 @@ module.exports = function injectDynamics() {
         .sort()
         .map(file => `settings/${file}`)
     : [];
-
   const settingScripts = [...rootSettingScripts, ...folderSettingScripts];
 
   const now = new Date();
-  const buildTimeString = now.toLocaleString('en-US', {
-    timeZone: 'Asia/Manila',
-    dateStyle: 'medium',
-    timeStyle: 'medium',
-    hour12: true
-  }) + ' PST';
+  const buildTimeString =
+    now.toLocaleString('en-US', {
+      timeZone: 'Asia/Manila',
+      dateStyle: 'medium',
+      timeStyle: 'medium',
+      hour12: true
+    }) + ' PST';
 
   htmlFiles.forEach(file => {
     let content = fs.readFileSync(file, 'utf8');
@@ -73,15 +73,15 @@ module.exports = function injectDynamics() {
       }
     });
 
-    // 4. Replace NULL1 / NUL1 with build time
+    // 4. Replace NULL1 / NUL1 with build time while preserving Mobirise typography
     content = content.replace(
       /NULL1|NUL1/g,
-      `<span class="site-last-updated" style="font:inherit; color:inherit;">${buildTimeString}</span>`
+      `<span class="site-last-updated" style="color:inherit;">${buildTimeString}</span>`
     );
 
-    // 5. Replace NULL2 / NUL2 with live clock
+    // 5. Replace NULL2 / NUL2 with live clock while preserving Mobirise typography
     const liveClockHtml =
-      '<span class="pst-live-clock" style="font:inherit; color:inherit;"><span id="live-clock">Loading clock...</span></span>' +
+      '<span class="pst-live-clock" style="color:inherit;"><span id="live-clock">Loading clock...</span></span>' +
       '<script>' +
       '(function() {' +
       '  function updateClock() {' +
@@ -96,13 +96,15 @@ module.exports = function injectDynamics() {
       '</script>';
     content = content.replace(/NULL2|NUL2/g, liveClockHtml);
 
-    // 6. Replace NULL3 / NUL3 with live countdown
+    // 6. Replace NULL3 / NUL3 with live countdown while preserving Mobirise typography & bold styling
     const targetDate = new Date('2028-03-01T10:00:00+08:00').getTime();
     const countdownHtml =
-      '<span class="target-countdown" style="font:inherit; color:inherit;"><span id="live-countdown">Calculating countdown...</span></span>' +
+      '<span class="target-countdown" style="color:inherit; font-weight:inherit;"><strong id="live-countdown" style="font-weight:inherit;">Calculating countdown...</strong></span>' +
       '<script>' +
       '(function() {' +
-      '  const targetTime = ' + targetDate + ';' +
+      '  const targetTime = ' +
+      targetDate +
+      ';' +
       '  function updateCountdown() {' +
       '    const now = new Date().getTime();' +
       '    const distance = targetTime - now;' +
