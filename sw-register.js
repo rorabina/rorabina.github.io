@@ -215,8 +215,10 @@ if ("serviceWorker" in navigator) {
     });
 
     async function finishMonitor(isUpdate, explicitTotal, wasSilentBackground) {
-      clearInterval(checkInterval);
-      checkInterval = null;
+      if (checkInterval) {
+        clearInterval(checkInterval);
+        checkInterval = null;
+      }
       if (!isMonitoring && !isBackgroundUpdating) return;
       isMonitoring = false;
       isBackgroundUpdating = false;
@@ -240,13 +242,20 @@ if ("serviceWorker" in navigator) {
     }
 
     function startMonitor(isUpdate, showProgressBox, wasSilentBackground) {
+      if (checkInterval) {
+        clearInterval(checkInterval);
+        checkInterval = null;
+      }
       swInstalled = false;
       isMonitoring = true;
       currentView = "progress";
       currentProgressLabel = isUpdate ? "Downloading update..." : "Saving for offline use...";
-      const initialTotal = isUpdate
-        ? cacheMgr.getState().deltaBytes || cacheMgr.getStableTotalBytes()
-        : cacheMgr.getStableTotalBytes();
+      const initialTotal = Math.max(
+        isUpdate
+          ? cacheMgr.getState().deltaBytes || cacheMgr.getStableTotalBytes()
+          : cacheMgr.getStableTotalBytes(),
+        1024 * 1024
+      );
       latestProgress = { doneBytes: 0, totalBytes: initialTotal, pct: 0 };
 
       if (showProgressBox && !wasSilentBackground) {
@@ -264,16 +273,19 @@ if ("serviceWorker" in navigator) {
         if (!isMonitoring) return;
         const snap = await cacheMgr.computeProgressSnapshot(isUpdate);
         if (!isMonitoring) return;
-        latestProgress = snap;
+        const totalBytes = Math.max(snap.totalBytes || initialTotal, 1024 * 1024);
+        const pct = swInstalled ? 100 : Math.min(95, Math.max(latestProgress.pct + 10, snap.pct || 0));
+        const doneBytes = Math.max(snap.doneBytes || 0, Math.round((pct / 100) * totalBytes));
+        latestProgress = { doneBytes, totalBytes, pct };
         if (showProgressBox && !wasSilentBackground) {
           ui.updateProgressValues(
-            cacheMgr.formatSize(snap.doneBytes),
-            cacheMgr.formatSize(snap.totalBytes),
-            snap.pct
+            cacheMgr.formatSize(doneBytes),
+            cacheMgr.formatSize(totalBytes),
+            pct
           );
         }
-        if (swInstalled && snap.pct >= 100) {
-          await finishMonitor(isUpdate, snap.totalBytes, wasSilentBackground);
+        if (swInstalled && pct >= 100) {
+          await finishMonitor(isUpdate, totalBytes, wasSilentBackground);
         }
       };
 
@@ -281,21 +293,49 @@ if ("serviceWorker" in navigator) {
       checkInterval = setInterval(tick, 350);
     }
 
+    async function resolveRegistration() {
+      if (activeRegistration) return activeRegistration;
+      try {
+        const existing = await navigator.serviceWorker.getRegistration();
+        if (existing) {
+          activeRegistration = existing;
+          return existing;
+        }
+        const registered = await navigator.serviceWorker.register("sw.js", { scope: "./" });
+        activeRegistration = registered;
+        return registered;
+      } catch (_) {
+        return null;
+      }
+    }
+
     async function startInitialOfflineDownload(reg, showProgressBox) {
       if (typeof cacheMgr.beginDownloadSession === "function") {
         cacheMgr.beginDownloadSession();
       }
       await cacheMgr.refreshManifestMeta();
+      const targetReg = reg || (await resolveRegistration());
       startMonitor(false, showProgressBox, false);
       await cacheMgr.warmAppCache(false);
       if (!isMonitoring) return;
-      if (reg && reg.installing) {
-        reg.installing.addEventListener("statechange", (e) => {
-          if (e.target.state === "installed") {
-            swInstalled = true;
+      if (targetReg && targetReg.installing) {
+        await new Promise((resolve) => {
+          const inst = targetReg.installing;
+          if (!inst || inst.state === "installed" || inst.state === "activated") {
+            resolve();
+            return;
           }
+          const onStateChange = () => {
+            if (inst.state === "installed" || inst.state === "activated") {
+              inst.removeEventListener("statechange", onStateChange);
+              resolve();
+            }
+          };
+          inst.addEventListener("statechange", onStateChange);
+          setTimeout(resolve, 2500);
         });
       }
+      if (!isMonitoring) return;
       swInstalled = true;
       await finishMonitor(false, cacheMgr.getStableTotalBytes(), false);
     }
@@ -346,6 +386,16 @@ if ("serviceWorker" in navigator) {
               renderRefreshConfirmation(true);
             } else {
               ui.setOpen(false, true);
+            }
+            return;
+          }
+
+          if (!cacheMgr.isInitialDownloadNeeded()) {
+            if (ui.isOpen()) {
+              ui.setOpen(false, true);
+            } else {
+              clearReadyState();
+              syncBadge();
             }
             return;
           }
