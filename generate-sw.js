@@ -37,23 +37,7 @@ module.exports = async function generateServiceWorker() {
   const cleanSettingsDir = SETTINGS_DIR.replace(/^\/+|\/+$/g, '');
   const settingsGlob = `${cleanSettingsDir}/**/*.js`;
 
-  const commonIgnores = [
-    'node_modules/**/*',
-    'app/**/*',
-    'layout-protections.js',
-    'inject-dynamics.js',
-    'inject-sw.js',
-    'generate-sw.js',
-    'build-sw.js',
-    'sw.js',
-    'workbox-*.js',
-    'precache-manifest.json',
-    'releases/**/*',
-    '.github/**/*'
-  ];
-
-  // Full manifest scan for bundle size & manifest metadata (not auto-precached on SW install)
-  const manifestGlobConfig = {
+  const globConfig = {
     globDirectory: rootDir,
     globPatterns: [
       '**/*.html',
@@ -64,22 +48,27 @@ module.exports = async function generateServiceWorker() {
       'assets/**/*.{png,jpg,jpeg,svg,gif,woff,woff2,ttf,eot}',
       'manifest.json'
     ],
-    globIgnores: commonIgnores,
+    globIgnores: [
+      'node_modules/**/*',
+      'app/**/*',
+      'layout-protections.js',
+      'inject-dynamics.js',
+      'inject-sw.js',
+      'generate-sw.js',
+      'build-sw.js',
+      'sw.js',
+      'workbox-*.js',
+      'precache-manifest.json',
+      'releases/**/*',
+      '.github/**/*'
+    ],
     maximumFileSizeToCacheInBytes: 25 * 1024 * 1024
   };
 
-  // Minimal shell precache on SW install so the ~18.4 MB bundle is not auto-downloaded on launch
-  const shellPrecacheConfig = {
-    globDirectory: rootDir,
-    globPatterns: ['index.html', 'manifest.json'],
-    globIgnores: commonIgnores,
-    maximumFileSizeToCacheInBytes: 25 * 1024 * 1024
-  };
-
-  const { manifestEntries } = await workboxBuild.getManifest(manifestGlobConfig);
+  const { manifestEntries } = await workboxBuild.getManifest(globConfig);
 
   await workboxBuild.generateSW({
-    ...shellPrecacheConfig,
+    ...globConfig,
     swDest: path.join(rootDir, 'sw.js'),
     inlineWorkboxRuntime: true,
     ignoreURLParametersMatching: [/./],

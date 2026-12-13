@@ -1,10 +1,9 @@
 /**
  * Rorabina PWA Cache Manager
- * Handles manifest metadata, diffing, cache measurement, manifest/app cache warming, and hard reload.
+ * Handles manifest metadata, diffing, cache measurement, app cache warming, and hard reload.
  */
 (function initPwaCacheManager() {
   const FULLY_CACHED_KEY = "pwa_fully_cached";
-  const OPT_IN_KEY = "pwa_offline_opt_in";
   const CACHED_VERSION_KEY = "pwa_cached_bundle_version";
   const CACHED_FILES_KEY = "pwa_cached_manifest_files";
   const APP_CACHE_NAME = "rorabina-web-utilities-app";
@@ -21,10 +20,7 @@
   let bundleVersion = "";
   let totalCount = 0;
   let isWarmingApp = false;
-  let warmedBytes = 0;
-  let cachedEntryCount = 0;
   let isReloadingForUpdate = false;
-  const listeners = new Set();
 
   const normalizePath = (p) => {
     if (!p || p === "/") return "/index.html";
@@ -79,9 +75,7 @@
 
   async function refreshManifestMeta() {
     try {
-      const res = await fetch(`/precache-manifest.json?v=${Date.now()}`, {
-        cache: "no-store"
-      });
+      const res = await fetch("/precache-manifest.json", { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
       bundleVersion = String(data?.version || data?.generatedAt || data?.totalBytes || "");
@@ -103,11 +97,15 @@
 
   const getStableTotalBytes = () => {
     if (manifestTotalBytes > 0) return manifestTotalBytes;
-    const sumManifest = Object.values(manifestFiles).reduce((a, b) => a + (Number(b) || 0), 0);
+    const sumManifest = Object.values(manifestFiles).reduce(
+      (a, b) => a + (Number(b) || 0),
+      0
+    );
     return sumManifest > 0 ? sumManifest : 0;
   };
 
-  const isInitialDownloadNeeded = () => localStorage.getItem(FULLY_CACHED_KEY) !== "true";
+  const isInitialDownloadNeeded = () =>
+    localStorage.getItem(FULLY_CACHED_KEY) !== "true";
 
   const isKbOnlyUpdate = (bytes) => {
     const size = typeof bytes === "number" ? bytes : deltaBytes;
@@ -116,8 +114,6 @@
 
   function resetMeasuredSizes() {
     measuredSizes = {};
-    warmedBytes = 0;
-    cachedEntryCount = 0;
   }
 
   function persistCompletedCacheState() {
@@ -140,106 +136,142 @@
       for (const req of reqs) {
         const norm = normalizePath(req.url);
         if (filterPathsSet && filterPathsSet.size > 0 && !filterPathsSet.has(norm)) continue;
-        const resp = await cache.match(req);
-        if (!resp || (!resp.ok && resp.type !== "opaque")) continue;
-
-        let itemSize = 0;
-        const headerLen = Number(resp.headers.get("content-length")) || 0;
-        if (headerLen > 0) {
-          itemSize = headerLen;
-        } else {
-          try {
-            const blob = await resp.clone().blob();
-            itemSize = blob.size || 0;
-          } catch (_) {}
-        }
-        if (!itemSize && measuredSizes[norm]) {
-          itemSize = measuredSizes[norm];
-        }
-        if (itemSize > 0) {
-          measuredSizes[norm] = itemSize;
-          bytes += itemSize;
-        }
         count += 1;
+        if (measuredSizes[norm]) {
+          bytes += measuredSizes[norm];
+          continue;
+        }
+        let itemSize = Number(manifestFiles[norm]) || 0;
+        if (!itemSize) {
+          const resp = await cache.match(req);
+          if (resp) {
+            const headerLen = Number(resp.headers.get("content-length")) || 0;
+            if (headerLen > 0) {
+              itemSize = headerLen;
+            } else {
+              try {
+                const blob = await resp.clone().blob();
+                itemSize = blob.size || 0;
+              } catch (_) {}
+            }
+          }
+        }
+        if (itemSize > 0) measuredSizes[norm] = itemSize;
+        bytes += itemSize;
       }
     } catch (_) {}
     return { bytes, count };
   }
 
-  const getManifestDownloadTargets = (onlyChanged) => {
-    const entries = Object.keys(manifestFiles);
-    if (!entries.length) {
-      return [{ relPath: "/index.html", size: 0 }];
-    }
-    const filtered = entries.filter(
-      (p) => !onlyChanged || !changedFilePaths.size || changedFilePaths.has(p)
-    );
-    const chosen = filtered.length ? filtered : entries;
-    return chosen.map((relPath) => ({
-      relPath,
-      size: Number(manifestFiles[relPath]) || 0
-    }));
-  };
+  const getManifestAppTargets = (onlyChanged) =>
+    Object.keys(manifestFiles)
+      .filter(
+        (p) =>
+          p.startsWith("/app/") &&
+          (!onlyChanged || !changedFilePaths.size || changedFilePaths.has(p))
+      )
+      .map((relPath) => ({ relPath, size: Number(manifestFiles[relPath]) || 0 }));
 
   async function warmAppCache(onlyChanged) {
     if (!navigator.onLine || !("caches" in window) || isWarmingApp) return;
     isWarmingApp = true;
-    warmedBytes = 0;
-    cachedEntryCount = 0;
     try {
-      const targets = getManifestDownloadTargets(onlyChanged);
+      const targets = getManifestAppTargets(onlyChanged);
       if (!targets.length) return;
       const cache = await caches.open(APP_CACHE_NAME);
-      for (const { relPath } of targets) {
-        const cleanUrl = `${window.location.origin}${relPath}`;
-        const bustUrl = `${cleanUrl}${cleanUrl.includes("?") ? "&" : "?"}_cb=${Date.now()}`;
-        try {
-          const r = await fetch(bustUrl, { cache: "no-store" });
-          if (r && r.ok) {
-            const buf = await r.arrayBuffer();
-            const actualBytes = buf.byteLength || 0;
-            if (actualBytes > 0) {
-              const freshResp = new Response(buf, {
-                status: r.status,
-                statusText: r.statusText,
-                headers: r.headers
-              });
-              await cache.put(cleanUrl, freshResp);
-              measuredSizes[relPath] = actualBytes;
-              warmedBytes += actualBytes;
-              cachedEntryCount += 1;
+      await Promise.all(
+        targets.map(async ({ relPath, size }) => {
+          const fullUrl = `${window.location.origin}${relPath}`;
+          try {
+            const r = await fetch(fullUrl, { cache: "reload" });
+            if (r.ok) {
+              const buf = await r.clone().arrayBuffer();
+              const realBytes = buf.byteLength || size;
+              if (realBytes > 0) measuredSizes[relPath] = realBytes;
+              await cache.put(fullUrl, r);
             }
-          }
-        } catch (_) {}
-      }
-    } finally {
+          } catch (_) {}
+        })
+      );
+    } catch (_) {} finally {
       isWarmingApp = false;
     }
   }
 
   async function computeProgressSnapshot(isUpdate) {
-    let cacheBytes = 0;
-    let totalCachedEntries = 0;
-    if ("caches" in window) {
-      const keys = await caches.keys();
-      const filterSet = isUpdate && changedFilePaths.size > 0 ? changedFilePaths : null;
-
-      for (const key of keys) {
-        const m = await measureCacheBytes(key, filterSet);
-        cacheBytes += m.bytes;
-        totalCachedEntries += m.count;
-      }
-    }
-
-    const doneBytes = Math.max(cacheBytes, warmedBytes);
-    const totalBytes = Math.max(getStableTotalBytes(), doneBytes, 1);
-    const pct =
-      doneBytes > 0
-        ? Math.max(0, Math.min(100, Math.round((doneBytes / totalBytes) * 100)))
-        : 0;
-    return { doneBytes, totalBytes, pct, cachedEntries: Math.max(totalCachedEntries, cachedEntryCount) };
+    const keys = "caches" in window ? await caches.keys() : [];
+    const precacheKey = keys.find((k) => k.includes("workbox-precache"));
+    const filterSet = isUpdate && changedFilePaths.size > 0 ? changedFilePaths : null;
+    const precacheStats = precacheKey
+      ? await measureCacheBytes(precacheKey, filterSet)
+      : { bytes: 0, count: 0 };
+    const appStats = keys.includes(APP_CACHE_NAME)
+      ? await measureCacheBytes(APP_CACHE_NAME, filterSet)
+      : { bytes: 0, count: 0 };
+    const doneBytes = precacheStats.bytes + appStats.bytes;
+    const doneCount = precacheStats.count + appStats.count;
+    const totalBytes = isUpdate ? deltaBytes : getStableTotalBytes();
+    const targetCount = isUpdate && changedFilePaths.size > 0 ? changedFilePaths.size : totalCount;
+    const knownCount = Math.max(targetCount, doneCount);
+    let pct = 0;
+    if (totalBytes > 0) pct = Math.min(Math.round((doneBytes / totalBytes) * 100), 99);
+    else if (knownCount > 0) pct = Math.min(Math.round((doneCount / knownCount) * 100), 99);
+    return { doneBytes, totalBytes, pct };
   }
 
   async function activateWaitingWorkerAndReload(pendingReg) {
     if (isReloadingForUpdate) return;
-    isReload
+    isReloadingForUpdate = true;
+    persistCompletedCacheState();
+
+    let triggeredReload = false;
+    const doHardReload = async () => {
+      if (triggeredReload) return;
+      triggeredReload = true;
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("_hard_refresh", String(Date.now()));
+        await fetch(url.toString(), { cache: "reload" }).catch(() => {});
+        window.location.replace(url.toString());
+      } catch (_) {
+        window.location.reload();
+      }
+    };
+
+    try {
+      const reg = pendingReg || (await navigator.serviceWorker.getRegistration());
+      const waiting = reg?.waiting;
+      if (waiting) {
+        navigator.serviceWorker.addEventListener("controllerchange", doHardReload, {
+          once: true
+        });
+        waiting.postMessage({ type: "SKIP_WAITING" });
+        setTimeout(doHardReload, 400);
+        return;
+      }
+    } catch (_) {}
+
+    await doHardReload();
+  }
+
+  window.rorabinaCacheManager = {
+    MB_BYTES,
+    formatSize,
+    refreshManifestMeta,
+    getStableTotalBytes,
+    isInitialDownloadNeeded,
+    isKbOnlyUpdate,
+    resetMeasuredSizes,
+    persistCompletedCacheState,
+    warmAppCache,
+    computeProgressSnapshot,
+    activateWaitingWorkerAndReload,
+    getState: () => ({
+      bundleVersion,
+      manifestFiles,
+      changedFilePaths,
+      deltaBytes,
+      isWarmingApp
+    })
+  };
+})();
