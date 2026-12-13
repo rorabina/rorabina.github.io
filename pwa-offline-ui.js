@@ -10,10 +10,11 @@
     const s = document.createElement("style");
     s.id = "pwa-cache-styles";
     s.textContent = `
-      .pwa-popover-box{display:flex;flex-direction:column;gap:8px;padding:8px 14px;width:100%;min-width:min(230px,calc(100vw - 32px));max-width:100%;box-sizing:border-box;font:inherit;color:inherit;white-space:normal;overflow-wrap:break-word}
+      .pwa-popover-box{display:flex;flex-direction:column;gap:8px;padding:0;width:100%;min-width:min(230px,calc(100vw - 32px));max-width:100%;box-sizing:border-box;font:inherit;color:inherit;white-space:normal;overflow-wrap:break-word}
       .pwa-popover-box.is-progress{gap:6px}
+      .pwa-popover-box.is-ready{width:max-content;min-width:0;max-width:100%;padding:0;gap:0}
       .pwa-title{display:block;line-height:1.25;white-space:normal;overflow-wrap:break-word;min-width:0;max-width:100%;font-weight:700 !important;color:inherit}
-      .pwa-ready-text{white-space:normal;overflow-wrap:break-word;font-weight:400 !important;color:inherit}
+      .pwa-ready-text{display:block;line-height:1.25;white-space:nowrap;font-weight:400 !important;color:inherit}
       .pwa-track{width:100%;height:5px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden}
       .pwa-fill{height:100%;width:0%;background:#3b82f6;border-radius:999px;transition:width .2s ease-out}
       .pwa-row{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:8px;min-width:0;max-width:100%;line-height:1.25;font:inherit;color:inherit}
@@ -27,10 +28,16 @@
       .pwa-no:hover{background:rgba(255,255,255,.2)}
       .pwa-yes,#pwa-refresh-btn{background:#3b82f6;color:#fff}
       .pwa-yes:hover,#pwa-refresh-btn:hover{background:#2563eb}
+      #pwa-cache-status{padding:12px 16px;border-radius:20px;box-sizing:border-box}
+      #pwa-cache-status.is-ready-compact{width:max-content !important;min-width:0 !important}
       @media (max-width: 480px){
-        .pwa-popover-box{gap:8px;padding:8px 14px;min-width:min(220px,calc(100vw - 32px));font-size:.92em}
+        .pwa-popover-box{gap:8px;min-width:min(220px,calc(100vw - 32px));font-size:.92em}
         .pwa-popover-box.is-progress{gap:5px}
+        .pwa-popover-box.is-ready{width:max-content;min-width:0}
         .pwa-row{gap:6px}
+      }
+      @media (max-width: 340px){
+        .pwa-ready-text{white-space:normal}
       }
     `;
     document.head.appendChild(s);
@@ -48,7 +55,6 @@
       document.getElementById("split-download-dropdown"),
       document.getElementById("pwa-cache-status")
     ];
-
     knownHosts.forEach((host) => {
       if (!host || host === activeHost) return;
       clearElement(host);
@@ -109,16 +115,30 @@
   }
 
   function syncCompactMode(isReadyOnly) {
-    document
-      .getElementById("split-download-dropdown")
-      ?.classList.toggle("is-ready-compact", Boolean(isReadyOnly));
+    const compact = Boolean(isReadyOnly);
+    const dropdown = document.getElementById("split-download-dropdown");
+    const fallback = document.getElementById("pwa-cache-status");
+
+    if (dropdown) {
+      dropdown.classList.toggle("is-ready-compact", compact);
+      if (compact) {
+        dropdown.style.setProperty("width", "max-content", "important");
+        dropdown.style.setProperty("min-width", "0", "important");
+      } else {
+        dropdown.style.removeProperty("width");
+        dropdown.style.removeProperty("min-width");
+      }
+    }
+
+    if (fallback) {
+      fallback.classList.toggle("is-ready-compact", compact);
+    }
   }
 
   window.rorabinaOfflineUi = {
     ensureStyles,
     positionDropdown,
-    isOpen: () =>
-      Boolean(document.getElementById("split-download-wrapper")?.classList.contains("is-open")),
+    isOpen: () => Boolean(document.getElementById("split-download-wrapper")?.classList.contains("is-open")),
     setOpen(open, byUserAction, onDismiss) {
       const wrapper = document.getElementById("split-download-wrapper");
       const btn = document.getElementById("split-download-toggle-btn");
@@ -139,7 +159,7 @@
       ensureStyles();
       syncCompactMode(true);
       const host = getHostContainer();
-      host.innerHTML = `<div class="pwa-popover-box"><div class="pwa-ready-text">Ready for offline use!</div></div>`;
+      host.innerHTML = `<div class="pwa-popover-box is-ready"><div class="pwa-ready-text">Ready for offline use!</div></div>`;
       enforceSingleHost(host);
       if (autoShow && allowAutoOpen) this.setOpen(true, false);
     },
