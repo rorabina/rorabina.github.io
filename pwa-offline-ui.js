@@ -30,7 +30,7 @@
         opacity: 1 !important;
         z-index: 2050 !important;
       }
-      .pwa-popover-box{display:flex;flex-direction:column;gap:8px;padding:8px 14px;width:100%;min-width:min(230px,calc(100vw - 32px));max-width:100%;box-sizing:border-box;font:inherit;color:inherit;white-space:normal;overflow-wrap:break-word}
+      .pwa-popover-box{display:flex;flex-direction:column;gap:8px;padding:8px 14px;width:100%;min-width:min(230px,calc(100vw - 32px));max-width:calc(100vw - 24px);box-sizing:border-box;font:inherit;color:inherit;white-space:normal;overflow-wrap:break-word}
       .pwa-popover-box.is-progress{gap:6px}
       .pwa-popover-box.is-ready-box{gap:0;min-width:0}
       .pwa-title{display:block;line-height:1.25;white-space:normal;overflow-wrap:break-word;min-width:0;max-width:100%;font-weight:700 !important;color:inherit}
@@ -70,12 +70,35 @@
     return null;
   }
 
+  function clampDropdownToViewport(dropdown) {
+    if (!dropdown) return;
+    const margin = 12;
+    const rect = dropdown.getBoundingClientRect();
+    if (!rect.width) return;
+
+    const currentLeft = parseFloat(window.getComputedStyle(dropdown).left) || 0;
+    let nextLeft = currentLeft;
+
+    if (rect.left < margin) {
+      nextLeft += margin - rect.left;
+    } else if (rect.right > window.innerWidth - margin) {
+      nextLeft -= rect.right - (window.innerWidth - margin);
+    }
+
+    if (Math.abs(nextLeft - currentLeft) > 0.5) {
+      dropdown.style.setProperty("left", `${Math.round(nextLeft)}px`, "important");
+      dropdown.style.setProperty("right", "auto", "important");
+    }
+    dropdown.style.setProperty("max-width", `calc(100vw - ${margin * 2}px)`, "important");
+  }
+
   function applyDropdownOpenStyles(dropdown) {
     if (!dropdown) return;
     dropdown.style.setProperty("display", "block", "important");
     dropdown.style.setProperty("visibility", "visible", "important");
     dropdown.style.setProperty("opacity", "1", "important");
     dropdown.style.setProperty("z-index", "2050", "important");
+    clampDropdownToViewport(dropdown);
   }
 
   window.rorabinaOfflineUi = {

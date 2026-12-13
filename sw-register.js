@@ -6,7 +6,6 @@ if ("serviceWorker" in navigator) {
   (function bootstrapOfflineController() {
     const OPT_IN_KEY = "pwa_offline_opt_in";
     const CACHED_VERSION_KEY = "pwa_cached_bundle_version";
-    const APP_PAGE_URL = "app.html";
     const SMALL_UPDATE_LIMIT_BYTES = 10 * 1024 * 1024;
 
     const cacheMgr = window.rorabinaCacheManager;
@@ -82,12 +81,13 @@ if ("serviceWorker" in navigator) {
     }
 
     function renderInitialDownloadDialog(autoShow) {
+      if (!isAppShellContext()) return;
       ui.ensureStyles();
       ui.syncCompactMode?.(false);
       currentView = "prompt";
       const totalBytes = cacheMgr.getStableTotalBytes();
       const sizeLabel = totalBytes > 0 ? cacheMgr.formatSize(totalBytes) : "";
-      ui.renderDownloadPrompt(Boolean(autoShow), allowAutoOpen(), sizeLabel, () => {
+      ui.renderDownloadPrompt(Boolean(autoShow), true, sizeLabel, () => {
         userDismissedPopover = false;
         try {
           localStorage.setItem(OPT_IN_KEY, "yes");
@@ -96,54 +96,12 @@ if ("serviceWorker" in navigator) {
       });
     }
 
-    function renderBrowserAppRedirectDialog(autoShow) {
-      ui.ensureStyles();
-      ui.syncCompactMode?.(false);
-      currentView = "browser_app_prompt";
-      const dropdown = document.getElementById("split-download-dropdown");
-      const wrapper = document.getElementById("split-download-wrapper");
-      const fallback = document.getElementById("pwa-cache-status");
-      const host = dropdown && wrapper ? dropdown : fallback;
-      if (!host) return;
-      host.innerHTML =
-        `<div class="pwa-popover-box">` +
-          `<div class="pwa-title">Dedicated App Feature</div>` +
-          `<div class="pwa-desc"><span>Downloading for offline use is available on the Rorabina app.</span></div>` +
-          `<div class="pwa-btns">` +
-            `<button type="button" class="pwa-btn pwa-no">Close</button>` +
-            `<button type="button" class="pwa-btn pwa-yes pwa-go-app">Download App</button>` +
-          `</div>` +
-        `</div>`;
-      host.querySelector(".pwa-no")?.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation();
-        userDismissedPopover = true;
-        ui.setOpen(false, false);
-      });
-      host.querySelector(".pwa-go-app")?.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation();
-        window.location.assign(APP_PAGE_URL);
-      });
-      if (autoShow && allowAutoOpen()) {
-        if (wrapper && dropdown) {
-          ui.setOpen(true, false);
-        } else if (host.id === "pwa-cache-status") {
-          host.style.display = "block";
-        }
-      }
-    }
-
     function renderRefreshConfirmation(autoShow) {
+      if (!isAppShellContext()) return;
       ui.ensureStyles();
       ui.syncCompactMode?.(false);
       currentView = "refresh";
-      const dropdown = document.getElementById("split-download-dropdown");
-      const wrapper = document.getElementById("split-download-wrapper");
-      const fallback = document.getElementById("pwa-cache-status");
-      const host = dropdown && wrapper ? dropdown : fallback;
+      const host = document.getElementById("split-download-dropdown");
       if (!host) return;
       host.innerHTML =
         `<div class="pwa-popover-box">` +
@@ -175,7 +133,7 @@ if ("serviceWorker" in navigator) {
     }
 
     document.addEventListener("click", (e) => {
-      if (e.target && e.target.closest(".pwa-go-app")) {
+      if (currentView === "progress" || isMonitoring) {
         return;
       }
       const wrapper = document.getElementById("split-download-wrapper");
@@ -218,7 +176,7 @@ if ("serviceWorker" in navigator) {
       currentView = "ready";
       syncBadge();
       if (!wasSilentBackground) {
-        ui.renderReady(true, allowAutoOpen());
+        ui.renderReady(true, true);
         setTimeout(() => {
           if (currentView === "ready") {
             ui.setOpen(false, false);
@@ -238,9 +196,12 @@ if ("serviceWorker" in navigator) {
       isMonitoring = true;
       currentView = "progress";
       currentProgressLabel = isUpdate ? "Downloading update..." : "Saving for offline use...";
-      const initialTotal = isUpdate
-        ? cacheMgr.getState().deltaBytes || cacheMgr.getStableTotalBytes()
-        : cacheMgr.getStableTotalBytes();
+      const initialTotal = Math.max(
+        isUpdate
+          ? cacheMgr.getState().deltaBytes || cacheMgr.getStableTotalBytes()
+          : cacheMgr.getStableTotalBytes(),
+        1024 * 1024
+      );
       latestProgress = { doneBytes: 0, totalBytes: initialTotal, pct: 0 };
 
       if (showProgressBox && !wasSilentBackground) {
@@ -256,16 +217,19 @@ if ("serviceWorker" in navigator) {
         if (!isMonitoring) return;
         const snap = await cacheMgr.computeProgressSnapshot(isUpdate);
         if (!isMonitoring) return;
-        latestProgress = snap;
+        const totalBytes = Math.max(snap.totalBytes || initialTotal, 1024 * 1024);
+        const pct = swInstalled ? 100 : Math.min(95, Math.max(latestProgress.pct + 20, snap.pct || 0));
+        const doneBytes = Math.max(snap.doneBytes || 0, Math.round((pct / 100) * totalBytes));
+        latestProgress = { doneBytes, totalBytes, pct };
         if (showProgressBox && !wasSilentBackground) {
           ui.updateProgressValues(
-            cacheMgr.formatSize(snap.doneBytes),
-            cacheMgr.formatSize(snap.totalBytes),
-            snap.pct
+            cacheMgr.formatSize(doneBytes),
+            cacheMgr.formatSize(totalBytes),
+            pct
           );
         }
-        if (swInstalled && snap.pct >= 100) {
-          await finishMonitor(isUpdate, snap.totalBytes, wasSilentBackground);
+        if (swInstalled && pct >= 100) {
+          await finishMonitor(isUpdate, totalBytes, wasSilentBackground);
         }
       };
 
@@ -296,13 +260,26 @@ if ("serviceWorker" in navigator) {
       await cacheMgr.warmAppCache(false);
       if (!isMonitoring) return;
       if (targetReg && targetReg.installing) {
-        targetReg.installing.addEventListener("statechange", (e) => {
-          if (e.target.state === "installed") {
-            swInstalled = true;
+        await new Promise((resolve) => {
+          const inst = targetReg.installing;
+          if (!inst || inst.state === "installed" || inst.state === "activated") {
+            resolve();
+            return;
           }
+          const onStateChange = () => {
+            if (inst.state === "installed" || inst.state === "activated") {
+              inst.removeEventListener("statechange", onStateChange);
+              resolve();
+            }
+          };
+          inst.addEventListener("statechange", onStateChange);
+          setTimeout(resolve, 1200);
         });
       }
+      if (!isMonitoring) return;
       swInstalled = true;
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      if (!isMonitoring) return;
       await finishMonitor(false, cacheMgr.getStableTotalBytes(), false);
     }
 
@@ -314,22 +291,14 @@ if ("serviceWorker" in navigator) {
       btn.addEventListener(
         "click",
         async (e) => {
+          if (!isAppShellContext()) {
+            ui.setOpen(false, false);
+            return;
+          }
+
           e.preventDefault();
           e.stopPropagation();
           e.stopImmediatePropagation();
-
-          if (!isAppShellContext()) {
-            const willOpen = !ui.isOpen();
-            if (willOpen) {
-              userDismissedPopover = false;
-              renderBrowserAppRedirectDialog(true);
-            } else {
-              ui.setOpen(false, true, () => {
-                userDismissedPopover = true;
-              });
-            }
-            return;
-          }
 
           if (isMonitoring) {
             if (!ui.isOpen()) {
