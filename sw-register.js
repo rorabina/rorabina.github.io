@@ -111,8 +111,8 @@ if ("serviceWorker" in navigator) {
         await cacheMgr.cancelOfflineDownload();
       }
 
+      currentView = "prompt";
       ui.setOpen(false, false);
-      renderInitialDownloadDialog(false);
       syncBadge();
     }
 
@@ -198,6 +198,9 @@ if ("serviceWorker" in navigator) {
       if (e.target && e.target.closest(".pwa-go-app")) {
         return;
       }
+      if (currentView === "progress" || currentView === "complete" || isMonitoring) {
+        return;
+      }
       const wrapper = document.getElementById("split-download-wrapper");
       const btn = document.getElementById("split-download-toggle-btn");
       if (
@@ -232,9 +235,22 @@ if ("serviceWorker" in navigator) {
 
       pendingRefreshReady = false;
       pendingUpdateReg = null;
-      currentView = "prompt";
+      currentView = "complete";
       syncBadge();
-      ui.setOpen(false, false);
+      if (!wasSilentBackground && typeof ui.renderDownloadComplete === "function") {
+        ui.renderDownloadComplete(true, () => {
+          currentView = "prompt";
+        });
+        setTimeout(() => {
+          if (currentView === "complete") {
+            currentView = "prompt";
+            ui.setOpen(false, false);
+          }
+        }, 4000);
+      } else {
+        currentView = "prompt";
+        ui.setOpen(false, false);
+      }
     }
 
     function startMonitor(isUpdate, showProgressBox, wasSilentBackground) {
@@ -262,7 +278,6 @@ if ("serviceWorker" in navigator) {
           0,
           handleCancelActiveDownload
         );
-        ui.setOpen(true, false);
       }
 
       const tick = async () => {
@@ -270,7 +285,7 @@ if ("serviceWorker" in navigator) {
         const snap = await cacheMgr.computeProgressSnapshot(isUpdate);
         if (!isMonitoring) return;
         const totalBytes = Math.max(snap.totalBytes || initialTotal, 1024 * 1024);
-        const pct = swInstalled ? 100 : Math.min(95, Math.max(latestProgress.pct + 10, snap.pct || 0));
+        const pct = swInstalled ? 100 : Math.min(95, Math.max(latestProgress.pct + 20, snap.pct || 0));
         const doneBytes = Math.max(snap.doneBytes || 0, Math.round((pct / 100) * totalBytes));
         latestProgress = { doneBytes, totalBytes, pct };
         if (showProgressBox && !wasSilentBackground) {
@@ -314,6 +329,8 @@ if ("serviceWorker" in navigator) {
       startMonitor(false, showProgressBox, false);
       await cacheMgr.warmAppCache(false);
       if (!isMonitoring) return;
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      if (!isMonitoring) return;
       if (targetReg && targetReg.installing) {
         await new Promise((resolve) => {
           const inst = targetReg.installing;
@@ -328,11 +345,13 @@ if ("serviceWorker" in navigator) {
             }
           };
           inst.addEventListener("statechange", onStateChange);
-          setTimeout(resolve, 2500);
+          setTimeout(resolve, 1200);
         });
       }
       if (!isMonitoring) return;
       swInstalled = true;
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      if (!isMonitoring) return;
       await finishMonitor(false, cacheMgr.getStableTotalBytes(), false);
     }
 
@@ -356,7 +375,7 @@ if ("serviceWorker" in navigator) {
               window.getComputedStyle(dropdown).display !== "none" &&
               dropdown.innerHTML.trim().length > 0);
 
-          if (currentlyOpen) {
+          if (currentlyOpen && currentView !== "progress" && currentView !== "complete") {
             ui.setOpen(false, true, () => {
               userDismissedPopover = true;
             });
@@ -378,7 +397,6 @@ if ("serviceWorker" in navigator) {
               latestProgress.pct,
               handleCancelActiveDownload
             );
-            ui.setOpen(true, false);
             return;
           }
 

@@ -28,7 +28,7 @@
         display: block !important;
         visibility: visible !important;
         opacity: 1 !important;
-        z-index: 2000 !important;
+        z-index: 2050 !important;
       }
       .pwa-popover-box{display:flex;flex-direction:column;gap:8px;padding:8px 14px;width:100%;min-width:min(230px,calc(100vw - 32px));max-width:100%;box-sizing:border-box;font:inherit;color:inherit;white-space:normal;overflow-wrap:break-word}
       .pwa-popover-box.is-progress{gap:6px}
@@ -75,6 +75,14 @@
     return null;
   }
 
+  function applyDropdownOpenStyles(dropdown) {
+    if (!dropdown) return;
+    dropdown.style.setProperty("display", "block", "important");
+    dropdown.style.setProperty("visibility", "visible", "important");
+    dropdown.style.setProperty("opacity", "1", "important");
+    dropdown.style.setProperty("z-index", "2050", "important");
+  }
+
   window.rorabinaOfflineUi = {
     ensureStyles,
     positionDropdown() {
@@ -95,10 +103,12 @@
         }
       }
       window.positionSplitDownloadDropdown?.();
-      dropdown.style.setProperty("display", "block", "important");
-      dropdown.style.setProperty("visibility", "visible", "important");
-      dropdown.style.setProperty("opacity", "1", "important");
-      dropdown.style.setProperty("z-index", "2000", "important");
+      applyDropdownOpenStyles(dropdown);
+      requestAnimationFrame(() => {
+        if (wrapper.classList.contains("is-open")) {
+          applyDropdownOpenStyles(dropdown);
+        }
+      });
     },
     syncCompactMode(isReadyOnly) {
       document
