@@ -73,23 +73,26 @@
   function clampDropdownToViewport(dropdown) {
     if (!dropdown) return;
     const margin = 12;
+    dropdown.style.setProperty("max-width", `calc(100vw - ${margin * 2}px)`, "important");
+    dropdown.style.setProperty("box-sizing", "border-box", "important");
+
     const rect = dropdown.getBoundingClientRect();
     if (!rect.width) return;
 
-    const currentLeft = parseFloat(window.getComputedStyle(dropdown).left) || 0;
-    let nextLeft = currentLeft;
-
     if (rect.left < margin) {
-      nextLeft += margin - rect.left;
-    } else if (rect.right > window.innerWidth - margin) {
-      nextLeft -= rect.right - (window.innerWidth - margin);
-    }
-
-    if (Math.abs(nextLeft - currentLeft) > 0.5) {
-      dropdown.style.setProperty("left", `${Math.round(nextLeft)}px`, "important");
+      dropdown.style.setProperty("transform", "none", "important");
       dropdown.style.setProperty("right", "auto", "important");
+      const currentLeft = parseFloat(window.getComputedStyle(dropdown).left) || 0;
+      const updatedRect = dropdown.getBoundingClientRect();
+      const delta = margin - updatedRect.left;
+      dropdown.style.setProperty("left", `${Math.round(currentLeft + delta)}px`, "important");
+    } else if (rect.right > window.innerWidth - margin) {
+      dropdown.style.setProperty("transform", "none", "important");
+      dropdown.style.setProperty("right", "auto", "important");
+      const currentLeft = parseFloat(window.getComputedStyle(dropdown).left) || 0;
+      const delta = rect.right - (window.innerWidth - margin);
+      dropdown.style.setProperty("left", `${Math.max(margin, Math.round(currentLeft - delta))}px`, "important");
     }
-    dropdown.style.setProperty("max-width", `calc(100vw - ${margin * 2}px)`, "important");
   }
 
   function applyDropdownOpenStyles(dropdown) {
