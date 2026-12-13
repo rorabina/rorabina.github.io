@@ -1,6 +1,6 @@
 /**
  * Rorabina PWA Offline UI
- * Renders popover prompts and progress bars without lingering ready status text.
+ * Renders popover prompts, progress bars with Cancel, and download completion confirmation.
  */
 (function initPwaOfflineUi() {
   const OPT_IN_KEY = "pwa_offline_opt_in";
@@ -133,6 +133,25 @@
       if (dropdown) clearElement(dropdown);
       this.setOpen(false, false);
     },
+    renderDownloadComplete(autoShow, onClose) {
+      ensureStyles();
+      const host = getHostContainer();
+      if (!host) return;
+      host.innerHTML =
+        `<div class="pwa-popover-box">` +
+          `<div class="pwa-title">Offline Download Complete</div>` +
+          `<div class="pwa-desc"><span>Pages and tools are saved for offline use.</span></div>` +
+          `<div class="pwa-btns">` +
+            `<button type="button" class="pwa-btn pwa-yes">Done</button>` +
+          `</div>` +
+        `</div>`;
+      host.querySelector(".pwa-yes")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.setOpen(false, false);
+        onClose?.();
+      });
+      if (autoShow) this.setOpen(true, false);
+    },
     renderDownloadPrompt(autoShow, allowAutoOpen, sizeLabel, onConfirm) {
       ensureStyles();
       const host = getHostContainer();
@@ -183,6 +202,7 @@
           await onCancel();
         }
       });
+      this.setOpen(true, false);
     },
     updateProgressValues(doneText, totalText, pct) {
       const host = getHostContainer();
