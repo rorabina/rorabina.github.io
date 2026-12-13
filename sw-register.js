@@ -83,13 +83,12 @@ if ("serviceWorker" in navigator) {
     }
 
     function renderInitialDownloadDialog(autoShow) {
-      clearReadyState();
       ui.ensureStyles();
       ui.syncCompactMode?.(false);
       currentView = "prompt";
       const totalBytes = cacheMgr.getStableTotalBytes();
       const sizeLabel = totalBytes > 0 ? cacheMgr.formatSize(totalBytes) : "";
-      ui.renderDownloadPrompt(Boolean(autoShow), allowAutoOpen(), sizeLabel, () => {
+      ui.renderDownloadPrompt(Boolean(autoShow), true, sizeLabel, () => {
         userDismissedPopover = false;
         try {
           localStorage.setItem(OPT_IN_KEY, "yes");
@@ -118,7 +117,6 @@ if ("serviceWorker" in navigator) {
     }
 
     function renderBrowserAppRedirectDialog(autoShow) {
-      clearReadyState();
       ui.ensureStyles();
       ui.syncCompactMode?.(false);
       currentView = "browser_app_prompt";
@@ -149,7 +147,7 @@ if ("serviceWorker" in navigator) {
         e.stopImmediatePropagation();
         window.location.assign(APP_PAGE_URL);
       });
-      if (autoShow && allowAutoOpen()) {
+      if (autoShow) {
         if (wrapper && dropdown) {
           ui.setOpen(true, false);
         } else if (host.id === "pwa-cache-status") {
@@ -159,7 +157,6 @@ if ("serviceWorker" in navigator) {
     }
 
     function renderRefreshConfirmation(autoShow) {
-      clearReadyState();
       ui.ensureStyles();
       ui.syncCompactMode?.(false);
       currentView = "refresh";
@@ -237,7 +234,6 @@ if ("serviceWorker" in navigator) {
       pendingUpdateReg = null;
       currentView = "prompt";
       syncBadge();
-      clearReadyState();
       ui.setOpen(false, false);
     }
 
@@ -352,60 +348,49 @@ if ("serviceWorker" in navigator) {
           e.stopPropagation();
           e.stopImmediatePropagation();
 
+          const dropdown = document.getElementById("split-download-dropdown");
+          const wrapper = document.getElementById("split-download-wrapper");
+          const currentlyOpen =
+            ui.isOpen() ||
+            (dropdown &&
+              window.getComputedStyle(dropdown).display !== "none" &&
+              dropdown.innerHTML.trim().length > 0);
+
+          if (currentlyOpen) {
+            ui.setOpen(false, true, () => {
+              userDismissedPopover = true;
+            });
+            return;
+          }
+
+          userDismissedPopover = false;
+
           if (!isAppShellContext()) {
-            const willOpen = !ui.isOpen();
-            if (willOpen) {
-              userDismissedPopover = false;
-              renderBrowserAppRedirectDialog(true);
-            } else {
-              ui.setOpen(false, true, () => {
-                userDismissedPopover = true;
-              });
-            }
+            renderBrowserAppRedirectDialog(true);
             return;
           }
 
           if (isMonitoring) {
-            if (!ui.isOpen()) {
-              ui.renderProgress(
-                currentProgressLabel,
-                cacheMgr.formatSize(latestProgress.doneBytes),
-                cacheMgr.formatSize(latestProgress.totalBytes),
-                latestProgress.pct,
-                handleCancelActiveDownload
-              );
-              ui.setOpen(true, false);
-            } else {
-              ui.setOpen(false, true);
-            }
+            ui.renderProgress(
+              currentProgressLabel,
+              cacheMgr.formatSize(latestProgress.doneBytes),
+              cacheMgr.formatSize(latestProgress.totalBytes),
+              latestProgress.pct,
+              handleCancelActiveDownload
+            );
+            ui.setOpen(true, false);
             return;
           }
 
           if (pendingRefreshReady) {
-            if (!ui.isOpen()) {
-              renderRefreshConfirmation(true);
-            } else {
-              ui.setOpen(false, true);
-            }
+            renderRefreshConfirmation(true);
             return;
           }
 
-          if (!cacheMgr.isInitialDownloadNeeded()) {
-            if (ui.isOpen()) {
-              ui.setOpen(false, true);
-            } else {
-              clearReadyState();
-              syncBadge();
-            }
-            return;
-          }
-
-          if (!ui.isOpen()) {
-            userDismissedPopover = false;
-            await cacheMgr.refreshManifestMeta();
-            renderInitialDownloadDialog(true);
-          } else {
-            ui.setOpen(false, true);
+          await cacheMgr.refreshManifestMeta();
+          renderInitialDownloadDialog(true);
+          if (wrapper && dropdown) {
+            ui.setOpen(true, false);
           }
         },
         true
