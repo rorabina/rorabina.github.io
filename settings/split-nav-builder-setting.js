@@ -54,38 +54,18 @@
   function renderFallbackChoice(dropdownEl) {
     if (!dropdownEl) return;
     if (localStorage.getItem('pwa_fully_cached') === 'true') {
-      if (window.rorabinaOfflineUi?.renderReady) {
-        window.rorabinaOfflineUi.renderReady(false, false, async () => {
-          await window.rorabinaCacheManager?.deleteOfflineFiles?.();
-          renderFallbackChoice(dropdownEl);
-          document.getElementById('split-download-toggle-btn')?.classList.add('has-update');
-        });
-        return;
-      }
       dropdownEl.classList.add('is-ready-compact');
       dropdownEl.innerHTML =
-        `<div class="pwa-popover-box is-ready-box" style="display:flex;flex-direction:column;gap:8px;font:inherit;color:inherit">` +
-          `<div class="pwa-ready-text" style="font-weight:400 !important">Ready for offline use!</div>` +
-          `<div class="pwa-btns" style="display:flex;justify-content:flex-end;gap:8px">` +
-            `<button type="button" class="pwa-btn pwa-delete" style="border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.12);color:inherit;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">Delete</button>` +
-          `</div>` +
+        `<div style="display:flex;flex-direction:column;gap:6px;font:inherit;color:inherit">` +
+          `<div style="font-weight:400 !important" class="pwa-ready-text">Ready for offline use!</div>` +
         `</div>`;
-      dropdownEl.querySelector('.pwa-delete')?.addEventListener('click', async (e) => {
-        e.stopPropagation();
-        document.getElementById('split-download-wrapper')?.classList.remove('is-open');
-        document.getElementById('split-download-toggle-btn')?.setAttribute('aria-expanded', 'false');
-        await window.rorabinaCacheManager?.deleteOfflineFiles?.();
-        document.getElementById('split-download-toggle-btn')?.classList.add('has-update');
-        renderFallbackChoice(dropdownEl);
-      });
       return;
     }
-
     dropdownEl.classList.remove('is-ready-compact');
     dropdownEl.innerHTML =
       `<div style="display:flex;flex-direction:column;gap:8px;font:inherit;color:inherit">` +
         `<div style="font-weight:700">Download for Offline Use?</div>` +
-        `<div style="font-size:.88em;line-height:1.35;opacity:.95">Save pages and tools for offline access.</div>` +
+        `<div style="font-size:.88em;line-height:1.35;opacity:.95">Offline bundle size.</div>` +
         `<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">` +
           `<button type="button" class="split-dl-no" style="border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.12);color:inherit;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">No</button>` +
           `<button type="button" class="split-dl-yes" style="border:none;background:#3b82f6;color:#fff;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">Yes</button>` +
