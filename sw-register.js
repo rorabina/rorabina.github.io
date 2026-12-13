@@ -28,6 +28,9 @@ if ("serviceWorker" in navigator) {
     const allowAutoOpen = () => !userDismissedPopover;
 
     function isAppShellContext() {
+      if (typeof window.rorabinaPwaState?.isStandaloneApp === "function") {
+        return window.rorabinaPwaState.isStandaloneApp();
+      }
       const standaloneDisplay =
         window.matchMedia &&
         (window.matchMedia("(display-mode: standalone)").matches ||
@@ -61,6 +64,9 @@ if ("serviceWorker" in navigator) {
     }
 
     function syncBadge() {
+      if (typeof window.rorabinaPwaState?.syncBadgeState === "function") {
+        window.rorabinaPwaState.syncBadgeState();
+      }
       const btn = document.getElementById("split-download-toggle-btn");
       if (!btn) return;
       if (!isAppShellContext()) {
@@ -83,12 +89,13 @@ if ("serviceWorker" in navigator) {
     }
 
     function renderInitialDownloadDialog(autoShow) {
+      clearReadyState();
       ui.ensureStyles();
       ui.syncCompactMode?.(false);
       currentView = "prompt";
       const totalBytes = cacheMgr.getStableTotalBytes();
       const sizeLabel = totalBytes > 0 ? cacheMgr.formatSize(totalBytes) : "";
-      ui.renderDownloadPrompt(Boolean(autoShow), true, sizeLabel, () => {
+      ui.renderDownloadPrompt(Boolean(autoShow), allowAutoOpen(), sizeLabel, () => {
         userDismissedPopover = false;
         try {
           localStorage.setItem(OPT_IN_KEY, "yes");
@@ -110,6 +117,9 @@ if ("serviceWorker" in navigator) {
       if (typeof cacheMgr.cancelOfflineDownload === "function") {
         await cacheMgr.cancelOfflineDownload();
       }
+      if (typeof window.rorabinaPwaState?.clearOfflineState === "function") {
+        window.rorabinaPwaState.clearOfflineState();
+      }
 
       currentView = "prompt";
       ui.setOpen(false, false);
@@ -117,6 +127,7 @@ if ("serviceWorker" in navigator) {
     }
 
     function renderBrowserAppRedirectDialog(autoShow) {
+      clearReadyState();
       ui.ensureStyles();
       ui.syncCompactMode?.(false);
       currentView = "browser_app_prompt";
@@ -147,7 +158,7 @@ if ("serviceWorker" in navigator) {
         e.stopImmediatePropagation();
         window.location.assign(APP_PAGE_URL);
       });
-      if (autoShow) {
+      if (autoShow && allowAutoOpen()) {
         if (wrapper && dropdown) {
           ui.setOpen(true, false);
         } else if (host.id === "pwa-cache-status") {
@@ -157,6 +168,7 @@ if ("serviceWorker" in navigator) {
     }
 
     function renderRefreshConfirmation(autoShow) {
+      clearReadyState();
       ui.ensureStyles();
       ui.syncCompactMode?.(false);
       currentView = "refresh";
@@ -198,9 +210,6 @@ if ("serviceWorker" in navigator) {
       if (e.target && e.target.closest(".pwa-go-app")) {
         return;
       }
-      if (currentView === "progress" || currentView === "complete" || isMonitoring) {
-        return;
-      }
       const wrapper = document.getElementById("split-download-wrapper");
       const btn = document.getElementById("split-download-toggle-btn");
       if (
@@ -224,6 +233,9 @@ if ("serviceWorker" in navigator) {
       isBackgroundUpdating = false;
       await cacheMgr.computeProgressSnapshot(isUpdate);
       cacheMgr.persistCompletedCacheState();
+      if (typeof window.rorabinaPwaState?.markFullyCached === "function") {
+        window.rorabinaPwaState.markFullyCached();
+      }
       void explicitTotal;
 
       if (isUpdate) {
@@ -235,22 +247,9 @@ if ("serviceWorker" in navigator) {
 
       pendingRefreshReady = false;
       pendingUpdateReg = null;
-      currentView = "complete";
+      currentView = "prompt";
       syncBadge();
-      if (!wasSilentBackground && typeof ui.renderDownloadComplete === "function") {
-        ui.renderDownloadComplete(true, () => {
-          currentView = "prompt";
-        });
-        setTimeout(() => {
-          if (currentView === "complete") {
-            currentView = "prompt";
-            ui.setOpen(false, false);
-          }
-        }, 4000);
-      } else {
-        currentView = "prompt";
-        ui.setOpen(false, false);
-      }
+      ui.setOpen(false, false);
     }
 
     function startMonitor(isUpdate, showProgressBox, wasSilentBackground) {
@@ -262,12 +261,9 @@ if ("serviceWorker" in navigator) {
       isMonitoring = true;
       currentView = "progress";
       currentProgressLabel = isUpdate ? "Downloading update..." : "Saving for offline use...";
-      const initialTotal = Math.max(
-        isUpdate
-          ? cacheMgr.getState().deltaBytes || cacheMgr.getStableTotalBytes()
-          : cacheMgr.getStableTotalBytes(),
-        1024 * 1024
-      );
+      const initialTotal = isUpdate
+        ? cacheMgr.getState().deltaBytes || cacheMgr.getStableTotalBytes()
+        : cacheMgr.getStableTotalBytes();
       latestProgress = { doneBytes: 0, totalBytes: initialTotal, pct: 0 };
 
       if (showProgressBox && !wasSilentBackground) {
@@ -284,19 +280,16 @@ if ("serviceWorker" in navigator) {
         if (!isMonitoring) return;
         const snap = await cacheMgr.computeProgressSnapshot(isUpdate);
         if (!isMonitoring) return;
-        const totalBytes = Math.max(snap.totalBytes || initialTotal, 1024 * 1024);
-        const pct = swInstalled ? 100 : Math.min(95, Math.max(latestProgress.pct + 20, snap.pct || 0));
-        const doneBytes = Math.max(snap.doneBytes || 0, Math.round((pct / 100) * totalBytes));
-        latestProgress = { doneBytes, totalBytes, pct };
+        latestProgress = snap;
         if (showProgressBox && !wasSilentBackground) {
           ui.updateProgressValues(
-            cacheMgr.formatSize(doneBytes),
-            cacheMgr.formatSize(totalBytes),
-            pct
+            cacheMgr.formatSize(snap.doneBytes),
+            cacheMgr.formatSize(snap.totalBytes),
+            snap.pct
           );
         }
-        if (swInstalled && pct >= 100) {
-          await finishMonitor(isUpdate, totalBytes, wasSilentBackground);
+        if (swInstalled && snap.pct >= 100) {
+          await finishMonitor(isUpdate, snap.totalBytes, wasSilentBackground);
         }
       };
 
@@ -329,29 +322,14 @@ if ("serviceWorker" in navigator) {
       startMonitor(false, showProgressBox, false);
       await cacheMgr.warmAppCache(false);
       if (!isMonitoring) return;
-      await new Promise((resolve) => setTimeout(resolve, 900));
-      if (!isMonitoring) return;
       if (targetReg && targetReg.installing) {
-        await new Promise((resolve) => {
-          const inst = targetReg.installing;
-          if (!inst || inst.state === "installed" || inst.state === "activated") {
-            resolve();
-            return;
+        targetReg.installing.addEventListener("statechange", (e) => {
+          if (e.target.state === "installed") {
+            swInstalled = true;
           }
-          const onStateChange = () => {
-            if (inst.state === "installed" || inst.state === "activated") {
-              inst.removeEventListener("statechange", onStateChange);
-              resolve();
-            }
-          };
-          inst.addEventListener("statechange", onStateChange);
-          setTimeout(resolve, 1200);
         });
       }
-      if (!isMonitoring) return;
       swInstalled = true;
-      await new Promise((resolve) => setTimeout(resolve, 400));
-      if (!isMonitoring) return;
       await finishMonitor(false, cacheMgr.getStableTotalBytes(), false);
     }
 
@@ -375,7 +353,7 @@ if ("serviceWorker" in navigator) {
               window.getComputedStyle(dropdown).display !== "none" &&
               dropdown.innerHTML.trim().length > 0);
 
-          if (currentlyOpen && currentView !== "progress" && currentView !== "complete") {
+          if (currentlyOpen) {
             ui.setOpen(false, true, () => {
               userDismissedPopover = true;
             });
