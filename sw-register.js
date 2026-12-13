@@ -227,6 +227,9 @@ if ("serviceWorker" in navigator) {
             cacheMgr.formatSize(totalBytes),
             pct
           );
+          if (!ui.isOpen()) {
+            ui.setOpen(true, false);
+          }
         }
         if (swInstalled && pct >= 100) {
           await finishMonitor(isUpdate, totalBytes, wasSilentBackground);

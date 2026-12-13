@@ -5,6 +5,26 @@
 (function initPwaOfflineUi() {
   const OPT_IN_KEY = "pwa_offline_opt_in";
 
+  function isStandaloneAppContext() {
+    if (typeof window.rorabinaPwaState?.isStandaloneApp === "function") {
+      return Boolean(window.rorabinaPwaState.isStandaloneApp());
+    }
+    const standaloneDisplay =
+      window.matchMedia &&
+      (window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: fullscreen)").matches ||
+        window.matchMedia("(display-mode: minimal-ui)").matches ||
+        window.matchMedia("(display-mode: window-controls-overlay)").matches);
+    const iosStandalone = Boolean(window.navigator && window.navigator.standalone);
+    const androidTwa =
+      typeof document.referrer === "string" && document.referrer.startsWith("android-app://");
+    const nativeShell =
+      Boolean(window.Capacitor) ||
+      Boolean(window.cordova) ||
+      Boolean(window.__RORABINA_NATIVE_APP__);
+    return Boolean(standaloneDisplay || iosStandalone || androidTwa || nativeShell);
+  }
+
   function hideLegacyReadyHost() {
     const legacy = document.getElementById("pwa-cache-status");
     if (legacy) {
@@ -79,19 +99,18 @@
     const rect = dropdown.getBoundingClientRect();
     if (!rect.width) return;
 
-    if (rect.left < margin) {
+    if (rect.left < margin || rect.right > window.innerWidth - margin) {
       dropdown.style.setProperty("transform", "none", "important");
       dropdown.style.setProperty("right", "auto", "important");
       const currentLeft = parseFloat(window.getComputedStyle(dropdown).left) || 0;
-      const updatedRect = dropdown.getBoundingClientRect();
-      const delta = margin - updatedRect.left;
-      dropdown.style.setProperty("left", `${Math.round(currentLeft + delta)}px`, "important");
-    } else if (rect.right > window.innerWidth - margin) {
-      dropdown.style.setProperty("transform", "none", "important");
-      dropdown.style.setProperty("right", "auto", "important");
-      const currentLeft = parseFloat(window.getComputedStyle(dropdown).left) || 0;
-      const delta = rect.right - (window.innerWidth - margin);
-      dropdown.style.setProperty("left", `${Math.max(margin, Math.round(currentLeft - delta))}px`, "important");
+      const adjustedRect = dropdown.getBoundingClientRect();
+      let nextLeft = currentLeft;
+      if (adjustedRect.left < margin) {
+        nextLeft += margin - adjustedRect.left;
+      } else if (adjustedRect.right > window.innerWidth - margin) {
+        nextLeft -= adjustedRect.right - (window.innerWidth - margin);
+      }
+      dropdown.style.setProperty("left", `${Math.max(margin, Math.round(nextLeft))}px`, "important");
     }
   }
 
@@ -144,6 +163,15 @@
       const btn = document.getElementById("split-download-toggle-btn");
       const dropdown = document.getElementById("split-download-dropdown");
       const wasOpen = this.isOpen();
+      if (open && !isStandaloneAppContext()) {
+        if (wrapper) wrapper.classList.remove("is-open");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+        if (dropdown) {
+          dropdown.style.setProperty("display", "none", "important");
+          dropdown.style.setProperty("visibility", "hidden", "important");
+        }
+        return;
+      }
       if (wrapper) wrapper.classList.toggle("is-open", Boolean(open));
       if (btn) btn.setAttribute("aria-expanded", String(Boolean(open)));
       if (open) {
@@ -159,6 +187,7 @@
       }
     },
     renderReady(autoShow, allowAutoOpen) {
+      if (!isStandaloneAppContext()) return;
       ensureStyles();
       this.syncCompactMode(true);
       const host = getHostContainer();
@@ -170,6 +199,7 @@
       if (autoShow && allowAutoOpen) this.setOpen(true, false);
     },
     renderDownloadPrompt(autoShow, allowAutoOpen, sizeLabel, onConfirm) {
+      if (!isStandaloneAppContext()) return;
       ensureStyles();
       this.syncCompactMode(false);
       const host = getHostContainer();
@@ -197,6 +227,7 @@
       if (autoShow && allowAutoOpen) this.setOpen(true, true);
     },
     renderProgress(label, doneText, totalText, pct) {
+      if (!isStandaloneAppContext()) return;
       ensureStyles();
       this.syncCompactMode(false);
       const host = getHostContainer();
