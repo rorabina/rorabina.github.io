@@ -40,10 +40,17 @@
       });
       document.querySelectorAll('.card, .card-wrapper, .item-wrapper, .embla__slide, .carousel-item').forEach((cardEl) => {
         if (cardEl.closest('#split-top-nav-bar, #split-bottom-nav-bar, #' + WRAPPER_ID)) return;
-        const cardHasImg =
-          hasBackgroundImage(cardEl) ||
-          Boolean(cardEl.querySelector('.mbr-background-image, .mbr-parallax-background, .mbr-figure, .image-wrapper, img'));
-        if (cardHasImg) {
+        const inlineStyle = (cardEl.getAttribute('style') || '').toLowerCase();
+        const hasInlineBgImg = inlineStyle.includes('background-image') && !inlineStyle.includes('background-image: none');
+        let hasComputedBgImg = false;
+        try {
+          const bgImg = window.getComputedStyle(cardEl).backgroundImage || '';
+          hasComputedBgImg = Boolean(bgImg && bgImg !== 'none' && bgImg.includes('url('));
+        } catch (_) {}
+        const hasBgLayer = Boolean(
+          cardEl.querySelector('.mbr-background-image, .mbr-parallax-background, .mbr-overlay')
+        );
+        if (hasInlineBgImg || hasComputedBgImg || hasBgLayer) {
           cardEl.setAttribute('data-rorabina-card-has-bg-image', 'true');
         }
       });
@@ -164,13 +171,17 @@
         background-color: #000000 !important;
       }
 
-      /* Non-image cards in dark mode: #0f172a filling the full card surface */
+      /* Non-image cards in dark mode: #0f172a across cards and inner surfaces */
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card:not([data-rorabina-card-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-wrapper:not([data-rorabina-card-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-wrapper:not([data-rorabina-card-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card:not([data-rorabina-card-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) > .card-box${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-wrapper:not([data-rorabina-card-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) > .card-box${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-wrapper:not([data-rorabina-card-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) > .card-box${NAV_EXCLUSION_SELECTOR} {
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card:not([data-rorabina-card-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-box${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-wrapper:not([data-rorabina-card-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-box${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-wrapper:not([data-rorabina-card-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-box${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card:not([data-rorabina-card-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-content${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-wrapper:not([data-rorabina-card-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-content${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card:not([data-rorabina-card-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-body${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card:not([data-rorabina-card-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-footer${NAV_EXCLUSION_SELECTOR} {
         background-color: #0f172a !important;
       }
 
