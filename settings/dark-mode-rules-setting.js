@@ -144,6 +144,15 @@
         background-color: #000000 !important;
       }
 
+      /* Card surfaces in dark mode: #0f172a across cards and wrappers */
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-wrapper${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-wrapper${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-content${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-box${NAV_EXCLUSION_SELECTOR} {
+        background-color: #0f172a !important;
+      }
+
       /* Primary accent titles (#ffa600), including App/Mobile App display-2 headings */
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h1:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h2:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
