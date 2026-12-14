@@ -6,8 +6,16 @@
   const NAV_EXCLUSION_SELECTOR =
     ':not(nav):not(nav *):not([class*="menu"]):not([class*="menu"] *):not(#split-top-nav-bar):not(#split-top-nav-bar *):not(#split-bottom-nav-bar):not(#split-bottom-nav-bar *):not(#glass-top-nav-pill):not(#glass-top-nav-pill *):not(#glass-bottom-nav-pill):not(#glass-bottom-nav-pill *):not(#rorabina-top-glass-bar):not(#rorabina-top-glass-bar *):not(#rorabina-bottom-glass-bar):not(#rorabina-bottom-glass-bar *)';
 
+  const CARD_SELECTOR =
+    '.card, .card-wrapper, .item-wrapper, .item, .item-content, .item-box, .content-wrapper, .card-box, .embla__slide, .carousel-item';
   const ORIGINAL_BG_ATTR = 'data-rorabina-orig-bg';
   const CARD_SURFACE_ATTR = 'data-rorabina-card-surface';
+
+  let isSyncing = false;
+  let styleEl = null;
+  let bodyObserver = null;
+  let htmlObserver = null;
+  let resyncTimer = null;
 
   function normalizeHexOrRgb(val) {
     if (!val) return '';
@@ -31,76 +39,46 @@
     return normalizeHexOrRgb(raw.split(/\s+/)[0]);
   }
 
-  function detectTokenFromRules(el) {
-    if (!el || !el.matches) return '';
-    try {
-      for (const sheet of Array.from(document.styleSheets || [])) {
-        let rules;
-        try {
-          rules = sheet.cssRules;
-        } catch (_) {
-          continue;
-        }
-        if (!rules) continue;
-        for (const rule of Array.from(rules)) {
-          if (!rule.selectorText || !rule.style) continue;
-          const selector = rule.selectorText.trim();
-          if (!selector || selector.includes(DARK_CLASS)) continue;
-          try {
-            if (el.matches(selector)) {
-              const bgVal = rule.style.backgroundColor || rule.style.background || '';
-              const token = normalizeHexOrRgb(bgVal);
-              if (token) return token;
-            }
-          } catch (_) {}
-        }
-      }
-    } catch (_) {}
-    return '';
+  function applySurfaceToken(card, token) {
+    if (token === 'f7f7f7') {
+      card.setAttribute(CARD_SURFACE_ATTR, 'f7f7f7-to-slate');
+    } else if (token === 'edefeb') {
+      card.setAttribute(CARD_SURFACE_ATTR, 'edefeb-to-slate');
+    } else {
+      card.removeAttribute(CARD_SURFACE_ATTR);
+    }
   }
 
   function classifyCardSurfaces() {
-    const cards = document.querySelectorAll(
-      '.card, .card-wrapper, .item-wrapper, .item, .item-content, .content-wrapper, .card-box, .embla__slide, .carousel-item'
-    );
+    const cards = document.querySelectorAll(CARD_SELECTOR);
     const isDark = document.documentElement.classList.contains(DARK_CLASS);
 
     cards.forEach((card) => {
       if (card.closest('#split-top-nav-bar, #split-bottom-nav-bar, #' + WRAPPER_ID)) return;
 
-      let origToken = extractInlineBgToken(card);
-      const cachedToken = card.getAttribute(ORIGINAL_BG_ATTR) || '';
+      let token = extractInlineBgToken(card);
+      const hasCachedAttr = card.hasAttribute(ORIGINAL_BG_ATTR);
+      const cachedToken = hasCachedAttr ? card.getAttribute(ORIGINAL_BG_ATTR) || '' : '';
 
-      if (!origToken && !isDark) {
+      if (!token && !isDark) {
         try {
           const compBg = window.getComputedStyle(card).backgroundColor;
-          origToken = normalizeHexOrRgb(compBg);
+          token = normalizeHexOrRgb(compBg);
         } catch (_) {
-          origToken = '';
+          token = '';
         }
-      }
-
-      if (!origToken) {
-        origToken = detectTokenFromRules(card);
-      }
-
-      if (!origToken && cachedToken) {
-        origToken = cachedToken;
-      }
-
-      if (origToken) {
-        card.setAttribute(ORIGINAL_BG_ATTR, origToken);
-      } else if (card.getAttribute(ORIGINAL_BG_ATTR) === null) {
+        if (token || !hasCachedAttr) {
+          card.setAttribute(ORIGINAL_BG_ATTR, token);
+        }
+      } else if (token) {
+        card.setAttribute(ORIGINAL_BG_ATTR, token);
+      } else if (cachedToken) {
+        token = cachedToken;
+      } else if (!hasCachedAttr) {
         card.setAttribute(ORIGINAL_BG_ATTR, '');
       }
 
-      if (origToken === 'f7f7f7') {
-        card.setAttribute(CARD_SURFACE_ATTR, 'f7f7f7-to-slate');
-      } else if (origToken === 'edefeb') {
-        card.setAttribute(CARD_SURFACE_ATTR, 'edefeb-to-slate');
-      } else {
-        card.removeAttribute(CARD_SURFACE_ATTR);
-      }
+      applySurfaceToken(card, token);
     });
   }
 
@@ -117,7 +95,9 @@
       }
     } catch (_) {}
     return Boolean(
-      el.querySelector(':scope > .mbr-background-image, :scope > .mbr-parallax-background, :scope > img, :scope > .mbr-figure > img, :scope > .image-wrapper > img')
+      el.querySelector(
+        ':scope > .mbr-background-image, :scope > .mbr-parallax-background, :scope > img, :scope > .mbr-figure > img, :scope > .image-wrapper > img'
+      )
     );
   }
 
@@ -142,10 +122,10 @@
         const targets = [link, ...link.querySelectorAll('*')];
         targets.forEach((node) => {
           if (node.style && node.style.textDecoration) {
-            node.style.textDecoration = 'none';
+            node.style.textDecoration = '';
           }
           if (node.style && node.style.textDecorationLine) {
-            node.style.textDecorationLine = 'none';
+            node.style.textDecorationLine = '';
           }
         });
       });
@@ -154,7 +134,6 @@
 
   function markSectionsAndIgnoredBlocks() {
     try {
-      classifyCardSurfaces();
       document.querySelectorAll('[data-rorabina-ignore-dark]').forEach((el) => {
         el.removeAttribute('data-rorabina-ignore-dark');
       });
@@ -180,7 +159,8 @@
         }
         const isFeatures38Block = id.startsWith('features038') || id.startsWith('features38');
         const hasParallax = Boolean(sec.querySelector('.mbr-parallax-background'));
-        const hasFullBgAttr = !isFeatures38Block && Boolean(sec.getAttribute('data-bg-video') || sec.classList.contains('mbr-fullscreen'));
+        const hasFullBgAttr =
+          !isFeatures38Block && Boolean(sec.getAttribute('data-bg-video') || sec.classList.contains('mbr-fullscreen'));
         const secHasBgImg = !isFeatures38Block && (hasBackgroundImage(sec) || hasParallax || hasFullBgAttr);
         if (secHasBgImg) {
           sec.setAttribute('data-rorabina-has-bg-image', 'true');
@@ -197,16 +177,11 @@
           });
         }
       });
-      clearInlineLinkUnderlines();
     } catch (_) {}
   }
 
-  function injectDarkModeStyles() {
-    classifyCardSurfaces();
-    const existing = document.getElementById(STYLE_ID);
-    const style = existing || document.createElement('style');
-    style.id = STYLE_ID;
-    style.textContent = `
+  function buildDarkModeCss() {
+    return `
       html.${DARK_CLASS}, html.${DARK_CLASS} body {
         background-color: #000000 !important;
         color: #edefeb !important;
@@ -234,7 +209,6 @@
       html.${DARK_CLASS} section.display-7 + section > .container-fluid,
       html.${DARK_CLASS} footer:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) {
         background-color: #000000 !important;
-        transition: none !important;
       }
       html.${DARK_CLASS} section[id^="header15"][data-rorabina-first-header15="true"]:not([data-rorabina-has-bg-image="true"]),
       html.${DARK_CLASS} section[id^="header15"][data-rorabina-first-header15="true"]:not([data-rorabina-has-bg-image="true"]) > .container,
@@ -307,140 +281,4 @@
       html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):visited${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):visited *${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):hover${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):hover *${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):active${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):active *${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):focus${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):focus *${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section.display-7 a:hover,
-      html.${DARK_CLASS} section.display-7 a:hover *,
-      html.${DARK_CLASS} section.display-7 a:active,
-      html.${DARK_CLASS} section.display-7 a:active *,
-      html.${DARK_CLASS} section.display-7 a:focus,
-      html.${DARK_CLASS} section.display-7 a:focus * {
-        color: #ffa600 !important;
-        text-decoration: none !important;
-        text-decoration-line: none !important;
-        text-decoration-skip-ink: none !important;
-        border-bottom: none !important;
-        box-shadow: none !important;
-        transition: none !important;
-      }
-
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):hover::after${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):active::after${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):focus::after${NAV_EXCLUSION_SELECTOR} {
-        content: none !important;
-        display: none !important;
-        border: none !important;
-      }
-
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) small:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) label:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-caption:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .caption:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR} {
-        color: #a6a99c !important;
-      }
-
-      /* Cards whose original background color is #f7f7f7 switch to #0f172a in dark mode */
-      html.${DARK_CLASS} .card[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
-      html.${DARK_CLASS} .card-wrapper[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
-      html.${DARK_CLASS} .item-wrapper[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
-      html.${DARK_CLASS} .item[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
-      html.${DARK_CLASS} .item-content[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
-      html.${DARK_CLASS} .content-wrapper[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
-      html.${DARK_CLASS} .card-box[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
-      html.${DARK_CLASS} .embla__slide[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
-      html.${DARK_CLASS} .carousel-item[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
-      html.${DARK_CLASS} [${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
-      html.${DARK_CLASS} [${CARD_SURFACE_ATTR}="edefeb-to-slate"] {
-        background-color: #0f172a !important;
-        background: #0f172a !important;
-      }
-
-      /* Dark mode buttons: #0f172a background with #edefeb text and icons */
-      html.${DARK_CLASS} .btn${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} button.btn${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} a.btn${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} .mbr-section-btn > a${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} .mbr-section-btn > button${NAV_EXCLUSION_SELECTOR} {
-        background-color: #0f172a !important;
-        background-image: none !important;
-        color: #edefeb !important;
-        border-color: #0f172a !important;
-      }
-      html.${DARK_CLASS} .btn${NAV_EXCLUSION_SELECTOR} *,
-      html.${DARK_CLASS} button.btn${NAV_EXCLUSION_SELECTOR} *,
-      html.${DARK_CLASS} a.btn${NAV_EXCLUSION_SELECTOR} *,
-      html.${DARK_CLASS} .mbr-section-btn > a${NAV_EXCLUSION_SELECTOR} *,
-      html.${DARK_CLASS} .mbr-section-btn > button${NAV_EXCLUSION_SELECTOR} * {
-        color: #edefeb !important;
-        fill: #edefeb !important;
-        stroke: #edefeb !important;
-      }
-    `;
-
-    if (!existing) {
-      (document.head || document.documentElement).appendChild(style);
-    } else if (document.head && existing.parentElement === document.head && document.head.lastElementChild !== existing) {
-      document.head.appendChild(existing);
-    }
-  }
-
-  let bodyObserver = null;
-  let resyncTimer = null;
-
-  function scheduleDomResync() {
-    if (resyncTimer) return;
-    resyncTimer = requestAnimationFrame(() => {
-      resyncTimer = null;
-      markSectionsAndIgnoredBlocks();
-      injectDarkModeStyles();
-    });
-  }
-
-  function observeBodySections() {
-    if (bodyObserver || !document.body) return;
-    bodyObserver = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        if (m.addedNodes && m.addedNodes.length > 0) {
-          scheduleDomResync();
-          break;
-        }
-      }
-    });
-    bodyObserver.observe(document.body, { childList: true, subtree: true });
-  }
-
-  function syncRules() {
-    injectDarkModeStyles();
-    markSectionsAndIgnoredBlocks();
-    observeBodySections();
-  }
-
-  injectDarkModeStyles();
-  markSectionsAndIgnoredBlocks();
-
-  if (window.rorabinaDarkMode && typeof window.rorabinaDarkMode.onChange === 'function') {
-    window.rorabinaDarkMode.onChange(() => {
-      injectDarkModeStyles();
-      markSectionsAndIgnoredBlocks();
-    });
-  }
-
-  const htmlObserver = new MutationObserver(() => {
-    injectDarkModeStyles();
-    clearInlineLinkUnderlines();
-  });
-  htmlObserver.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['class', 'data-rorabina-theme-pref', 'data-rorabina-theme-resolved']
-  });
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', syncRules, { once: true });
-  } else {
-    observeBodySections();
-  }
-  window.addEventListener('load', syncRules, { once: true });
-})();
+      html.${DARK_
