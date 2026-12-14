@@ -12,11 +12,11 @@
   function normalizeHexOrRgb(val) {
     if (!val) return '';
     const cleaned = String(val).trim().toLowerCase().replace(/\s+/g, '');
-    if (cleaned === '#edefeb' || cleaned === 'rgb(237,239,235)' || cleaned === 'rgba(237,239,235,1)') {
-      return 'edefeb';
-    }
     if (cleaned === '#f7f7f7' || cleaned === 'rgb(247,247,247)' || cleaned === 'rgba(247,247,247,1)') {
       return 'f7f7f7';
+    }
+    if (cleaned === '#edefeb' || cleaned === 'rgb(237,239,235)' || cleaned === 'rgba(237,239,235,1)') {
+      return 'edefeb';
     }
     return '';
   }
@@ -32,28 +32,38 @@
   }
 
   function classifyCardSurfaces() {
-    const cards = document.querySelectorAll('.card, .card-wrapper, .item-wrapper');
+    const cards = document.querySelectorAll('.card, .card-wrapper, .item-wrapper, .content-wrapper, .card-box');
+    const isDark = document.documentElement.classList.contains(DARK_CLASS);
+
     cards.forEach((card) => {
       if (card.closest('#split-top-nav-bar, #split-bottom-nav-bar, #' + WRAPPER_ID)) return;
 
-      let origToken = card.getAttribute(ORIGINAL_BG_ATTR);
-      if (origToken === null) {
-        origToken = extractInlineBgToken(card);
-        if (!origToken && !document.documentElement.classList.contains(DARK_CLASS)) {
-          try {
-            const compBg = window.getComputedStyle(card).backgroundColor;
-            origToken = normalizeHexOrRgb(compBg);
-          } catch (_) {
-            origToken = '';
-          }
+      let origToken = extractInlineBgToken(card);
+      const cachedToken = card.getAttribute(ORIGINAL_BG_ATTR);
+
+      if (!origToken && !isDark) {
+        try {
+          const compBg = window.getComputedStyle(card).backgroundColor;
+          origToken = normalizeHexOrRgb(compBg);
+        } catch (_) {
+          origToken = '';
         }
-        card.setAttribute(ORIGINAL_BG_ATTR, origToken);
       }
 
-      if (origToken === 'edefeb') {
+      if (!origToken && cachedToken) {
+        origToken = cachedToken;
+      }
+
+      if (origToken) {
+        card.setAttribute(ORIGINAL_BG_ATTR, origToken);
+      } else if (cachedToken === null) {
+        card.setAttribute(ORIGINAL_BG_ATTR, '');
+      }
+
+      if (origToken === 'f7f7f7') {
+        card.setAttribute(CARD_SURFACE_ATTR, 'f7f7f7-to-slate');
+      } else if (origToken === 'edefeb') {
         card.setAttribute(CARD_SURFACE_ATTR, 'edefeb-to-slate');
-      } else if (origToken === 'f7f7f7') {
-        card.setAttribute(CARD_SURFACE_ATTR, 'slate-dark');
       } else {
         card.removeAttribute(CARD_SURFACE_ATTR);
       }
@@ -298,9 +308,14 @@
         color: #a6a99c !important;
       }
 
-      /* Card surfaces mapped by original background color: #edefeb -> #0f172a, #f7f7f7 -> #0f172a */
-      html.${DARK_CLASS} [${CARD_SURFACE_ATTR}="edefeb-to-slate"],
-      html.${DARK_CLASS} [${CARD_SURFACE_ATTR}="slate-dark"] {
+      /* Cards whose original background color is #f7f7f7 switch to #0f172a in dark mode */
+      html.${DARK_CLASS} .card[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
+      html.${DARK_CLASS} .card-wrapper[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
+      html.${DARK_CLASS} .item-wrapper[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
+      html.${DARK_CLASS} .content-wrapper[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
+      html.${DARK_CLASS} .card-box[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
+      html.${DARK_CLASS} [${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
+      html.${DARK_CLASS} [${CARD_SURFACE_ATTR}="edefeb-to-slate"] {
         background-color: #0f172a !important;
         background: #0f172a !important;
       }
