@@ -21,10 +21,9 @@
       zoom:1 !important;
     }
     @media (max-width:768px) and (orientation:portrait){
-      body{font-size:15px;}
-      h1,.display-1{font-size:2.15rem !important;line-height:1.15 !important;}
-      h2,.display-2{font-size:1.75rem !important;line-height:1.2 !important;}
-      h3,.display-5{font-size:1.35rem !important;line-height:1.25 !important;}
+      body{
+        font-size:15px;
+      }
     }
   `;
   document.head.appendChild(style);
@@ -72,11 +71,9 @@
     if (isWideLandscape) {
       return { mode: 'wide-desktop', content: VIEWPORT_CONTENT };
     }
-
     if (isPortrait && innerW > 0 && innerW <= 768) {
       return { mode: 'compact-phone', content: VIEWPORT_CONTENT };
     }
-
     return { mode: 'portrait', content: VIEWPORT_CONTENT };
   }
 
@@ -88,8 +85,8 @@
       const { mode, content } = resolveViewportState();
       const currentAttr = document.documentElement.getAttribute('data-rorabina-desktop-mode');
       const currentMeta = meta.getAttribute('content');
-
       let changed = false;
+
       if (currentAttr !== mode || lastAppliedMode !== mode) {
         document.documentElement.setAttribute('data-rorabina-desktop-mode', mode);
         lastAppliedMode = mode;
@@ -99,7 +96,6 @@
         meta.setAttribute('content', content);
         changed = true;
       }
-
       if (changed) {
         window.splitNavSizeSync?.();
         window.rorabinaGlassNav?.syncAllNavTypography?.();
@@ -115,7 +111,6 @@
   }
 
   syncViewport();
-
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', syncViewport, { once: true });
   }
