@@ -173,30 +173,16 @@
         background-color: #000000 !important;
         color: #edefeb !important;
       }
+
+      /* Apply dark surface (#000000) to non-photo sections and containers across the page */
       ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]),
       ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) > .container,
       ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) > .container-fluid,
-      ${D} section.display-7,
-      ${D} section.display-7 > div,
-      ${D} section.display-7 > .container,
-      ${D} section.display-7 > .container-fluid,
-      ${D} section.display-7 .row,
-      ${D} section.display-7 [class*="col-"],
-      ${D} section#adaptive-below-section7-block,
-      ${D} section#adaptive-below-section7-block > .container,
-      ${D} section#adaptive-below-section7-block > .container-fluid,
-      ${D} section#adaptive-below-section7-block .card,
-      ${D} section#adaptive-below-section7-block .card-wrapper,
-      ${D} #adaptive-below-display7-block,
-      ${D} section[id*="adaptive-below-section7"],
-      ${D} section[id*="adaptive-below-section7"] > .container,
-      ${D} section[id*="adaptive-below-section7"] > .container-fluid,
-      ${D} section.display-7 + section,
-      ${D} section.display-7 + section > .container,
-      ${D} section.display-7 + section > .container-fluid,
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) .row,
       ${D} footer:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) {
         background-color: #000000 !important;
       }
+
       ${D} section[id^="header15"][data-rorabina-first-header15="true"]:not([data-rorabina-has-bg-image="true"]),
       ${D} section[id^="header15"][data-rorabina-first-header15="true"]:not([data-rorabina-has-bg-image="true"]) > .container,
       ${D} section[id^="header15"][data-rorabina-first-header15="true"]:not([data-rorabina-has-bg-image="true"]) > .container-fluid,
