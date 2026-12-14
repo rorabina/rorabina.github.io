@@ -31,15 +31,45 @@
     return normalizeHexOrRgb(raw.split(/\s+/)[0]);
   }
 
+  function detectTokenFromRules(el) {
+    if (!el || !el.matches) return '';
+    try {
+      for (const sheet of Array.from(document.styleSheets || [])) {
+        let rules;
+        try {
+          rules = sheet.cssRules;
+        } catch (_) {
+          continue;
+        }
+        if (!rules) continue;
+        for (const rule of Array.from(rules)) {
+          if (!rule.selectorText || !rule.style) continue;
+          const selector = rule.selectorText.trim();
+          if (!selector || selector.includes(DARK_CLASS)) continue;
+          try {
+            if (el.matches(selector)) {
+              const bgVal = rule.style.backgroundColor || rule.style.background || '';
+              const token = normalizeHexOrRgb(bgVal);
+              if (token) return token;
+            }
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
+    return '';
+  }
+
   function classifyCardSurfaces() {
-    const cards = document.querySelectorAll('.card, .card-wrapper, .item-wrapper, .content-wrapper, .card-box');
+    const cards = document.querySelectorAll(
+      '.card, .card-wrapper, .item-wrapper, .item, .item-content, .content-wrapper, .card-box, .embla__slide, .carousel-item'
+    );
     const isDark = document.documentElement.classList.contains(DARK_CLASS);
 
     cards.forEach((card) => {
       if (card.closest('#split-top-nav-bar, #split-bottom-nav-bar, #' + WRAPPER_ID)) return;
 
       let origToken = extractInlineBgToken(card);
-      const cachedToken = card.getAttribute(ORIGINAL_BG_ATTR);
+      const cachedToken = card.getAttribute(ORIGINAL_BG_ATTR) || '';
 
       if (!origToken && !isDark) {
         try {
@@ -50,13 +80,17 @@
         }
       }
 
+      if (!origToken) {
+        origToken = detectTokenFromRules(card);
+      }
+
       if (!origToken && cachedToken) {
         origToken = cachedToken;
       }
 
       if (origToken) {
         card.setAttribute(ORIGINAL_BG_ATTR, origToken);
-      } else if (cachedToken === null) {
+      } else if (card.getAttribute(ORIGINAL_BG_ATTR) === null) {
         card.setAttribute(ORIGINAL_BG_ATTR, '');
       }
 
@@ -312,8 +346,12 @@
       html.${DARK_CLASS} .card[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
       html.${DARK_CLASS} .card-wrapper[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
       html.${DARK_CLASS} .item-wrapper[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
+      html.${DARK_CLASS} .item[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
+      html.${DARK_CLASS} .item-content[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
       html.${DARK_CLASS} .content-wrapper[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
       html.${DARK_CLASS} .card-box[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
+      html.${DARK_CLASS} .embla__slide[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
+      html.${DARK_CLASS} .carousel-item[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
       html.${DARK_CLASS} [${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
       html.${DARK_CLASS} [${CARD_SURFACE_ATTR}="edefeb-to-slate"] {
         background-color: #0f172a !important;
