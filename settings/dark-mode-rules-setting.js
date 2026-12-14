@@ -19,7 +19,9 @@
       }
     } catch (_) {}
     return Boolean(
-      el.querySelector(':scope > .mbr-background-image, :scope > .mbr-parallax-background, :scope > img, :scope > .mbr-figure > img, :scope > .image-wrapper > img')
+      el.querySelector(
+        ':scope > .mbr-background-image, :scope > .mbr-parallax-background, :scope > img, :scope > .mbr-figure > img, :scope > .image-wrapper > img'
+      )
     );
   }
 
@@ -29,6 +31,23 @@
     rootEl.querySelectorAll('*').forEach((child) => {
       child.setAttribute('data-rorabina-ignore-dark', 'true');
     });
+  }
+
+  function markImageCards() {
+    try {
+      document.querySelectorAll('[data-rorabina-card-has-bg-image]').forEach((el) => {
+        el.removeAttribute('data-rorabina-card-has-bg-image');
+      });
+      document.querySelectorAll('.card, .card-wrapper, .item-wrapper, .embla__slide, .carousel-item').forEach((cardEl) => {
+        if (cardEl.closest('#split-top-nav-bar, #split-bottom-nav-bar, #' + WRAPPER_ID)) return;
+        const cardHasImg =
+          hasBackgroundImage(cardEl) ||
+          Boolean(cardEl.querySelector('.mbr-background-image, .mbr-parallax-background, .mbr-figure, .image-wrapper, img'));
+        if (cardHasImg) {
+          cardEl.setAttribute('data-rorabina-card-has-bg-image', 'true');
+        }
+      });
+    } catch (_) {}
   }
 
   function clearInlineLinkUnderlines() {
@@ -99,6 +118,7 @@
           });
         }
       });
+      markImageCards();
       clearInlineLinkUnderlines();
     } catch (_) {}
   }
@@ -144,12 +164,13 @@
         background-color: #000000 !important;
       }
 
-      /* Card surfaces in dark mode: #0f172a across cards and wrappers */
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-wrapper${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-wrapper${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-content${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-box${NAV_EXCLUSION_SELECTOR} {
+      /* Non-image cards in dark mode: #0f172a filling the full card surface */
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card:not([data-rorabina-card-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-wrapper:not([data-rorabina-card-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-wrapper:not([data-rorabina-card-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card:not([data-rorabina-card-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) > .card-box${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-wrapper:not([data-rorabina-card-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) > .card-box${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-wrapper:not([data-rorabina-card-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) > .card-box${NAV_EXCLUSION_SELECTOR} {
         background-color: #0f172a !important;
       }
 
