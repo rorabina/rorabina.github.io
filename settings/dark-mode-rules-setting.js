@@ -17,6 +17,13 @@
   let htmlObserver = null;
   let resyncTimer = null;
 
+  function isDarkActive() {
+    return (
+      document.documentElement.classList.contains(DARK_CLASS) ||
+      Boolean(document.body && document.body.classList.contains(DARK_CLASS))
+    );
+  }
+
   function normalizeHexOrRgb(val) {
     if (!val) return '';
     const cleaned = String(val).trim().toLowerCase().replace(/\s+/g, '');
@@ -50,36 +57,38 @@
   }
 
   function classifyCardSurfaces() {
-    const cards = document.querySelectorAll(CARD_SELECTOR);
-    const isDark = document.documentElement.classList.contains(DARK_CLASS);
+    try {
+      const cards = document.querySelectorAll(CARD_SELECTOR);
+      const darkNow = isDarkActive();
 
-    cards.forEach((card) => {
-      if (card.closest('#split-top-nav-bar, #split-bottom-nav-bar, #' + WRAPPER_ID)) return;
+      cards.forEach((card) => {
+        if (card.closest('#split-top-nav-bar, #split-bottom-nav-bar, #' + WRAPPER_ID)) return;
 
-      let token = extractInlineBgToken(card);
-      const hasCachedAttr = card.hasAttribute(ORIGINAL_BG_ATTR);
-      const cachedToken = hasCachedAttr ? card.getAttribute(ORIGINAL_BG_ATTR) || '' : '';
+        let token = extractInlineBgToken(card);
+        const hasCachedAttr = card.hasAttribute(ORIGINAL_BG_ATTR);
+        const cachedToken = hasCachedAttr ? card.getAttribute(ORIGINAL_BG_ATTR) || '' : '';
 
-      if (!token && !isDark) {
-        try {
-          const compBg = window.getComputedStyle(card).backgroundColor;
-          token = normalizeHexOrRgb(compBg);
-        } catch (_) {
-          token = '';
-        }
-        if (token || !hasCachedAttr) {
+        if (!token && !darkNow) {
+          try {
+            const compBg = window.getComputedStyle(card).backgroundColor;
+            token = normalizeHexOrRgb(compBg);
+          } catch (_) {
+            token = '';
+          }
+          if (token || !hasCachedAttr) {
+            card.setAttribute(ORIGINAL_BG_ATTR, token);
+          }
+        } else if (token) {
           card.setAttribute(ORIGINAL_BG_ATTR, token);
+        } else if (cachedToken) {
+          token = cachedToken;
+        } else if (!hasCachedAttr) {
+          card.setAttribute(ORIGINAL_BG_ATTR, '');
         }
-      } else if (token) {
-        card.setAttribute(ORIGINAL_BG_ATTR, token);
-      } else if (cachedToken) {
-        token = cachedToken;
-      } else if (!hasCachedAttr) {
-        card.setAttribute(ORIGINAL_BG_ATTR, '');
-      }
 
-      applySurfaceToken(card, token);
-    });
+        applySurfaceToken(card, token);
+      });
+    } catch (_) {}
   }
 
   function hasBackgroundImage(el) {
@@ -107,29 +116,6 @@
     rootEl.querySelectorAll('*').forEach((child) => {
       child.setAttribute('data-rorabina-ignore-dark', 'true');
     });
-  }
-
-  function clearInlineLinkUnderlines() {
-    try {
-      document.querySelectorAll('a:not(.btn):not(.mbr-section-btn)').forEach((link) => {
-        if (
-          link.closest(
-            'nav, [class*="menu"], #split-top-nav-bar, #split-bottom-nav-bar, #glass-top-nav-pill, #glass-bottom-nav-pill, #rorabina-top-glass-bar, #rorabina-bottom-glass-bar'
-          )
-        ) {
-          return;
-        }
-        const targets = [link, ...link.querySelectorAll('*')];
-        targets.forEach((node) => {
-          if (node.style && node.style.textDecoration) {
-            node.style.textDecoration = '';
-          }
-          if (node.style && node.style.textDecorationLine) {
-            node.style.textDecorationLine = '';
-          }
-        });
-      });
-    } catch (_) {}
   }
 
   function markSectionsAndIgnoredBlocks() {
@@ -181,104 +167,279 @@
   }
 
   function buildDarkModeCss() {
+    const D = `html.${DARK_CLASS}, body.${DARK_CLASS}`;
     return `
-      html.${DARK_CLASS}, html.${DARK_CLASS} body {
+      ${D}, ${D} body {
         background-color: #000000 !important;
         color: #edefeb !important;
       }
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]),
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) > .container,
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) > .container-fluid,
-      html.${DARK_CLASS} section.display-7,
-      html.${DARK_CLASS} section.display-7 > div,
-      html.${DARK_CLASS} section.display-7 > .container,
-      html.${DARK_CLASS} section.display-7 > .container-fluid,
-      html.${DARK_CLASS} section.display-7 .row,
-      html.${DARK_CLASS} section.display-7 [class*="col-"],
-      html.${DARK_CLASS} section#adaptive-below-section7-block,
-      html.${DARK_CLASS} section#adaptive-below-section7-block > .container,
-      html.${DARK_CLASS} section#adaptive-below-section7-block > .container-fluid,
-      html.${DARK_CLASS} section#adaptive-below-section7-block .card,
-      html.${DARK_CLASS} section#adaptive-below-section7-block .card-wrapper,
-      html.${DARK_CLASS} #adaptive-below-display7-block,
-      html.${DARK_CLASS} section[id*="adaptive-below-section7"],
-      html.${DARK_CLASS} section[id*="adaptive-below-section7"] > .container,
-      html.${DARK_CLASS} section[id*="adaptive-below-section7"] > .container-fluid,
-      html.${DARK_CLASS} section.display-7 + section,
-      html.${DARK_CLASS} section.display-7 + section > .container,
-      html.${DARK_CLASS} section.display-7 + section > .container-fluid,
-      html.${DARK_CLASS} footer:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) {
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]),
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) > .container,
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) > .container-fluid,
+      ${D} section.display-7,
+      ${D} section.display-7 > div,
+      ${D} section.display-7 > .container,
+      ${D} section.display-7 > .container-fluid,
+      ${D} section.display-7 .row,
+      ${D} section.display-7 [class*="col-"],
+      ${D} section#adaptive-below-section7-block,
+      ${D} section#adaptive-below-section7-block > .container,
+      ${D} section#adaptive-below-section7-block > .container-fluid,
+      ${D} section#adaptive-below-section7-block .card,
+      ${D} section#adaptive-below-section7-block .card-wrapper,
+      ${D} #adaptive-below-display7-block,
+      ${D} section[id*="adaptive-below-section7"],
+      ${D} section[id*="adaptive-below-section7"] > .container,
+      ${D} section[id*="adaptive-below-section7"] > .container-fluid,
+      ${D} section.display-7 + section,
+      ${D} section.display-7 + section > .container,
+      ${D} section.display-7 + section > .container-fluid,
+      ${D} footer:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) {
         background-color: #000000 !important;
       }
-      html.${DARK_CLASS} section[id^="header15"][data-rorabina-first-header15="true"]:not([data-rorabina-has-bg-image="true"]),
-      html.${DARK_CLASS} section[id^="header15"][data-rorabina-first-header15="true"]:not([data-rorabina-has-bg-image="true"]) > .container,
-      html.${DARK_CLASS} section[id^="header15"][data-rorabina-first-header15="true"]:not([data-rorabina-has-bg-image="true"]) > .container-fluid,
-      html.${DARK_CLASS} section[id^="header15"][data-rorabina-first-header15="true"]:not([data-rorabina-has-bg-image="true"]) .mbr-overlay {
+      ${D} section[id^="header15"][data-rorabina-first-header15="true"]:not([data-rorabina-has-bg-image="true"]),
+      ${D} section[id^="header15"][data-rorabina-first-header15="true"]:not([data-rorabina-has-bg-image="true"]) > .container,
+      ${D} section[id^="header15"][data-rorabina-first-header15="true"]:not([data-rorabina-has-bg-image="true"]) > .container-fluid,
+      ${D} section[id^="header15"][data-rorabina-first-header15="true"]:not([data-rorabina-has-bg-image="true"]) .mbr-overlay {
         background-color: #000000 !important;
       }
 
       /* Primary accent titles (#ffa600), including App/Mobile App display-2 headings */
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h1:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h2:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-1:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-2:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} h1.mbr-section-title.mbr-fonts-style.mb-0.display-2${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} h1.mbr-section-title.mbr-fonts-style.display-2${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} h5.mbr-section-title.mbr-fonts-style.display-7${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} h5.mbr-section-title[class*="display-"]${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} h3.mbr-section-title.mbr-fonts-style.display-2${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} h4.mbr-section-title.mbr-fonts-style.display-2${NAV_EXCLUSION_SELECTOR} {
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h1:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h2:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-1:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-2:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"])${NAV_EXCLUSION_SELECTOR},
+      ${D} h1.mbr-section-title.mbr-fonts-style.mb-0.display-2${NAV_EXCLUSION_SELECTOR},
+      ${D} h1.mbr-section-title.mbr-fonts-style.display-2${NAV_EXCLUSION_SELECTOR},
+      ${D} h5.mbr-section-title.mbr-fonts-style.display-7${NAV_EXCLUSION_SELECTOR},
+      ${D} h5.mbr-section-title[class*="display-"]${NAV_EXCLUSION_SELECTOR},
+      ${D} h3.mbr-section-title.mbr-fonts-style.display-2${NAV_EXCLUSION_SELECTOR},
+      ${D} h4.mbr-section-title.mbr-fonts-style.display-2${NAV_EXCLUSION_SELECTOR} {
         color: #ffa600 !important;
       }
 
       /* Sub-pages under Insights and Portfolio (e.g. Conscious Dining, Data Annotation): h1.mbr-section-title.mbr-fonts-style.mb-4.display-2 turns #edefeb */
-      html.${DARK_CLASS} body[data-page*="conscious-dining"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} body[data-page*="data-annotation"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} body[data-page*="insights"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} body[data-page*="portfolio"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} main[class*="insights"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} main[class*="portfolio"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section[id*="insights"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section[id*="portfolio"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section.article h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR} {
+      ${D} body[data-page*="conscious-dining"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
+      ${D} body[data-page*="data-annotation"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
+      ${D} body[data-page*="insights"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
+      ${D} body[data-page*="portfolio"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
+      ${D} main[class*="insights"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
+      ${D} main[class*="portfolio"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
+      ${D} section[id*="insights"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
+      ${D} section[id*="portfolio"] h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR},
+      ${D} section.article h1.mbr-section-title.mbr-fonts-style.mb-4.display-2${NAV_EXCLUSION_SELECTOR} {
         color: #edefeb !important;
       }
 
       /* Body text and display-7 card/item titles in #edefeb (excluding nav bars, section titles, and links) */
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h3:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(.mbr-section-title.display-2):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h4:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(.mbr-section-title.display-2):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h5:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(.mbr-section-title):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h6:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-section-subtitle:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-title:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-3:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-4:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-5:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-7:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(.mbr-section-title):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) p:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) li:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-text:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR} {
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h3:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(.mbr-section-title.display-2):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h4:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(.mbr-section-title.display-2):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h5:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(.mbr-section-title):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) h6:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-section-subtitle:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-title:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-3:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-4:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-5:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .display-7:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(.mbr-section-title):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) p:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) li:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-text:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR} {
         color: #edefeb !important;
       }
 
       /* Explicit card/item heading & subtitle classes in display-7 font size */
-      html.${DARK_CLASS} h5.item-title.mbr-fonts-style.display-7:not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} h5.item-title.display-7:not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} h5.card-title.mbr-fonts-style.display-7:not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} h5.card-title.display-7:not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} h6.item-subtitle.mbr-fonts-style.display-7:not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} h6.item-subtitle.display-7:not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} h5.mbr-card-title.mbr-fonts-style.display-7:not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} h5.mbr-card-title.display-7:not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} h6.mbr-card-subtitle.mbr-fonts-style.display-7:not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} h6.mbr-card-subtitle.display-7:not(a):not(a *)${NAV_EXCLUSION_SELECTOR} {
+      ${D} h5.item-title.mbr-fonts-style.display-7:not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} h5.item-title.display-7:not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} h5.card-title.mbr-fonts-style.display-7:not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} h5.card-title.display-7:not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} h6.item-subtitle.mbr-fonts-style.display-7:not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} h6.item-subtitle.display-7:not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} h5.mbr-card-title.mbr-fonts-style.display-7:not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} h5.mbr-card-title.display-7:not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} h6.mbr-card-subtitle.mbr-fonts-style.display-7:not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} h6.mbr-card-subtitle.display-7:not(a):not(a *)${NAV_EXCLUSION_SELECTOR} {
         color: #edefeb !important;
       }
 
       /* Hyperlinks in dark mode: #ffa600 across states */
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn) *${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):visited${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):visited *${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):hover${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_
+      ${D} a:not(.btn):not(.mbr-section-btn)${NAV_EXCLUSION_SELECTOR},
+      ${D} a:not(.btn):not(.mbr-section-btn) *${NAV_EXCLUSION_SELECTOR},
+      ${D} a:not(.btn):not(.mbr-section-btn):visited${NAV_EXCLUSION_SELECTOR},
+      ${D} a:not(.btn):not(.mbr-section-btn):visited *${NAV_EXCLUSION_SELECTOR},
+      ${D} a:not(.btn):not(.mbr-section-btn):hover${NAV_EXCLUSION_SELECTOR},
+      ${D} a:not(.btn):not(.mbr-section-btn):hover *${NAV_EXCLUSION_SELECTOR},
+      ${D} a:not(.btn):not(.mbr-section-btn):active${NAV_EXCLUSION_SELECTOR},
+      ${D} a:not(.btn):not(.mbr-section-btn):active *${NAV_EXCLUSION_SELECTOR},
+      ${D} a:not(.btn):not(.mbr-section-btn):focus${NAV_EXCLUSION_SELECTOR},
+      ${D} a:not(.btn):not(.mbr-section-btn):focus *${NAV_EXCLUSION_SELECTOR},
+      ${D} section.display-7 a:hover,
+      ${D} section.display-7 a:hover *,
+      ${D} section.display-7 a:active,
+      ${D} section.display-7 a:active *,
+      ${D} section.display-7 a:focus,
+      ${D} section.display-7 a:focus * {
+        color: #ffa600 !important;
+        text-decoration: none !important;
+        text-decoration-line: none !important;
+        text-decoration-skip-ink: none !important;
+        border-bottom: none !important;
+        box-shadow: none !important;
+      }
+
+      ${D} a:not(.btn):not(.mbr-section-btn):hover::after${NAV_EXCLUSION_SELECTOR},
+      ${D} a:not(.btn):not(.mbr-section-btn):active::after${NAV_EXCLUSION_SELECTOR},
+      ${D} a:not(.btn):not(.mbr-section-btn):focus::after${NAV_EXCLUSION_SELECTOR} {
+        content: none !important;
+        display: none !important;
+        border: none !important;
+      }
+
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) small:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) label:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .mbr-caption:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
+      ${D} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .caption:not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR} {
+        color: #a6a99c !important;
+      }
+
+      /* Cards (including carousel slides/items) whose original background color is #f7f7f7 switch to #0f172a in dark mode */
+      ${D} [${CARD_SURFACE_ATTR}="f7f7f7-to-slate"],
+      ${D} .embla__slide[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"] .card,
+      ${D} .embla__slide[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"] .card-wrapper,
+      ${D} .embla__slide[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"] .item-wrapper,
+      ${D} .carousel-item[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"] .card,
+      ${D} .carousel-item[${CARD_SURFACE_ATTR}="f7f7f7-to-slate"] .card-wrapper,
+      ${D} [${CARD_SURFACE_ATTR}="edefeb-to-slate"] {
+        background-color: #0f172a !important;
+        background: #0f172a !important;
+      }
+
+      /* Dark mode buttons: #0f172a background with #edefeb text and icons */
+      ${D} .btn${NAV_EXCLUSION_SELECTOR},
+      ${D} button.btn${NAV_EXCLUSION_SELECTOR},
+      ${D} a.btn${NAV_EXCLUSION_SELECTOR},
+      ${D} .mbr-section-btn > a${NAV_EXCLUSION_SELECTOR},
+      ${D} .mbr-section-btn > button${NAV_EXCLUSION_SELECTOR} {
+        background-color: #0f172a !important;
+        background-image: none !important;
+        color: #edefeb !important;
+        border-color: #0f172a !important;
+      }
+      ${D} .btn${NAV_EXCLUSION_SELECTOR} *,
+      ${D} button.btn${NAV_EXCLUSION_SELECTOR} *,
+      ${D} a.btn${NAV_EXCLUSION_SELECTOR} *,
+      ${D} .mbr-section-btn > a${NAV_EXCLUSION_SELECTOR} *,
+      ${D} .mbr-section-btn > button${NAV_EXCLUSION_SELECTOR} * {
+        color: #edefeb !important;
+        fill: #edefeb !important;
+        stroke: #edefeb !important;
+      }
+    `;
+  }
+
+  function ensureStyleElement() {
+    const nextCss = buildDarkModeCss();
+    if (!styleEl) {
+      styleEl = document.getElementById(STYLE_ID) || document.createElement('style');
+      styleEl.id = STYLE_ID;
+      styleEl.textContent = nextCss;
+      (document.head || document.documentElement).appendChild(styleEl);
+      return;
+    }
+    if (styleEl.textContent !== nextCss) {
+      styleEl.textContent = nextCss;
+    }
+    if (document.head && styleEl.parentElement !== document.head) {
+      document.head.appendChild(styleEl);
+    }
+  }
+
+  function runSync(classifyCards) {
+    if (isSyncing) return;
+    isSyncing = true;
+    try {
+      ensureStyleElement();
+      if (classifyCards) {
+        classifyCardSurfaces();
+      }
+      markSectionsAndIgnoredBlocks();
+    } finally {
+      isSyncing = false;
+    }
+  }
+
+  function scheduleDomResync() {
+    if (resyncTimer) return;
+    resyncTimer = setTimeout(() => {
+      resyncTimer = null;
+      runSync(true);
+    }, 300);
+  }
+
+  function isIgnoredMutationTarget(target) {
+    if (!target || !(target instanceof Element)) return false;
+    if (target.id === STYLE_ID) return true;
+    return Boolean(
+      target.closest(
+        '#split-top-nav-bar, #split-bottom-nav-bar, #glass-top-nav-pill, #glass-bottom-nav-pill, #rorabina-top-glass-bar, #rorabina-bottom-glass-bar'
+      )
+    );
+  }
+
+  function observeBodySections() {
+    if (bodyObserver || !document.body) return;
+    bodyObserver = new MutationObserver((mutations) => {
+      if (isSyncing) return;
+      for (const m of mutations) {
+        if (!m.addedNodes || m.addedNodes.length === 0) continue;
+        if (isIgnoredMutationTarget(m.target)) continue;
+        scheduleDomResync();
+        break;
+      }
+    });
+    bodyObserver.observe(document.body, { childList: true, subtree: true });
+  }
+
+  function observeHtmlTheme() {
+    if (htmlObserver) return;
+    htmlObserver = new MutationObserver(() => {
+      if (isSyncing) return;
+      runSync(true);
+    });
+    htmlObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class', 'data-rorabina-theme-pref', 'data-rorabina-theme-resolved']
+    });
+  }
+
+  runSync(true);
+  observeHtmlTheme();
+
+  if (window.rorabinaDarkMode && typeof window.rorabinaDarkMode.onChange === 'function') {
+    window.rorabinaDarkMode.onChange(() => {
+      runSync(true);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener(
+      'DOMContentLoaded',
+      () => {
+        runSync(true);
+        observeBodySections();
+      },
+      { once: true }
+    );
+  } else {
+    observeBodySections();
+  }
+
+  window.addEventListener(
+    'load',
+    () => {
+      runSync(true);
+      observeBodySections();
+    },
+    { once: true }
+  );
+})();
