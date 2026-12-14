@@ -51,54 +51,13 @@
       }
 
       if (origToken === 'edefeb') {
-        card.setAttribute(CARD_SURFACE_ATTR, 'pure-black');
+        card.setAttribute(CARD_SURFACE_ATTR, 'edefeb-to-slate');
       } else if (origToken === 'f7f7f7') {
         card.setAttribute(CARD_SURFACE_ATTR, 'slate-dark');
       } else {
         card.removeAttribute(CARD_SURFACE_ATTR);
       }
     });
-  }
-
-  function syncHeader15ButtonStyleRule() {
-    const refBtn = document.querySelector(
-      'section#heaeder15-ht.header15.cid-vBlfgmubTG .btn, section#heaeder15-ht.header15.cid-vBlfgmubTG .mbr-section-btn a, section#heaeder15-ht.header15.cid-vBlfgmubTG button'
-    );
-    if (!refBtn) return '';
-    try {
-      const cs = window.getComputedStyle(refBtn);
-      const bgColor = cs.backgroundColor;
-      const bgImage = cs.backgroundImage;
-      const color = cs.color;
-      const borderColor = cs.borderColor;
-      const borderWidth = cs.borderWidth;
-      const borderStyle = cs.borderStyle;
-      const borderRadius = cs.borderRadius;
-      const boxShadow = cs.boxShadow;
-      const padding = cs.padding;
-
-      const bgRule =
-        bgImage && bgImage !== 'none'
-          ? `background: ${bgImage} !important; background-color: ${bgColor} !important;`
-          : `background-color: ${bgColor} !important; background-image: none !important;`;
-
-      return `
-        html.${DARK_CLASS} section:not(#heaeder15-ht):not([data-rorabina-ignore-dark="true"]) .btn${NAV_EXCLUSION_SELECTOR},
-        html.${DARK_CLASS} section:not(#heaeder15-ht):not([data-rorabina-ignore-dark="true"]) .mbr-section-btn > a${NAV_EXCLUSION_SELECTOR},
-        html.${DARK_CLASS} section:not(#heaeder15-ht):not([data-rorabina-ignore-dark="true"]) .mbr-section-btn > button${NAV_EXCLUSION_SELECTOR} {
-          ${bgRule}
-          color: ${color} !important;
-          border-color: ${borderColor} !important;
-          border-width: ${borderWidth} !important;
-          border-style: ${borderStyle} !important;
-          border-radius: ${borderRadius} !important;
-          box-shadow: ${boxShadow && boxShadow !== 'none' ? boxShadow : 'none'} !important;
-          padding: ${padding} !important;
-        }
-      `;
-    } catch (_) {
-      return '';
-    }
   }
 
   function hasBackgroundImage(el) {
@@ -200,7 +159,6 @@
 
   function injectDarkModeStyles() {
     classifyCardSurfaces();
-    const header15BtnCss = syncHeader15ButtonStyleRule();
     const existing = document.getElementById(STYLE_ID);
     const style = existing || document.createElement('style');
     style.id = STYLE_ID;
@@ -340,17 +298,33 @@
         color: #a6a99c !important;
       }
 
-      /* Card surfaces mapped by original color: #edefeb -> #000000, #f7f7f7 -> #0f172a */
-      html.${DARK_CLASS} [${CARD_SURFACE_ATTR}="pure-black"] {
-        background-color: #000000 !important;
-        background: #000000 !important;
-      }
+      /* Card surfaces mapped by original background color: #edefeb -> #0f172a, #f7f7f7 -> #0f172a */
+      html.${DARK_CLASS} [${CARD_SURFACE_ATTR}="edefeb-to-slate"],
       html.${DARK_CLASS} [${CARD_SURFACE_ATTR}="slate-dark"] {
         background-color: #0f172a !important;
         background: #0f172a !important;
       }
 
-      ${header15BtnCss}
+      /* Dark mode buttons: #0f172a background with #edefeb text and icons */
+      html.${DARK_CLASS} .btn${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} button.btn${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} a.btn${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} .mbr-section-btn > a${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} .mbr-section-btn > button${NAV_EXCLUSION_SELECTOR} {
+        background-color: #0f172a !important;
+        background-image: none !important;
+        color: #edefeb !important;
+        border-color: #0f172a !important;
+      }
+      html.${DARK_CLASS} .btn${NAV_EXCLUSION_SELECTOR} *,
+      html.${DARK_CLASS} button.btn${NAV_EXCLUSION_SELECTOR} *,
+      html.${DARK_CLASS} a.btn${NAV_EXCLUSION_SELECTOR} *,
+      html.${DARK_CLASS} .mbr-section-btn > a${NAV_EXCLUSION_SELECTOR} *,
+      html.${DARK_CLASS} .mbr-section-btn > button${NAV_EXCLUSION_SELECTOR} * {
+        color: #edefeb !important;
+        fill: #edefeb !important;
+        stroke: #edefeb !important;
+      }
     `;
 
     if (!existing) {
