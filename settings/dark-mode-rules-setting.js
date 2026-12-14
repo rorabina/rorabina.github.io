@@ -3,9 +3,103 @@
   const DARK_CLASS = (window.rorabinaDarkMode && window.rorabinaDarkMode.DARK_CLASS) || 'rorabina-dark-active';
   const STYLE_ID = 'rorabina-dark-mode-styles';
   const WRAPPER_ID = 'split-dark-mode-wrapper';
-
   const NAV_EXCLUSION_SELECTOR =
     ':not(nav):not(nav *):not([class*="menu"]):not([class*="menu"] *):not(#split-top-nav-bar):not(#split-top-nav-bar *):not(#split-bottom-nav-bar):not(#split-bottom-nav-bar *):not(#glass-top-nav-pill):not(#glass-top-nav-pill *):not(#glass-bottom-nav-pill):not(#glass-bottom-nav-pill *):not(#rorabina-top-glass-bar):not(#rorabina-top-glass-bar *):not(#rorabina-bottom-glass-bar):not(#rorabina-bottom-glass-bar *)';
+
+  const ORIGINAL_BG_ATTR = 'data-rorabina-orig-bg';
+  const CARD_SURFACE_ATTR = 'data-rorabina-card-surface';
+
+  function normalizeHexOrRgb(val) {
+    if (!val) return '';
+    const cleaned = String(val).trim().toLowerCase().replace(/\s+/g, '');
+    if (cleaned === '#edefeb' || cleaned === 'rgb(237,239,235)' || cleaned === 'rgba(237,239,235,1)') {
+      return 'edefeb';
+    }
+    if (cleaned === '#f7f7f7' || cleaned === 'rgb(247,247,247)' || cleaned === 'rgba(247,247,247,1)') {
+      return 'f7f7f7';
+    }
+    return '';
+  }
+
+  function extractInlineBgToken(el) {
+    if (!el) return '';
+    const inlineStyle = el.getAttribute('style') || '';
+    const match = inlineStyle.match(/(?:background-color|background)\s*:\s*([^;]+)/i);
+    if (!match) return '';
+    const raw = match[1].trim();
+    if (raw.includes('url(') || raw.includes('gradient(')) return '';
+    return normalizeHexOrRgb(raw.split(/\s+/)[0]);
+  }
+
+  function classifyCardSurfaces() {
+    const cards = document.querySelectorAll('.card, .card-wrapper, .item-wrapper');
+    cards.forEach((card) => {
+      if (card.closest('#split-top-nav-bar, #split-bottom-nav-bar, #' + WRAPPER_ID)) return;
+
+      let origToken = card.getAttribute(ORIGINAL_BG_ATTR);
+      if (origToken === null) {
+        origToken = extractInlineBgToken(card);
+        if (!origToken && !document.documentElement.classList.contains(DARK_CLASS)) {
+          try {
+            const compBg = window.getComputedStyle(card).backgroundColor;
+            origToken = normalizeHexOrRgb(compBg);
+          } catch (_) {
+            origToken = '';
+          }
+        }
+        card.setAttribute(ORIGINAL_BG_ATTR, origToken);
+      }
+
+      if (origToken === 'edefeb') {
+        card.setAttribute(CARD_SURFACE_ATTR, 'pure-black');
+      } else if (origToken === 'f7f7f7') {
+        card.setAttribute(CARD_SURFACE_ATTR, 'slate-dark');
+      } else {
+        card.removeAttribute(CARD_SURFACE_ATTR);
+      }
+    });
+  }
+
+  function syncHeader15ButtonStyleRule() {
+    const refBtn = document.querySelector(
+      'section#heaeder15-ht.header15.cid-vBlfgmubTG .btn, section#heaeder15-ht.header15.cid-vBlfgmubTG .mbr-section-btn a, section#heaeder15-ht.header15.cid-vBlfgmubTG button'
+    );
+    if (!refBtn) return '';
+    try {
+      const cs = window.getComputedStyle(refBtn);
+      const bgColor = cs.backgroundColor;
+      const bgImage = cs.backgroundImage;
+      const color = cs.color;
+      const borderColor = cs.borderColor;
+      const borderWidth = cs.borderWidth;
+      const borderStyle = cs.borderStyle;
+      const borderRadius = cs.borderRadius;
+      const boxShadow = cs.boxShadow;
+      const padding = cs.padding;
+
+      const bgRule =
+        bgImage && bgImage !== 'none'
+          ? `background: ${bgImage} !important; background-color: ${bgColor} !important;`
+          : `background-color: ${bgColor} !important; background-image: none !important;`;
+
+      return `
+        html.${DARK_CLASS} section:not(#heaeder15-ht):not([data-rorabina-ignore-dark="true"]) .btn${NAV_EXCLUSION_SELECTOR},
+        html.${DARK_CLASS} section:not(#heaeder15-ht):not([data-rorabina-ignore-dark="true"]) .mbr-section-btn > a${NAV_EXCLUSION_SELECTOR},
+        html.${DARK_CLASS} section:not(#heaeder15-ht):not([data-rorabina-ignore-dark="true"]) .mbr-section-btn > button${NAV_EXCLUSION_SELECTOR} {
+          ${bgRule}
+          color: ${color} !important;
+          border-color: ${borderColor} !important;
+          border-width: ${borderWidth} !important;
+          border-style: ${borderStyle} !important;
+          border-radius: ${borderRadius} !important;
+          box-shadow: ${boxShadow && boxShadow !== 'none' ? boxShadow : 'none'} !important;
+          padding: ${padding} !important;
+        }
+      `;
+    } catch (_) {
+      return '';
+    }
+  }
 
   function hasBackgroundImage(el) {
     if (!el) return false;
@@ -13,14 +107,12 @@
     if (inlineStyle.includes('background-image') && !inlineStyle.includes('background-image: none')) {
       return true;
     }
-
     try {
       const computedBg = window.getComputedStyle(el).backgroundImage || '';
       if (computedBg && computedBg !== 'none' && computedBg.includes('url(')) {
         return true;
       }
     } catch (_) {}
-
     return Boolean(
       el.querySelector(':scope > .mbr-background-image, :scope > .mbr-parallax-background, :scope > img, :scope > .mbr-figure > img, :scope > .image-wrapper > img')
     );
@@ -37,7 +129,11 @@
   function clearInlineLinkUnderlines() {
     try {
       document.querySelectorAll('a:not(.btn):not(.mbr-section-btn)').forEach((link) => {
-        if (link.closest('nav, [class*="menu"], #split-top-nav-bar, #split-bottom-nav-bar, #glass-top-nav-pill, #glass-bottom-nav-pill, #rorabina-top-glass-bar, #rorabina-bottom-glass-bar')) {
+        if (
+          link.closest(
+            'nav, [class*="menu"], #split-top-nav-bar, #split-bottom-nav-bar, #glass-top-nav-pill, #glass-bottom-nav-pill, #rorabina-top-glass-bar, #rorabina-bottom-glass-bar'
+          )
+        ) {
           return;
         }
         const targets = [link, ...link.querySelectorAll('*')];
@@ -55,10 +151,10 @@
 
   function markSectionsAndIgnoredBlocks() {
     try {
+      classifyCardSurfaces();
       document.querySelectorAll('[data-rorabina-ignore-dark]').forEach((el) => {
         el.removeAttribute('data-rorabina-ignore-dark');
       });
-
       const firstHeader15 = document.querySelector('section[id^="header15"]');
       if (firstHeader15) {
         firstHeader15.setAttribute('data-rorabina-first-header15', 'true');
@@ -66,10 +162,8 @@
           child.setAttribute('data-rorabina-ignore-dark', 'true');
         });
       }
-
       document.querySelectorAll('section, header, [class*="cid-"]').forEach((sec) => {
         if (sec.closest('#split-top-nav-bar, #split-bottom-nav-bar, #' + WRAPPER_ID)) return;
-
         const id = (sec.id || '').toLowerCase();
         if (
           id === 'adaptive-below-section7-block' ||
@@ -81,18 +175,15 @@
           sec.removeAttribute('data-rorabina-has-bg-image');
           return;
         }
-
         const isFeatures38Block = id.startsWith('features038') || id.startsWith('features38');
         const hasParallax = Boolean(sec.querySelector('.mbr-parallax-background'));
         const hasFullBgAttr = !isFeatures38Block && Boolean(sec.getAttribute('data-bg-video') || sec.classList.contains('mbr-fullscreen'));
         const secHasBgImg = !isFeatures38Block && (hasBackgroundImage(sec) || hasParallax || hasFullBgAttr);
-
         if (secHasBgImg) {
           sec.setAttribute('data-rorabina-has-bg-image', 'true');
         } else {
           sec.removeAttribute('data-rorabina-has-bg-image');
         }
-
         if (id.startsWith('header')) {
           sec.querySelectorAll('.card, .card-wrapper, .item-wrapper, .embla__slide, .carousel-item').forEach((cardEl) => {
             const inlineBg = (cardEl.getAttribute('style') || '').toLowerCase();
@@ -103,22 +194,21 @@
           });
         }
       });
-
       clearInlineLinkUnderlines();
     } catch (_) {}
   }
 
   function injectDarkModeStyles() {
+    classifyCardSurfaces();
+    const header15BtnCss = syncHeader15ButtonStyleRule();
     const existing = document.getElementById(STYLE_ID);
     const style = existing || document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
-      html.${DARK_CLASS},
-      html.${DARK_CLASS} body {
+      html.${DARK_CLASS}, html.${DARK_CLASS} body {
         background-color: #000000 !important;
         color: #edefeb !important;
       }
-
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]),
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) > .container,
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]):not([class*="menu"]) > .container-fluid,
@@ -144,7 +234,6 @@
         background-color: #000000 !important;
         transition: none !important;
       }
-
       html.${DARK_CLASS} section[id^="header15"][data-rorabina-first-header15="true"]:not([data-rorabina-has-bg-image="true"]),
       html.${DARK_CLASS} section[id^="header15"][data-rorabina-first-header15="true"]:not([data-rorabina-has-bg-image="true"]) > .container,
       html.${DARK_CLASS} section[id^="header15"][data-rorabina-first-header15="true"]:not([data-rorabina-has-bg-image="true"]) > .container-fluid,
@@ -210,7 +299,7 @@
         color: #edefeb !important;
       }
 
-      /* Hyperlinks in dark mode: #ffa600 across states, matching section.display-7 behavior with no hover/tap underline or darkening */
+      /* Hyperlinks in dark mode: #ffa600 across states */
       html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn)${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn) *${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):visited${NAV_EXCLUSION_SELECTOR},
@@ -251,125 +340,17 @@
         color: #a6a99c !important;
       }
 
-      html.${DARK_CLASS} section[id^="features012"]:not([data-rorabina-has-bg-image="true"]),
-      html.${DARK_CLASS} section[id^="features012"]:not([data-rorabina-has-bg-image="true"]) .container,
-      html.${DARK_CLASS} section[id^="features012"]:not([data-rorabina-has-bg-image="true"]) .container-fluid,
-      html.${DARK_CLASS} section[id^="features012"]:not([data-rorabina-has-bg-image="true"]) .card,
-      html.${DARK_CLASS} section[id^="features012"]:not([data-rorabina-has-bg-image="true"]) .card-wrapper,
-      html.${DARK_CLASS} section[id^="features012"]:not([data-rorabina-has-bg-image="true"]) .item-wrapper,
-      html.${DARK_CLASS} section[id^="features012"]:not([data-rorabina-has-bg-image="true"]) .content-wrapper,
-      html.${DARK_CLASS} section[id^="features12"]:not([data-rorabina-has-bg-image="true"]),
-      html.${DARK_CLASS} section[id^="features12"]:not([data-rorabina-has-bg-image="true"]) .container,
-      html.${DARK_CLASS} section[id^="features12"]:not([data-rorabina-has-bg-image="true"]) .container-fluid,
-      html.${DARK_CLASS} section[id^="features12"]:not([data-rorabina-has-bg-image="true"]) .card,
-      html.${DARK_CLASS} section[id^="features12"]:not([data-rorabina-has-bg-image="true"]) .card-wrapper,
-      html.${DARK_CLASS} section[id^="features12"]:not([data-rorabina-has-bg-image="true"]) .item-wrapper,
-      html.${DARK_CLASS} section[id^="features12"]:not([data-rorabina-has-bg-image="true"]) .content-wrapper,
-      html.${DARK_CLASS} section[id^="features038"],
-      html.${DARK_CLASS} section[id^="features038"] > .container,
-      html.${DARK_CLASS} section[id^="features038"] > .container-fluid,
-      html.${DARK_CLASS} section[id^="features038"] .card,
-      html.${DARK_CLASS} section[id^="features038"] .card-wrapper,
-      html.${DARK_CLASS} section[id^="features038"] .item-wrapper,
-      html.${DARK_CLASS} section[id^="features38"],
-      html.${DARK_CLASS} section[id^="features38"] > .container,
-      html.${DARK_CLASS} section[id^="features38"] > .container-fluid,
-      html.${DARK_CLASS} section[id^="features38"] .card,
-      html.${DARK_CLASS} section[id^="features38"] .card-wrapper,
-      html.${DARK_CLASS} section[id^="features38"] .item-wrapper,
-      html.${DARK_CLASS} section[id^="timeline03"]:not([data-rorabina-has-bg-image="true"]),
-      html.${DARK_CLASS} section[id^="timeline03"]:not([data-rorabina-has-bg-image="true"]) .container,
-      html.${DARK_CLASS} section[id^="timeline03"]:not([data-rorabina-has-bg-image="true"]) .container-fluid,
-      html.${DARK_CLASS} section[id^="timeline03"]:not([data-rorabina-has-bg-image="true"]) .row,
-      html.${DARK_CLASS} section[id^="timeline03"]:not([data-rorabina-has-bg-image="true"]) .card,
-      html.${DARK_CLASS} section[id^="timeline03"]:not([data-rorabina-has-bg-image="true"]) .card-wrapper,
-      html.${DARK_CLASS} section[id^="timeline03"]:not([data-rorabina-has-bg-image="true"]) .timeline-panel,
-      html.${DARK_CLASS} section[id^="timeline03"]:not([data-rorabina-has-bg-image="true"]) .item-wrapper,
-      html.${DARK_CLASS} section[id^="article21"]:not([data-rorabina-has-bg-image="true"]),
-      html.${DARK_CLASS} section[id^="article21"]:not([data-rorabina-has-bg-image="true"]) .container,
-      html.${DARK_CLASS} section[id^="article21"]:not([data-rorabina-has-bg-image="true"]) .container-fluid,
-      html.${DARK_CLASS} section[id^="article21"]:not([data-rorabina-has-bg-image="true"]) .card,
-      html.${DARK_CLASS} section[id^="article21"]:not([data-rorabina-has-bg-image="true"]) .card-wrapper,
-      html.${DARK_CLASS} section[id^="article21"]:not([data-rorabina-has-bg-image="true"]) .item-wrapper,
-      html.${DARK_CLASS} section[id^="article21"]:not([data-rorabina-has-bg-image="true"]) .content-wrapper,
-      html.${DARK_CLASS} section[id^="article021"]:not([data-rorabina-has-bg-image="true"]),
-      html.${DARK_CLASS} section[id^="article021"]:not([data-rorabina-has-bg-image="true"]) .container,
-      html.${DARK_CLASS} section[id^="article021"]:not([data-rorabina-has-bg-image="true"]) .container-fluid,
-      html.${DARK_CLASS} section[id^="article021"]:not([data-rorabina-has-bg-image="true"]) .card,
-      html.${DARK_CLASS} section[id^="article021"]:not([data-rorabina-has-bg-image="true"]) .card-wrapper,
-      html.${DARK_CLASS} section[id^="article021"]:not([data-rorabina-has-bg-image="true"]) .item-wrapper,
-      html.${DARK_CLASS} section[id^="article021"]:not([data-rorabina-has-bg-image="true"]) .content-wrapper,
-      html.${DARK_CLASS} section[id^="articles21"]:not([data-rorabina-has-bg-image="true"]),
-      html.${DARK_CLASS} section[id^="articles21"]:not([data-rorabina-has-bg-image="true"]) .container,
-      html.${DARK_CLASS} section[id^="articles21"]:not([data-rorabina-has-bg-image="true"]) .container-fluid,
-      html.${DARK_CLASS} section[id^="articles21"]:not([data-rorabina-has-bg-image="true"]) .card,
-      html.${DARK_CLASS} section[id^="articles21"]:not([data-rorabina-has-bg-image="true"]) .card-wrapper,
-      html.${DARK_CLASS} section[id^="articles21"]:not([data-rorabina-has-bg-image="true"]) .item-wrapper,
-      html.${DARK_CLASS} section[id^="articles21"]:not([data-rorabina-has-bg-image="true"]) .content-wrapper {
+      /* Card surfaces mapped by original color: #edefeb -> #000000, #f7f7f7 -> #0f172a */
+      html.${DARK_CLASS} [${CARD_SURFACE_ATTR}="pure-black"] {
         background-color: #000000 !important;
         background: #000000 !important;
       }
-
-      html.${DARK_CLASS} section[id^="features017"] .card,
-      html.${DARK_CLASS} section[id^="features017"] .card-wrapper,
-      html.${DARK_CLASS} section[id^="features017"] .item-wrapper,
-      html.${DARK_CLASS} section[id^="features017"] .embla__slide > div,
-      html.${DARK_CLASS} section[id^="features017"] .carousel-item > div,
-      html.${DARK_CLASS} section[id^="contacts01"] .card,
-      html.${DARK_CLASS} section[id^="contacts01"] .card-wrapper,
-      html.${DARK_CLASS} section[id^="contacts01"] .item-wrapper,
-      html.${DARK_CLASS} section[id^="contacts01"] .content-wrapper,
-      html.${DARK_CLASS} section[id^="features"]:not([id^="features012"]):not([id^="features12"]):not([id^="features038"]):not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card,
-      html.${DARK_CLASS} section[id^="features"]:not([id^="features012"]):not([id^="features12"]):not([id^="features038"]):not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-wrapper,
-      html.${DARK_CLASS} section[id^="features"]:not([id^="features012"]):not([id^="features12"]):not([id^="features038"]):not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-wrapper,
-      html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card,
-      html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-wrapper,
-      html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-wrapper {
+      html.${DARK_CLASS} [${CARD_SURFACE_ATTR}="slate-dark"] {
         background-color: #0f172a !important;
-        color: #edefeb !important;
+        background: #0f172a !important;
       }
 
-      html.${DARK_CLASS} section[id^="features"]:not([id^="features038"]):not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-text,
-      html.${DARK_CLASS} section[id^="features"]:not([id^="features038"]):not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-text,
-      html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-text,
-      html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .card-price,
-      html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .price-text,
-      html.${DARK_CLASS} section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) .item-text {
-        color: #edefeb !important;
-      }
-
-      html.${DARK_CLASS} section[id^="features030"] ol > li::before,
-      html.${DARK_CLASS} section[id^="features030"] ol > li::marker,
-      html.${DARK_CLASS} section[id^="features30"] ol > li::before,
-      html.${DARK_CLASS} section[id^="features30"] ol > li::marker {
-        color: #edefeb !important;
-        background-color: transparent !important;
-        background: none !important;
-      }
-
-      html.${DARK_CLASS} section[id^="articles21"] li::before,
-      html.${DARK_CLASS} section[id^="articles21"] li::after,
-      html.${DARK_CLASS} section[id^="articles21"] li::marker,
-      html.${DARK_CLASS} section[id^="articles21"] li [class*="mobi"],
-      html.${DARK_CLASS} section[id^="articles21"] li [class*="mbr-iconfont"],
-      html.${DARK_CLASS} section[id^="articles21"] li svg,
-      html.${DARK_CLASS} section[id^="article21"] li::before,
-      html.${DARK_CLASS} section[id^="article21"] li::after,
-      html.${DARK_CLASS} section[id^="article21"] li::marker,
-      html.${DARK_CLASS} section[id^="article21"] li [class*="mobi"],
-      html.${DARK_CLASS} section[id^="article21"] li [class*="mbr-iconfont"],
-      html.${DARK_CLASS} section[id^="article21"] li svg,
-      html.${DARK_CLASS} section[id^="article021"] li::before,
-      html.${DARK_CLASS} section[id^="article021"] li::after,
-      html.${DARK_CLASS} section[id^="article021"] li::marker,
-      html.${DARK_CLASS} section[id^="article021"] li [class*="mobi"],
-      html.${DARK_CLASS} section[id^="article021"] li [class*="mbr-iconfont"],
-      html.${DARK_CLASS} section[id^="article021"] li svg {
-        color: #000000 !important;
-        background-color: #000000 !important;
-        border-color: #000000 !important;
-        fill: #000000 !important;
-      }
+      ${header15BtnCss}
     `;
 
     if (!existing) {
@@ -387,6 +368,7 @@
     resyncTimer = requestAnimationFrame(() => {
       resyncTimer = null;
       markSectionsAndIgnoredBlocks();
+      injectDarkModeStyles();
     });
   }
 
