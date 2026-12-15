@@ -4,6 +4,7 @@
   const TOP_BAR_ID = 'split-top-nav-bar';
   const BOTTOM_BAR_ID = 'split-bottom-nav-bar';
   const TIGHT_WIDTH_MAX = 340;
+  const NARROW_POPOVER_MAX = 640;
   const SHORT_HEIGHT_MAX = 520;
 
   const style = document.createElement('style');
@@ -112,6 +113,12 @@
     .split-tight-more-item .split-item-icon{display:inline-flex !important;align-items:center !important;justify-content:center !important;align-self:center !important;width:18px !important;height:18px !important;line-height:1 !important;flex-shrink:0 !important;}
     .split-tight-more-item .split-item-icon,.split-tight-more-item .split-item-icon *{position:static !important;top:auto !important;bottom:auto !important;margin:0 !important;font-size:16px !important;line-height:1 !important;vertical-align:middle !important;}
     .split-tight-item-label{display:inline-flex !important;align-items:center !important;align-self:center !important;line-height:1.25 !important;}
+    @media (max-width:640px){
+      .split-more-dropdown,.split-item-popover,.rorabina-glass-popover,#split-dark-mode-dropdown,#pwa-cache-status{
+        position:fixed !important;left:50% !important;right:auto !important;transform:translateX(-50%) !important;
+        width:max-content !important;min-width:190px !important;max-width:calc(100vw - 24px) !important;
+      }
+    }
     @media (max-width:340px){
       .split-download-dropdown,.split-more-dropdown,.split-item-popover,.rorabina-glass-popover,#split-dark-mode-dropdown,#pwa-cache-status{
         position:fixed !important;left:50% !important;right:auto !important;transform:translateX(-50%) !important;
@@ -141,6 +148,11 @@
   function isTightViewport() {
     const vw = document.documentElement.clientWidth || window.innerWidth;
     return vw <= TIGHT_WIDTH_MAX;
+  }
+
+  function isNarrowPopoverViewport() {
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    return vw <= NARROW_POPOVER_MAX;
   }
 
   function closeAppearancePopovers() {
@@ -360,6 +372,14 @@
       dropdownEl.style.setProperty('width', 'auto', 'important');
       dropdownEl.style.setProperty('min-width', '0', 'important');
       dropdownEl.style.setProperty('max-width', 'calc(100vw - 24px)', 'important');
+    } else if (isNarrowPopoverViewport()) {
+      dropdownEl.style.setProperty('position', 'fixed', 'important');
+      dropdownEl.style.setProperty('left', '50%', 'important');
+      dropdownEl.style.setProperty('right', 'auto', 'important');
+      dropdownEl.style.setProperty('transform', 'translateX(-50%)', 'important');
+      dropdownEl.style.setProperty('width', 'max-content', 'important');
+      dropdownEl.style.setProperty('min-width', '190px', 'important');
+      dropdownEl.style.setProperty('max-width', 'calc(100vw - 24px)', 'important');
     } else {
       dropdownEl.style.removeProperty('position');
       dropdownEl.style.removeProperty('width');
@@ -396,7 +416,7 @@
     const vh = window.innerHeight || document.documentElement.clientHeight;
     const bottomTop = bottomBar ? bottomBar.getBoundingClientRect().top : wrapperEl.getBoundingClientRect().top;
     const offsetPx =
-      isTightViewport()
+      isNarrowPopoverViewport()
         ? Math.max(16, Math.round((vh - bottomTop) / zoom) + 10)
         : Math.max(10, Math.round((wrapperEl.getBoundingClientRect().bottom - bottomTop) / zoom) + 10);
     setPopoverPlacement(dropdownEl, { bottom: offsetPx });
@@ -406,7 +426,9 @@
     topBarId: TOP_BAR_ID,
     bottomBarId: BOTTOM_BAR_ID,
     tightWidthMax: TIGHT_WIDTH_MAX,
+    narrowPopoverMax: NARROW_POPOVER_MAX,
     isTightViewport,
+    isNarrowPopoverViewport,
     isShortViewport,
     syncTightLayout,
     closeAppearancePopovers,
