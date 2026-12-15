@@ -107,29 +107,22 @@
     const helpers = getHelpers();
     popoverEl.innerHTML = '';
     const subLinks = Array.isArray(item.subLinks) ? item.subLinks : [];
-    if (subLinks.length > 0) {
-      subLinks.forEach((sub) => {
-        const link = document.createElement('a');
-        link.href = sub.href;
-        link.textContent = sub.text;
-        helpers.copyTypography(sub.sourceEl, link, sampleDropItem || sampleLink);
-        link.addEventListener('click', () => {
-          wrapperEl.classList.remove('is-open');
-          triggerBtn.setAttribute('aria-expanded', 'false');
-        });
-        popoverEl.appendChild(link);
-      });
-    } else if (item.href && item.href !== '#') {
+    const entries =
+      subLinks.length > 0
+        ? subLinks
+        : [{ text: item.text || 'Open', href: item.href || '#', sourceEl: item.sourceEl }];
+
+    entries.forEach((entry) => {
       const link = document.createElement('a');
-      link.href = item.href;
-      link.textContent = item.text;
-      helpers.copyTypography(item.sourceEl, link, sampleDropItem || sampleLink);
+      link.href = entry.href || item.href || '#';
+      link.textContent = entry.text || item.text || 'Open';
+      helpers.copyTypography(entry.sourceEl, link, sampleDropItem || sampleLink);
       link.addEventListener('click', () => {
         wrapperEl.classList.remove('is-open');
         triggerBtn.setAttribute('aria-expanded', 'false');
       });
       popoverEl.appendChild(link);
-    }
+    });
   }
 
   function populateMoreDropdown(moreDropdown, moreWrapper, moreBtn, bottomItems, moreItems, sampleLink, sampleDropItem) {
@@ -501,12 +494,14 @@
     if (!document.documentElement.dataset.splitNavDocBound) {
       document.documentElement.dataset.splitNavDocBound = 'true';
       document.addEventListener('click', (e) => {
-        document.querySelectorAll(`#${BOTTOM_BAR_ID} .split-more-wrapper.is-open, #${BOTTOM_BAR_ID} .split-item-popover-wrapper.is-open`).forEach((w) => {
-          if (!w.contains(e.target)) {
-            w.classList.remove('is-open');
-            w.querySelector('[aria-expanded]')?.setAttribute('aria-expanded', 'false');
-          }
-        });
+        document
+          .querySelectorAll(`#${BOTTOM_BAR_ID} .split-more-wrapper.is-open, #${BOTTOM_BAR_ID} .split-item-popover-wrapper.is-open`)
+          .forEach((w) => {
+            if (!w.contains(e.target)) {
+              w.classList.remove('is-open');
+              w.querySelector('[aria-expanded]')?.setAttribute('aria-expanded', 'false');
+            }
+          });
         const dw = document.getElementById('split-download-wrapper');
         const db = document.getElementById('split-download-toggle-btn');
         if (dw && !dw.contains(e.target)) {
