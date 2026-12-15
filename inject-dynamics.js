@@ -1,21 +1,34 @@
 const fs = require('fs');
-const path = require('path');
+
+function orderSettingScripts(scripts) {
+  const priorityOrder = [
+    'settings/split-nav-menus-setting.js',
+    'settings/split-nav-builder-setting.js'
+  ];
+  const prioritySet = new Set(priorityOrder);
+
+  const sorted = [...scripts].sort((a, b) => a.localeCompare(b));
+  const remaining = sorted.filter((script) => !prioritySet.has(script));
+  const orderedPriority = priorityOrder.filter((script) => scripts.includes(script));
+
+  return [...remaining, ...orderedPriority];
+}
 
 module.exports = function injectDynamics() {
   const rootFiles = fs.readdirSync('./');
-  const htmlFiles = rootFiles.filter(file => file.endsWith('.html'));
+  const htmlFiles = rootFiles.filter((file) => file.endsWith('.html'));
 
   // Auto-discover standalone web setting modules (*-setting.js) in root and settings/
-  const rootSettingScripts = rootFiles.filter(file => file.endsWith('-setting.js')).sort();
+  const rootSettingScripts = rootFiles.filter((file) => file.endsWith('-setting.js')).sort();
   const settingsDir = './settings';
   const folderSettingScripts = fs.existsSync(settingsDir)
     ? fs
         .readdirSync(settingsDir)
-        .filter(file => file.endsWith('-setting.js'))
+        .filter((file) => file.endsWith('-setting.js'))
         .sort()
-        .map(file => `settings/${file}`)
+        .map((file) => `settings/${file}`)
     : [];
-  const settingScripts = [...rootSettingScripts, ...folderSettingScripts];
+  const settingScripts = orderSettingScripts([...rootSettingScripts, ...folderSettingScripts]);
 
   const now = new Date();
   const buildTimeString =
@@ -26,7 +39,7 @@ module.exports = function injectDynamics() {
       hour12: true
     }) + ' PST';
 
-  htmlFiles.forEach(file => {
+  htmlFiles.forEach((file) => {
     let content = fs.readFileSync(file, 'utf8');
 
     // Clean up legacy animated-header.js, old root *-setting.js, PWA tags, and previous anti-FOUC tags
@@ -67,7 +80,7 @@ module.exports = function injectDynamics() {
     content = content.replace(/<\/body>/i, pwaScripts);
 
     // 3. Auto-inject all standalone *-setting.js modules into every HTML page
-    settingScripts.forEach(scriptFile => {
+    settingScripts.forEach((scriptFile) => {
       if (!content.includes(`src="${scriptFile}"`)) {
         content = content.replace(/<\/body>/i, `  <script src="${scriptFile}"></script>\n</body>`);
       }
