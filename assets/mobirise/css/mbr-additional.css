@@ -566,17 +566,12 @@ a.text-black.active {
   color: #000000 !important;
 }
 a[class*="text-"]:not(.nav-link):not(.dropdown-item):not([role]):not(.navbar-caption) {
+  transition: 0.2s;
   position: relative;
-  background-image: transparent;
+  background-image: linear-gradient(currentColor 50%, currentColor 50%);
   background-size: 10000px 2px;
   background-repeat: no-repeat;
-  background-position: 0px 1.2em;
-  background-position: -10000px 1.2em;
-}
-a[class*="text-"]:not(.nav-link):not(.dropdown-item):not([role]):not(.navbar-caption):hover {
-  transition: background-position 2s ease-in-out;
-  background-image: linear-gradient(currentColor 50%, currentColor 50%);
-  background-position: 0px 1.2em;
+  background-position: 0 1.2em;
 }
 .nav-tabs .nav-link.active {
   color: #086784;
@@ -2657,20 +2652,20 @@ a {
 }
 .cid-vuRdCqUcWk .mbr-section-title {
   color: #232323;
-  text-align: center;
+  text-align: justify;
 }
 .cid-vuRdCqUcWk .mbr-number {
   color: #232323;
-  text-align: center;
+  text-align: justify;
 }
 .cid-vuRdCqUcWk .mbr-text,
 .cid-vuRdCqUcWk .mbr-section-btn {
-  text-align: center;
+  text-align: justify;
   color: #232323;
 }
 .cid-vuRdCqUcWk .card-text,
 .cid-vuRdCqUcWk .item .mbr-section-btn {
-  text-align: center;
+  text-align: justify;
   color: #232323;
 }
 .cid-vuRdCqUcWk .mbr-section-btn {
@@ -2789,19 +2784,19 @@ a {
 }
 .cid-vuR8Zwtlas .mbr-section-title {
   color: #232323;
-  text-align: center;
+  text-align: justify;
 }
 .cid-vuR8Zwtlas .mbr-section-subtitle {
   color: #232323;
-  text-align: center;
+  text-align: justify;
 }
 .cid-vuR8Zwtlas .card-title {
   color: #232323;
-  text-align: center;
+  text-align: justify;
 }
 .cid-vuR8Zwtlas .mbr-text {
   color: #232323;
-  text-align: center;
+  text-align: justify;
 }
 .cid-vDK7QKYOe0 {
   z-index: 1000;
