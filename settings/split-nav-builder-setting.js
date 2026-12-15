@@ -1,4 +1,4 @@
-// Standalone Web Setting: Split Navbar DOM Construction, Controls & Viewport Sync
+// Standalone Web Setting: Split Navbar DOM Construction & Popover Controls
 (function applySplitNavBuilderSetting() {
   const TOP_BAR_ID = 'split-top-nav-bar';
   const BOTTOM_BAR_ID = 'split-bottom-nav-bar';
@@ -28,19 +28,118 @@
     document
       .querySelectorAll(`#${BOTTOM_BAR_ID} .split-more-wrapper.is-open, #${BOTTOM_BAR_ID} .split-item-popover-wrapper.is-open`)
       .forEach((w) => {
-        if (exceptWrapper && w === exceptWrapper) return;
+        if (w === exceptWrapper) return;
         w.classList.remove('is-open');
         w.querySelector('[aria-expanded]')?.setAttribute('aria-expanded', 'false');
       });
   }
 
-  function repositionOpenBottomPopovers(positionFn) {
-    document
-      .querySelectorAll(`#${BOTTOM_BAR_ID} .split-more-wrapper.is-open, #${BOTTOM_BAR_ID} .split-item-popover-wrapper.is-open`)
-      .forEach((w) => {
-        const pop = w.querySelector('.split-more-dropdown, .split-item-popover');
-        if (pop) positionFn(w, pop);
-      });
+  function closeTopPopovers(closeAppearancePopovers) {
+    const dw = document.getElementById('split-download-wrapper');
+    const db = document.getElementById('split-download-toggle-btn');
+    dw?.classList.remove('is-open');
+    db?.setAttribute('aria-expanded', 'false');
+    closeAppearancePopovers();
+  }
+
+  function createTriggerEl(tagName, id, ariaLabel, title, sourceEl, sampleLink, innerHtml) {
+    const { copyTypography } = getHelpers();
+    const el = document.createElement(tagName);
+    if (id) el.id = id;
+    el.className = 'split-nav-item';
+    if (tagName === 'button') {
+      el.type = 'button';
+      el.setAttribute('aria-expanded', 'false');
+    }
+    if (ariaLabel) el.setAttribute('aria-label', ariaLabel);
+    if (title) el.setAttribute('title', title);
+    copyTypography(sourceEl, el, sampleLink);
+    el.innerHTML = innerHtml;
+    return el;
+  }
+
+  function parseSourceNav(nav, helpers) {
+    const { normalizeLabelText, cleanText, isDedicatedBottomDropdown, getFallbackSubLinks, extractIcon } = helpers;
+    const result = { mobileApp: null, offlineTrigger: null, darkModeItem: null, bottomItems: [], moreItems: [] };
+
+    nav.querySelectorAll('.navbar-nav > .nav-item, .navbar-nav > li').forEach((li) => {
+      const dropLinks = Array.from(li.querySelectorAll('.dropdown-menu a, .dropdown-item'));
+      const mainLink = li.querySelector(':scope > a.nav-link, :scope > a, :scope > button');
+      const label = cleanText(mainLink || li).toLowerCase();
+      const mainHref = (mainLink && mainLink.getAttribute('href')) || '#';
+
+      if (isDedicatedBottomDropdown(label, mainHref)) {
+        const subLinks = dropLinks
+          .map((a) => {
+            const href = a.getAttribute('href');
+            const text = normalizeLabelText(cleanText(a), href);
+            return text && href ? { text, href, sourceEl: a } : null;
+          })
+          .filter(Boolean);
+        result.bottomItems.push({
+          text: normalizeLabelText(cleanText(mainLink || li), mainHref),
+          href: mainHref,
+          iconHtml: extractIcon(mainLink || li),
+          sourceEl: mainLink || li,
+          subLinks: subLinks.length > 0 ? subLinks : getFallbackSubLinks(label, mainHref, mainLink || li)
+        });
+        return;
+      }
+
+      if (dropLinks.length > 0 || label.includes('more')) {
+        dropLinks.forEach((a) => {
+          const href = a.getAttribute('href');
+          const text = normalizeLabelText(cleanText(a), href);
+          if (text && href) result.moreItems.push({ text, href, sourceEl: a });
+        });
+        return;
+      }
+
+      if (!mainLink) return;
+      const item = {
+        text: normalizeLabelText(cleanText(mainLink), mainHref),
+        href: mainHref,
+        iconHtml: extractIcon(mainLink),
+        sourceEl: mainLink,
+        subLinks: []
+      };
+
+      if (label.includes('mobile app')) result.mobileApp = item;
+      else if (label === 'save' || label.includes('save offline') || label.includes('offline')) {
+        result.offlineTrigger = { ...item, text: item.text || 'Save' };
+      } else if (label.includes('dark mode') || label.includes('appearance')) result.darkModeItem = item;
+      else result.bottomItems.push(item);
+    });
+
+    return result;
+  }
+
+  function bindDocumentOutsideClick(closeAppearancePopovers) {
+    if (document.documentElement.dataset.splitNavDocBound) return;
+    document.documentElement.dataset.splitNavDocBound = 'true';
+    document.addEventListener('click', (e) => {
+      document
+        .querySelectorAll(`#${BOTTOM_BAR_ID} .split-more-wrapper.is-open, #${BOTTOM_BAR_ID} .split-item-popover-wrapper.is-open`)
+        .forEach((w) => {
+          if (!w.contains(e.target)) {
+            w.classList.remove('is-open');
+            w.querySelector('[aria-expanded]')?.setAttribute('aria-expanded', 'false');
+          }
+        });
+      const dw = document.getElementById('split-download-wrapper');
+      if (dw && !dw.contains(e.target)) {
+        dw.classList.remove('is-open');
+        document.getElementById('split-download-toggle-btn')?.setAttribute('aria-expanded', 'false');
+      }
+      const darkBtnEl = document.getElementById('split-dark-mode-btn');
+      const clickedAppearance = Array.from(
+        document.querySelectorAll('#split-dark-mode-dropdown, .rorabina-glass-popover')
+      ).some((pop) => pop.contains(e.target));
+      if (darkBtnEl && !darkBtnEl.contains(e.target) && !clickedAppearance) {
+        closeAppearancePopovers();
+        darkBtnEl.setAttribute('aria-expanded', 'false');
+      }
+    });
   }
 
   function styleNavbarPill() {
@@ -52,11 +151,7 @@
       syncAllNavTypography,
       positionDropdownBelowTopBar,
       positionDropdownAboveBottomBar,
-      extractIcon,
-      normalizeLabelText,
-      cleanText,
       isDedicatedBottomDropdown,
-      getFallbackSubLinks,
       renderFallbackChoice,
       populateItemPopover,
       populateMoreDropdown
@@ -82,65 +177,7 @@
     const brandTextSource = (brandEl && brandEl.querySelector('span, a')) || sampleLink || brandEl;
     const sampleDropItem = nav.querySelector('.dropdown-menu .dropdown-item, .dropdown-menu a') || sampleLink;
 
-    let mobileApp = null;
-    let offlineTrigger = null;
-    let darkModeItem = null;
-    const bottomItems = [];
-    const moreItems = [];
-
-    nav.querySelectorAll('.navbar-nav > .nav-item, .navbar-nav > li').forEach((li) => {
-      const dropLinks = Array.from(li.querySelectorAll('.dropdown-menu a, .dropdown-item'));
-      const mainLink = li.querySelector(':scope > a.nav-link, :scope > a, :scope > button');
-      const label = cleanText(mainLink || li).toLowerCase();
-      const mainHref = (mainLink && mainLink.getAttribute('href')) || '#';
-
-      if (isDedicatedBottomDropdown(label, mainHref)) {
-        const parsedSubLinks = dropLinks
-          .map((a) => {
-            const href = a.getAttribute('href');
-            const text = normalizeLabelText(cleanText(a), href);
-            return text && href ? { text, href, sourceEl: a } : null;
-          })
-          .filter(Boolean);
-        const finalSubLinks = parsedSubLinks.length > 0 ? parsedSubLinks : getFallbackSubLinks(label, mainHref, mainLink || li);
-        bottomItems.push({
-          text: normalizeLabelText(cleanText(mainLink || li), mainHref),
-          href: mainHref,
-          iconHtml: extractIcon(mainLink || li),
-          sourceEl: mainLink || li,
-          subLinks: finalSubLinks
-        });
-        return;
-      }
-
-      if (dropLinks.length > 0 || label.includes('more')) {
-        dropLinks.forEach((a) => {
-          const href = a.getAttribute('href');
-          const text = normalizeLabelText(cleanText(a), href);
-          if (text && href) moreItems.push({ text, href, sourceEl: a });
-        });
-        return;
-      }
-
-      if (!mainLink) return;
-      const item = {
-        text: normalizeLabelText(cleanText(mainLink), mainHref),
-        href: mainHref,
-        iconHtml: extractIcon(mainLink),
-        sourceEl: mainLink,
-        subLinks: []
-      };
-
-      if (label.includes('mobile app')) {
-        mobileApp = item;
-      } else if (label === 'save' || label.includes('save offline') || label.includes('offline')) {
-        offlineTrigger = { ...item, text: item.text || 'Save' };
-      } else if (label.includes('dark mode') || label.includes('appearance')) {
-        darkModeItem = item;
-      } else {
-        bottomItems.push(item);
-      }
-    });
+    const { mobileApp, offlineTrigger, darkModeItem, bottomItems, moreItems } = parseSourceNav(nav, helpers);
 
     const topBar = document.createElement('nav');
     topBar.id = TOP_BAR_ID;
@@ -150,14 +187,12 @@
     brandGroup.className = 'split-brand-group';
     brandGroup.href = brandHref;
     copyTypography(brandTextSource, brandGroup, sampleLink);
-
-    if (brandImg && brandImg.getAttribute('src')) {
+    if (brandImg?.getAttribute('src')) {
       const imgClone = document.createElement('img');
       imgClone.src = brandImg.getAttribute('src');
       imgClone.alt = brandName;
       brandGroup.appendChild(imgClone);
     }
-
     const brandLabel = document.createElement('span');
     brandLabel.className = 'split-brand-text';
     brandLabel.textContent = brandName;
@@ -170,11 +205,8 @@
     topRight.className = 'split-top-right';
 
     if (mobileApp) {
-      const appBtn = document.createElement('a');
-      appBtn.className = 'split-nav-item';
+      const appBtn = createTriggerEl('a', '', '', '', mobileApp.sourceEl, sampleLink, `<span class="split-item-text">${mobileApp.text}</span>`);
       appBtn.href = mobileApp.href;
-      copyTypography(mobileApp.sourceEl, appBtn, sampleLink);
-      appBtn.innerHTML = `<span class="split-item-text">${mobileApp.text}</span>`;
       topRight.appendChild(appBtn);
     }
 
@@ -182,18 +214,16 @@
     downloadWrapper.className = 'split-download-wrapper';
     downloadWrapper.id = 'split-download-wrapper';
 
-    const downloadBtn = document.createElement('button');
-    downloadBtn.type = 'button';
-    downloadBtn.id = 'split-download-toggle-btn';
-    downloadBtn.className = 'split-nav-item';
     const saveLabel = offlineTrigger?.text || 'Save';
-    downloadBtn.setAttribute('aria-label', saveLabel);
-    downloadBtn.setAttribute('title', saveLabel);
-    downloadBtn.setAttribute('aria-expanded', 'false');
-    copyTypography(offlineTrigger?.sourceEl || sampleLink, downloadBtn, sampleLink);
-    downloadBtn.innerHTML =
-      `${offlineTrigger?.iconHtml || '<span class="split-item-icon">⬇</span>'}` +
-      `<span class="split-update-badge" aria-hidden="true">1</span>`;
+    const downloadBtn = createTriggerEl(
+      'button',
+      'split-download-toggle-btn',
+      saveLabel,
+      saveLabel,
+      offlineTrigger?.sourceEl || sampleLink,
+      sampleLink,
+      `${offlineTrigger?.iconHtml || '<span class="split-item-icon">⬇</span>'}<span class="split-update-badge" aria-hidden="true">1</span>`
+    );
 
     const downloadDropdown = document.createElement('div');
     downloadDropdown.id = 'split-download-dropdown';
@@ -221,27 +251,23 @@
     topRight.appendChild(downloadWrapper);
 
     if (darkModeItem) {
-      const darkBtn = document.createElement(darkModeItem.sourceEl?.tagName === 'BUTTON' ? 'button' : 'a');
-      darkBtn.id = 'split-dark-mode-btn';
-      darkBtn.className = 'split-nav-item';
-      if (darkBtn.tagName === 'BUTTON') {
-        darkBtn.type = 'button';
-      } else {
-        darkBtn.href = darkModeItem.href;
-      }
       const darkLabel = darkModeItem.text || 'Appearance';
-      darkBtn.setAttribute('aria-label', darkLabel);
-      darkBtn.setAttribute('title', darkLabel);
-      darkBtn.setAttribute('aria-expanded', 'false');
-      copyTypography(darkModeItem.sourceEl, darkBtn, sampleLink);
-      darkBtn.innerHTML = darkModeItem.iconHtml || '<span class="split-item-icon">◐</span>';
+      const darkBtn = createTriggerEl(
+        darkModeItem.sourceEl?.tagName === 'BUTTON' ? 'button' : 'a',
+        'split-dark-mode-btn',
+        darkLabel,
+        darkLabel,
+        darkModeItem.sourceEl,
+        sampleLink,
+        darkModeItem.iconHtml || '<span class="split-item-icon">◐</span>'
+      );
+      if (darkBtn.tagName === 'A') darkBtn.href = darkModeItem.href;
       darkBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
         downloadWrapper.classList.remove('is-open');
         downloadBtn.setAttribute('aria-expanded', 'false');
         closeOtherBottomPopovers(null);
-
         if (typeof window.rorabinaAppearancePopover?.toggle === 'function') {
           window.rorabinaAppearancePopover.toggle();
           return;
@@ -269,73 +295,55 @@
     bottomRow.className = 'split-bottom-nav';
 
     bottomItems.forEach((item) => {
-      const itemLower = (item.text || '').toLowerCase();
       const hasSubLinks =
         (Array.isArray(item.subLinks) && item.subLinks.length > 0) ||
-        isDedicatedBottomDropdown(itemLower, item.href);
+        isDedicatedBottomDropdown((item.text || '').toLowerCase(), item.href);
 
-      if (hasSubLinks) {
-        const itemWrapper = document.createElement('div');
-        itemWrapper.className = 'split-item-popover-wrapper';
-
-        const triggerBtn = document.createElement('button');
-        triggerBtn.type = 'button';
-        triggerBtn.className = 'split-nav-item';
-        triggerBtn.setAttribute('aria-label', item.text);
-        triggerBtn.setAttribute('title', item.text);
-        triggerBtn.setAttribute('aria-expanded', 'false');
-        copyTypography(item.sourceEl, triggerBtn, sampleLink);
-        triggerBtn.innerHTML = `${item.iconHtml}<span class="split-item-text">${item.text}</span>`;
-
-        const itemPopover = document.createElement('div');
-        itemPopover.className = 'split-item-popover';
-        populateItemPopover(itemPopover, itemWrapper, triggerBtn, item, sampleLink, sampleDropItem);
-
-        triggerBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          downloadWrapper.classList.remove('is-open');
-          downloadBtn.setAttribute('aria-expanded', 'false');
-          closeAppearancePopovers();
-          closeOtherBottomPopovers(itemWrapper);
-
-          const isOpen = itemWrapper.classList.toggle('is-open');
-          triggerBtn.setAttribute('aria-expanded', String(isOpen));
-          if (isOpen) {
-            populateItemPopover(itemPopover, itemWrapper, triggerBtn, item, sampleLink, sampleDropItem);
-            positionDropdownAboveBottomBar(itemWrapper, itemPopover);
-          }
-        });
-
-        itemWrapper.appendChild(triggerBtn);
-        itemWrapper.appendChild(itemPopover);
-        bottomRow.appendChild(itemWrapper);
-      } else {
-        const link = document.createElement('a');
-        link.className = 'split-nav-item';
+      if (!hasSubLinks) {
+        const link = createTriggerEl('a', '', item.text, item.text, item.sourceEl, sampleLink, `${item.iconHtml}<span class="split-item-text">${item.text}</span>`);
         link.href = item.href;
-        link.setAttribute('aria-label', item.text);
-        link.setAttribute('title', item.text);
-        copyTypography(item.sourceEl, link, sampleLink);
-        link.innerHTML = `${item.iconHtml}<span class="split-item-text">${item.text}</span>`;
         bottomRow.appendChild(link);
+        return;
       }
+
+      const itemWrapper = document.createElement('div');
+      itemWrapper.className = 'split-item-popover-wrapper';
+      const triggerBtn = createTriggerEl('button', '', item.text, item.text, item.sourceEl, sampleLink, `${item.iconHtml}<span class="split-item-text">${item.text}</span>`);
+      const itemPopover = document.createElement('div');
+      itemPopover.className = 'split-item-popover';
+      populateItemPopover(itemPopover, itemWrapper, triggerBtn, item, sampleLink, sampleDropItem);
+
+      triggerBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeTopPopovers(closeAppearancePopovers);
+        closeOtherBottomPopovers(itemWrapper);
+        const isOpen = itemWrapper.classList.toggle('is-open');
+        triggerBtn.setAttribute('aria-expanded', String(isOpen));
+        if (isOpen) {
+          populateItemPopover(itemPopover, itemWrapper, triggerBtn, item, sampleLink, sampleDropItem);
+          positionDropdownAboveBottomBar(itemWrapper, itemPopover);
+        }
+      });
+
+      itemWrapper.appendChild(triggerBtn);
+      itemWrapper.appendChild(itemPopover);
+      bottomRow.appendChild(itemWrapper);
     });
 
     const moreWrapper = document.createElement('div');
     moreWrapper.className = 'split-more-wrapper';
     moreWrapper.id = 'split-more-wrapper';
 
-    const moreBtn = document.createElement('button');
-    moreBtn.type = 'button';
-    moreBtn.className = 'split-nav-item';
-    moreBtn.setAttribute('aria-label', 'More menu');
-    moreBtn.setAttribute('title', 'More');
-    moreBtn.setAttribute('aria-expanded', 'false');
-    copyTypography(sampleLink, moreBtn, brandTextSource);
-    moreBtn.innerHTML =
-      `<span class="split-mobirise-burger" aria-hidden="true"><span></span><span></span><span></span></span>` +
-      `<span class="split-item-text">More</span>`;
+    const moreBtn = createTriggerEl(
+      'button',
+      '',
+      'More menu',
+      'More',
+      sampleLink,
+      brandTextSource,
+      '<span class="split-mobirise-burger" aria-hidden="true"><span></span><span></span><span></span></span><span class="split-item-text">More</span>'
+    );
 
     const moreDropdown = document.createElement('div');
     moreDropdown.className = 'split-more-dropdown';
@@ -344,11 +352,8 @@
     moreBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      downloadWrapper.classList.remove('is-open');
-      downloadBtn.setAttribute('aria-expanded', 'false');
-      closeAppearancePopovers();
+      closeTopPopovers(closeAppearancePopovers);
       closeOtherBottomPopovers(moreWrapper);
-
       const isOpen = moreWrapper.classList.toggle('is-open');
       moreBtn.setAttribute('aria-expanded', String(isOpen));
       if (isOpen) {
@@ -357,33 +362,7 @@
       }
     });
 
-    if (!document.documentElement.dataset.splitNavDocBound) {
-      document.documentElement.dataset.splitNavDocBound = 'true';
-      document.addEventListener('click', (e) => {
-        document
-          .querySelectorAll(`#${BOTTOM_BAR_ID} .split-more-wrapper.is-open, #${BOTTOM_BAR_ID} .split-item-popover-wrapper.is-open`)
-          .forEach((w) => {
-            if (!w.contains(e.target)) {
-              w.classList.remove('is-open');
-              w.querySelector('[aria-expanded]')?.setAttribute('aria-expanded', 'false');
-            }
-          });
-        const dw = document.getElementById('split-download-wrapper');
-        const db = document.getElementById('split-download-toggle-btn');
-        if (dw && !dw.contains(e.target)) {
-          dw.classList.remove('is-open');
-          db?.setAttribute('aria-expanded', 'false');
-        }
-        const darkBtnEl = document.getElementById('split-dark-mode-btn');
-        const clickedAppearancePop = Array.from(
-          document.querySelectorAll('#split-dark-mode-dropdown, .rorabina-glass-popover')
-        ).some((pop) => pop.contains(e.target));
-        if (darkBtnEl && !darkBtnEl.contains(e.target) && !clickedAppearancePop) {
-          closeAppearancePopovers();
-          darkBtnEl.setAttribute('aria-expanded', 'false');
-        }
-      });
-    }
+    bindDocumentOutsideClick(closeAppearancePopovers);
 
     moreWrapper.appendChild(moreBtn);
     moreWrapper.appendChild(moreDropdown);
@@ -403,46 +382,9 @@
     return true;
   }
 
-  function tryBuildSplitNav(retries = 25) {
-    if (!styleNavbarPill() && retries > 0) {
-      setTimeout(() => tryBuildSplitNav(retries - 1), 100);
-    }
-  }
-
-  function resyncNavOnViewportChange() {
-    const { syncAllNavTypography, positionDropdownAboveBottomBar } = getHelpers();
-    tryBuildSplitNav();
-    syncAllNavTypography();
-    window.positionSplitDownloadDropdown?.();
-    repositionOpenBottomPopovers(positionDropdownAboveBottomBar);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', resyncNavOnViewportChange);
-  } else {
-    resyncNavOnViewportChange();
-  }
-
-  window.addEventListener('load', () => {
-    resyncNavOnViewportChange();
-    setTimeout(() => getHelpers().syncAllNavTypography(), 180);
-  });
-
-  window.addEventListener('resize', () => {
-    resyncNavOnViewportChange();
-    setTimeout(() => getHelpers().syncAllNavTypography(), 120);
-  });
-
-  window.addEventListener('orientationchange', () => {
-    resyncNavOnViewportChange();
-    setTimeout(() => {
-      window.splitNavSizeSync?.();
-      resyncNavOnViewportChange();
-    }, 180);
-  });
-
-  window.addEventListener('pageshow', () => {
-    getHelpers().syncAllNavTypography();
-    window.positionSplitDownloadDropdown?.();
-  });
+  window.rorabinaSplitNavBuilder = {
+    topBarId: TOP_BAR_ID,
+    bottomBarId: BOTTOM_BAR_ID,
+    styleNavbarPill
+  };
 })();
