@@ -115,7 +115,8 @@
     .split-tight-item-label{display:inline-flex !important;align-items:center !important;align-self:center !important;line-height:1.25 !important;}
     @media (max-width:640px){
       .split-more-dropdown,.split-item-popover{
-        left:50% !important;right:auto !important;transform:translateX(-50%) !important;
+        position:fixed !important;left:50% !important;right:auto !important;transform:translateX(-50%) !important;
+        max-width:calc(100vw - 24px) !important;
       }
     }
     @media (max-width:340px){
@@ -391,12 +392,12 @@
         dropdownEl.style.setProperty('min-width', '0', 'important');
         dropdownEl.style.setProperty('max-width', 'calc(100vw - 24px)', 'important');
       } else if (isBottomPopover && isNarrowPopoverViewport()) {
-        dropdownEl.style.removeProperty('position');
-        dropdownEl.style.removeProperty('width');
-        dropdownEl.style.removeProperty('min-width');
+        dropdownEl.style.setProperty('position', 'fixed', 'important');
         dropdownEl.style.setProperty('left', '50%', 'important');
         dropdownEl.style.setProperty('right', 'auto', 'important');
         dropdownEl.style.setProperty('transform', 'translateX(-50%)', 'important');
+        dropdownEl.style.removeProperty('width');
+        dropdownEl.style.removeProperty('min-width');
         dropdownEl.style.setProperty('max-width', 'calc(100vw - 24px)', 'important');
       } else {
         dropdownEl.style.removeProperty('position');
