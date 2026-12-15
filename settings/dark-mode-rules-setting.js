@@ -190,6 +190,7 @@
         color: #edefeb !important;
       }
 
+      /* Hyperlinks match dark-mode body text (#edefeb) with clean hover/focus states */
       html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn)${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn) *${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} section.display-7 a:hover,
@@ -198,7 +199,7 @@
       html.${DARK_CLASS} section.display-7 a:active *,
       html.${DARK_CLASS} section.display-7 a:focus,
       html.${DARK_CLASS} section.display-7 a:focus * {
-        color: #ffa600 !important;
+        color: #edefeb !important;
         text-decoration: none !important;
         text-decoration-line: none !important;
         text-decoration-skip-ink: none !important;
