@@ -114,6 +114,14 @@
     return [];
   }
 
+  function alignBottomPopover(wrapperEl, popoverEl, helpers) {
+    if (!wrapperEl || !popoverEl) return;
+    helpers.positionDropdownAboveBottomBar(wrapperEl, popoverEl);
+    requestAnimationFrame(() => {
+      helpers.positionDropdownAboveBottomBar(wrapperEl, popoverEl);
+    });
+  }
+
   function renderFallbackChoice(dropdownEl) {
     if (!dropdownEl) return;
     if (localStorage.getItem('pwa_fully_cached') === 'true') {
@@ -484,7 +492,7 @@
           triggerBtn.setAttribute('aria-expanded', String(isOpen));
           if (isOpen) {
             populateItemPopover(itemPopover, itemWrapper, triggerBtn, item, sampleLink, sampleDropItem);
-            positionDropdownAboveBottomBar(itemWrapper, itemPopover);
+            alignBottomPopover(itemWrapper, itemPopover, getHelpers());
           }
         });
 
@@ -534,7 +542,7 @@
       moreBtn.setAttribute('aria-expanded', String(isOpen));
       if (isOpen) {
         populateMoreDropdown(moreDropdown, moreWrapper, moreBtn, bottomItems, moreItems, sampleLink, sampleDropItem);
-        positionDropdownAboveBottomBar(moreWrapper, moreDropdown);
+        alignBottomPopover(moreWrapper, moreDropdown, getHelpers());
       }
     });
 

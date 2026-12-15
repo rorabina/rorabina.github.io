@@ -206,12 +206,12 @@
     .rorabina-glass-popover {
       padding: 12px 16px !important;
       border-radius: 20px !important;
-      background: rgba(24, 26, 28, 0.78) !important;
-      background-color: rgba(24, 26, 28, 0.78) !important;
+      background: rgba(255, 255, 255, 0.04) !important;
+      background-color: rgba(255, 255, 255, 0.04) !important;
       backdrop-filter: blur(16px) saturate(145%) !important;
       -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
       border: 1px solid rgba(255, 255, 255, 0.28) !important;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28) !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16) !important;
       font-family: var(--rorabina-nav-font, inherit) !important;
       max-height: calc(100dvh - 150px) !important;
       overflow-y: auto !important;
@@ -615,7 +615,8 @@
 
     const triggerRect = (wrapperEl.querySelector('button, a') || wrapperEl).getBoundingClientRect();
     const topBarRect = topBar ? topBar.getBoundingClientRect() : triggerRect;
-    const topPx = Math.max(margin, Math.round(Math.max(topBarRect.bottom, triggerRect.bottom) + 10));
+    const anchorBottom = Math.max(triggerRect.bottom, topBarRect.bottom);
+    const topPx = Math.round(anchorBottom + 6);
 
     dropdownEl.style.setProperty('position', 'fixed', 'important');
     dropdownEl.style.setProperty('top', `${topPx}px`, 'important');
@@ -648,7 +649,7 @@
 
     const triggerRect = (wrapperEl.querySelector('button, a') || wrapperEl).getBoundingClientRect();
     const bottomTop = bottomBar ? bottomBar.getBoundingClientRect().top : triggerRect.top;
-    const bottomPx = Math.max(margin, Math.round(vh - bottomTop + 12));
+    const bottomPx = Math.max(margin, Math.round(vh - bottomTop + 10));
 
     dropdownEl.style.setProperty('position', 'fixed', 'important');
     dropdownEl.style.setProperty('bottom', `${bottomPx}px`, 'important');
@@ -662,9 +663,9 @@
       dropdownEl.style.setProperty('right', 'auto', 'important');
       dropdownEl.style.setProperty('transform', 'translateX(-50%)', 'important');
     } else {
-      const centerX = triggerRect.left + triggerRect.width / 2;
-      const popWidth = dropdownEl.getBoundingClientRect().width || 200;
-      const clampedLeft = Math.max(margin, Math.min(centerX - popWidth / 2, vw - popWidth - margin));
+      const popWidth = dropdownEl.getBoundingClientRect().width || 190;
+      const iconCenterX = triggerRect.left + triggerRect.width / 2;
+      const clampedLeft = Math.max(margin, Math.min(iconCenterX - popWidth / 2, vw - popWidth - margin));
       dropdownEl.style.setProperty('left', `${Math.round(clampedLeft)}px`, 'important');
       dropdownEl.style.setProperty('right', 'auto', 'important');
       dropdownEl.style.setProperty('transform', 'none', 'important');
