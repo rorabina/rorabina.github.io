@@ -176,8 +176,7 @@
         color: #edefeb !important;
       }
 
-      /* Title 1 (.display-1) and Title 2 (.display-2) inside H1 are set to #ffa600 in dark mode;
-         Title 1 and Title 2 in H2 and onwards keep their original colors. */
+      /* Title 1 (.display-1) and Title 2 (.display-2) inside H1 are set to #ffa600 in dark mode */
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) :is(h1.display-1, h1.display-2, h1.mbr-section-title.display-1, h1.mbr-section-title.display-2)${NAV_EXCLUSION_SELECTOR} {
         color: #ffa600 !important;
       }
@@ -186,7 +185,8 @@
         color: #edefeb !important;
       }
 
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) :is(.display-3, .display-4, .display-5, .display-7, p, li, .mbr-text):not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR} {
+      /* Other titles (H2, H3, H4, H5, H6 and non-H1 Title 1/2) and body text are set to #edefeb in dark mode */
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) :is(h2, h3, h4, h5, h6, .display-1:not(h1), .display-2:not(h1), .display-3, .display-4, .display-5, .display-7, p, li, .mbr-text):not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR} {
         color: #edefeb !important;
       }
 
