@@ -3,7 +3,8 @@ const fs = require('fs');
 function orderSettingScripts(scripts) {
   const priorityOrder = [
     'settings/split-nav-menus-setting.js',
-    'settings/split-nav-builder-setting.js'
+    'settings/split-nav-builder-setting.js',
+    'settings/split-nav-sync-setting.js'
   ];
   const prioritySet = new Set(priorityOrder);
 
