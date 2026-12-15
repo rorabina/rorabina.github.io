@@ -206,12 +206,12 @@
     .rorabina-glass-popover {
       padding: 12px 16px !important;
       border-radius: 20px !important;
-      background: rgba(255, 255, 255, 0.08) !important;
-      background-color: rgba(255, 255, 255, 0.08) !important;
+      background: rgba(24, 26, 28, 0.78) !important;
+      background-color: rgba(24, 26, 28, 0.78) !important;
       backdrop-filter: blur(16px) saturate(145%) !important;
       -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
       border: 1px solid rgba(255, 255, 255, 0.28) !important;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22) !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28) !important;
       font-family: var(--rorabina-nav-font, inherit) !important;
       max-height: calc(100dvh - 150px) !important;
       overflow-y: auto !important;
@@ -231,7 +231,7 @@
 
     .split-more-dropdown,
     .split-item-popover {
-      display: none !important;
+      display: none;
       position: fixed !important;
       width: max-content !important;
       min-width: 190px !important;
@@ -243,20 +243,13 @@
     .split-item-popover-wrapper.is-open > .split-more-dropdown {
       display: flex !important;
       flex-direction: column !important;
-      opacity: 1 !important;
-      visibility: visible !important;
-      pointer-events: auto !important;
     }
 
     .split-download-dropdown {
       display: none;
-      position: absolute !important;
-      top: calc(100% + 28px) !important;
-      right: 0 !important;
-      left: auto !important;
+      position: fixed !important;
       width: auto !important;
       max-width: calc(100vw - 24px) !important;
-      z-index: 10090 !important;
     }
 
     @media (min-width: 769px) {
@@ -271,7 +264,7 @@
       min-width: 0 !important;
     }
 
-    .split-download-wrapper.is-open .split-download-dropdown {
+    .split-download-wrapper.is-open > .split-download-dropdown {
       display: block !important;
     }
 
@@ -352,24 +345,7 @@
       line-height: 1.25 !important;
     }
 
-    /* Too-tight screens (<= 340px): center dialog boxes naturally (not stretched) & keep scrollable */
     @media (max-width: 340px) {
-      .split-download-dropdown,
-      .split-more-dropdown,
-      .split-item-popover,
-      .rorabina-glass-popover,
-      #split-dark-mode-dropdown,
-      #pwa-cache-status {
-        left: 50% !important;
-        right: auto !important;
-        transform: translateX(-50%) !important;
-        width: auto !important;
-        min-width: 0 !important;
-        max-width: calc(100vw - 24px) !important;
-        max-height: calc(100dvh - 120px) !important;
-        overflow-y: auto !important;
-      }
-
       #${TOP_BAR_ID},
       #split-download-wrapper,
       #split-download-toggle-btn,
@@ -394,18 +370,6 @@
         align-items: center !important;
         justify-content: center !important;
         margin: 0 auto !important;
-      }
-    }
-
-    @media (max-height: 520px) {
-      .split-download-dropdown,
-      .split-more-dropdown,
-      .split-item-popover,
-      .rorabina-glass-popover,
-      #split-dark-mode-dropdown,
-      #pwa-cache-status {
-        max-height: calc(100dvh - 110px) !important;
-        overflow-y: auto !important;
       }
     }
   `;
@@ -622,7 +586,7 @@
   function closeAllPopovers(exceptWrapperId = '') {
     document
       .querySelectorAll(
-        `#${TOP_BAR_ID} .is-open, #${BOTTOM_BAR_ID} .is-open, #split-download-wrapper.is-open, #split-dark-mode-wrapper.is-open, #split-more-wrapper.is-open, #split-bottom-nav-bar .split-item-popover-wrapper.is-open`
+        `#${TOP_BAR_ID} .is-open, #${BOTTOM_BAR_ID} .is-open, #split-download-wrapper.is-open, #split-dark-mode-wrapper.is-open, #split-more-wrapper.is-open, #${BOTTOM_BAR_ID} .split-item-popover-wrapper.is-open`
       )
       .forEach((el) => {
         if (exceptWrapperId && el.id === exceptWrapperId) return;
@@ -639,8 +603,9 @@
     }
   }
 
-  function setPopoverPlacement(dropdownEl, placement) {
-    if (!dropdownEl) return;
+  function positionDropdownBelowTopBar(wrapperEl, dropdownEl) {
+    const topBar = document.getElementById(TOP_BAR_ID);
+    if (!wrapperEl || !dropdownEl) return;
     const vw = document.documentElement.clientWidth || window.innerWidth || 360;
     const vh = window.innerHeight || document.documentElement.clientHeight || 640;
     const margin = 12;
@@ -648,60 +613,62 @@
       ? Math.max(150, Math.round(vh - 110))
       : Math.max(180, Math.round(vh - 150));
 
+    const triggerRect = (wrapperEl.querySelector('button, a') || wrapperEl).getBoundingClientRect();
+    const topBarRect = topBar ? topBar.getBoundingClientRect() : triggerRect;
+    const topPx = Math.max(margin, Math.round(Math.max(topBarRect.bottom, triggerRect.bottom) + 10));
+
     dropdownEl.style.setProperty('position', 'fixed', 'important');
-    dropdownEl.style.setProperty('display', 'flex', 'important');
-    dropdownEl.style.setProperty('flex-direction', 'column', 'important');
-    dropdownEl.style.setProperty('visibility', 'visible', 'important');
-    dropdownEl.style.setProperty('opacity', '1', 'important');
-    dropdownEl.style.setProperty('pointer-events', 'auto', 'important');
-    dropdownEl.style.setProperty('z-index', '10090', 'important');
+    dropdownEl.style.setProperty('top', `${topPx}px`, 'important');
+    dropdownEl.style.setProperty('bottom', 'auto', 'important');
     dropdownEl.style.setProperty('max-height', `${maxHeightPx}px`, 'important');
     dropdownEl.style.setProperty('overflow-y', 'auto', 'important');
-    dropdownEl.style.setProperty('-webkit-overflow-scrolling', 'touch', 'important');
+    dropdownEl.style.setProperty('z-index', '10090', 'important');
 
     if (isTightViewport()) {
       dropdownEl.style.setProperty('left', '50%', 'important');
       dropdownEl.style.setProperty('right', 'auto', 'important');
       dropdownEl.style.setProperty('transform', 'translateX(-50%)', 'important');
-      dropdownEl.style.setProperty('width', 'auto', 'important');
-      dropdownEl.style.setProperty('min-width', '0', 'important');
-      dropdownEl.style.setProperty('max-width', `${Math.max(160, vw - margin * 2)}px`, 'important');
     } else {
-      dropdownEl.style.setProperty('right', `${margin}px`, 'important');
+      const rightPx = Math.max(margin, Math.round(vw - triggerRect.right));
+      dropdownEl.style.setProperty('right', `${rightPx}px`, 'important');
       dropdownEl.style.setProperty('left', 'auto', 'important');
       dropdownEl.style.setProperty('transform', 'none', 'important');
-      dropdownEl.style.setProperty('max-width', `${Math.max(180, vw - margin * 2)}px`, 'important');
     }
-
-    if (placement?.top !== undefined) {
-      dropdownEl.style.setProperty('top', `${Math.max(margin, Math.round(placement.top))}px`, 'important');
-      dropdownEl.style.setProperty('bottom', 'auto', 'important');
-    } else if (placement?.bottom !== undefined) {
-      dropdownEl.style.setProperty('bottom', `${Math.max(margin, Math.round(placement.bottom))}px`, 'important');
-      dropdownEl.style.setProperty('top', 'auto', 'important');
-    }
-  }
-
-  function positionDropdownBelowTopBar(wrapperEl, dropdownEl) {
-    const topBar = document.getElementById(TOP_BAR_ID);
-    if (!topBar || !wrapperEl || !dropdownEl) return;
-    const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
-    const offsetPx = isTightViewport()
-      ? 24
-      : Math.round((topBar.getBoundingClientRect().bottom - wrapperEl.getBoundingClientRect().top) / zoom) + 10;
-    setPopoverPlacement(dropdownEl, offsetPx > 0 ? { top: offsetPx } : { top: 76 });
   }
 
   function positionDropdownAboveBottomBar(wrapperEl, dropdownEl) {
     const bottomBar = document.getElementById(BOTTOM_BAR_ID);
     if (!wrapperEl || !dropdownEl) return;
-    const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
-    const vh = window.innerHeight || document.documentElement.clientHeight;
-    const bottomTop = bottomBar ? bottomBar.getBoundingClientRect().top : wrapperEl.getBoundingClientRect().top;
-    const offsetPx = isTightViewport()
-      ? Math.max(16, Math.round((vh - bottomTop) / zoom) + 10)
-      : Math.max(14, Math.round((vh - bottomTop) / zoom) + 10);
-    setPopoverPlacement(dropdownEl, { bottom: offsetPx });
+    const vw = document.documentElement.clientWidth || window.innerWidth || 360;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 640;
+    const margin = 12;
+    const maxHeightPx = isShortViewport()
+      ? Math.max(150, Math.round(vh - 110))
+      : Math.max(180, Math.round(vh - 150));
+
+    const triggerRect = (wrapperEl.querySelector('button, a') || wrapperEl).getBoundingClientRect();
+    const bottomTop = bottomBar ? bottomBar.getBoundingClientRect().top : triggerRect.top;
+    const bottomPx = Math.max(margin, Math.round(vh - bottomTop + 12));
+
+    dropdownEl.style.setProperty('position', 'fixed', 'important');
+    dropdownEl.style.setProperty('bottom', `${bottomPx}px`, 'important');
+    dropdownEl.style.setProperty('top', 'auto', 'important');
+    dropdownEl.style.setProperty('max-height', `${maxHeightPx}px`, 'important');
+    dropdownEl.style.setProperty('overflow-y', 'auto', 'important');
+    dropdownEl.style.setProperty('z-index', '10090', 'important');
+
+    if (isTightViewport()) {
+      dropdownEl.style.setProperty('left', '50%', 'important');
+      dropdownEl.style.setProperty('right', 'auto', 'important');
+      dropdownEl.style.setProperty('transform', 'translateX(-50%)', 'important');
+    } else {
+      const centerX = triggerRect.left + triggerRect.width / 2;
+      const popWidth = dropdownEl.getBoundingClientRect().width || 200;
+      const clampedLeft = Math.max(margin, Math.min(centerX - popWidth / 2, vw - popWidth - margin));
+      dropdownEl.style.setProperty('left', `${Math.round(clampedLeft)}px`, 'important');
+      dropdownEl.style.setProperty('right', 'auto', 'important');
+      dropdownEl.style.setProperty('transform', 'none', 'important');
+    }
   }
 
   window.rorabinaGlassNav = {
@@ -770,5 +737,6 @@
     const bottomBar = document.getElementById(BOTTOM_BAR_ID);
     syncTightLayout(topBar, bottomBar);
     if (bottomBar) enforceShortBottomBar(bottomBar);
+    window.positionSplitDownloadDropdown?.();
   });
 })();

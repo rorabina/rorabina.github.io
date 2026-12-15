@@ -114,115 +114,6 @@
     return [];
   }
 
-  function applyOpenPopoverStyles(popoverEl, left, top, maxHeightPx) {
-    if (!popoverEl) return;
-    popoverEl.style.setProperty('position', 'fixed', 'important');
-    popoverEl.style.setProperty('left', `${Math.round(left)}px`, 'important');
-    popoverEl.style.setProperty('top', `${Math.round(top)}px`, 'important');
-    popoverEl.style.setProperty('bottom', 'auto', 'important');
-    popoverEl.style.setProperty('right', 'auto', 'important');
-    popoverEl.style.setProperty('transform', 'none', 'important');
-    popoverEl.style.setProperty('z-index', '10090', 'important');
-    popoverEl.style.setProperty('display', 'flex', 'important');
-    popoverEl.style.setProperty('flex-direction', 'column', 'important');
-    popoverEl.style.setProperty('opacity', '1', 'important');
-    popoverEl.style.setProperty('visibility', 'visible', 'important');
-    popoverEl.style.setProperty('pointer-events', 'auto', 'important');
-    if (typeof maxHeightPx === 'number' && maxHeightPx > 0) {
-      popoverEl.style.setProperty('max-height', `${Math.round(maxHeightPx)}px`, 'important');
-      popoverEl.style.setProperty('overflow-y', 'auto', 'important');
-    }
-  }
-
-  function placePopoverAboveTrigger(wrapperEl, popoverEl, helpers) {
-    if (!wrapperEl || !popoverEl) return;
-    const trigger = wrapperEl.querySelector('button, a');
-    if (!trigger) return;
-    const trigRect = trigger.getBoundingClientRect();
-    if (!trigRect.width && !trigRect.height) return;
-
-    const vw = document.documentElement.clientWidth || window.innerWidth || 360;
-    const vh = document.documentElement.clientHeight || window.innerHeight || 640;
-    const margin = 12;
-    const gap = 10;
-
-    popoverEl.style.setProperty('position', 'fixed', 'important');
-    popoverEl.style.setProperty('display', 'flex', 'important');
-    popoverEl.style.setProperty('flex-direction', 'column', 'important');
-    popoverEl.style.setProperty('opacity', '1', 'important');
-    popoverEl.style.setProperty('visibility', 'visible', 'important');
-    popoverEl.style.setProperty('z-index', '10090', 'important');
-    popoverEl.style.setProperty('left', `${margin}px`, 'important');
-    popoverEl.style.setProperty('top', `${margin}px`, 'important');
-    popoverEl.style.setProperty('bottom', 'auto', 'important');
-    popoverEl.style.setProperty('right', 'auto', 'important');
-    popoverEl.style.setProperty('transform', 'none', 'important');
-    popoverEl.style.setProperty('max-width', `${Math.max(180, vw - margin * 2)}px`, 'important');
-
-    const popRect = popoverEl.getBoundingClientRect();
-    const popWidth = Math.min(Math.max(popRect.width || 190, 180), vw - margin * 2);
-    const spaceAbove = Math.max(96, trigRect.top - margin - gap);
-    const spaceBelow = Math.max(96, vh - trigRect.bottom - margin - gap);
-
-    let placeAbove = true;
-    let availableHeight = spaceAbove;
-    if ((popRect.height || 120) > spaceAbove && spaceBelow > spaceAbove) {
-      placeAbove = false;
-      availableHeight = spaceBelow;
-    }
-
-    const maxHeightPx = Math.min(availableHeight, Math.max(120, vh - margin * 2));
-    const effectiveHeight = Math.min(popRect.height || 110, maxHeightPx);
-
-    let left = trigRect.left + trigRect.width / 2 - popWidth / 2;
-    left = Math.max(margin, Math.min(left, vw - popWidth - margin));
-
-    let top = placeAbove ? trigRect.top - effectiveHeight - gap : trigRect.bottom + gap;
-    top = Math.max(margin, Math.min(top, vh - effectiveHeight - margin));
-
-    applyOpenPopoverStyles(popoverEl, left, top, maxHeightPx);
-
-    if (typeof helpers?.positionDropdownAboveBottomBar === 'function') {
-      try {
-        helpers.positionDropdownAboveBottomBar(wrapperEl, popoverEl);
-        const afterRect = popoverEl.getBoundingClientRect();
-        if (afterRect.width > 0 && afterRect.height > 0) {
-          const clampedW = Math.min(afterRect.width, vw - margin * 2);
-          const clampedH = Math.min(afterRect.height, vh - margin * 2);
-          let clampedLeft = Math.max(margin, Math.min(afterRect.left, vw - clampedW - margin));
-          let clampedTop = afterRect.top;
-          if (clampedTop + clampedH > vh - margin) {
-            clampedTop = trigRect.top - clampedH - gap;
-          }
-          if (clampedTop < margin) {
-            clampedTop = Math.min(vh - clampedH - margin, trigRect.bottom + gap);
-          }
-          clampedTop = Math.max(margin, Math.min(clampedTop, vh - clampedH - margin));
-          applyOpenPopoverStyles(popoverEl, clampedLeft, clampedTop, maxHeightPx);
-        }
-      } catch (_) {}
-    }
-  }
-
-  function hidePopoverElement(popoverEl) {
-    if (!popoverEl) return;
-    popoverEl.style.removeProperty('position');
-    popoverEl.style.removeProperty('left');
-    popoverEl.style.removeProperty('top');
-    popoverEl.style.removeProperty('bottom');
-    popoverEl.style.removeProperty('right');
-    popoverEl.style.removeProperty('transform');
-    popoverEl.style.removeProperty('z-index');
-    popoverEl.style.removeProperty('display');
-    popoverEl.style.removeProperty('flex-direction');
-    popoverEl.style.removeProperty('opacity');
-    popoverEl.style.removeProperty('visibility');
-    popoverEl.style.removeProperty('pointer-events');
-    popoverEl.style.removeProperty('max-height');
-    popoverEl.style.removeProperty('overflow-y');
-    popoverEl.style.removeProperty('max-width');
-  }
-
   function renderFallbackChoice(dropdownEl) {
     if (!dropdownEl) return;
     if (localStorage.getItem('pwa_fully_cached') === 'true') {
@@ -270,12 +161,9 @@
       link.href = entry.href || item.href || '#';
       link.textContent = entry.text || item.text || 'Open';
       helpers.copyTypography(entry.sourceEl, link, sampleDropItem || sampleLink);
-      link.style.setProperty('display', 'block', 'important');
-      link.style.setProperty('pointer-events', 'auto', 'important');
       link.addEventListener('click', () => {
         wrapperEl.classList.remove('is-open');
         triggerBtn.setAttribute('aria-expanded', 'false');
-        hidePopoverElement(popoverEl);
       });
       popoverEl.appendChild(link);
     });
@@ -305,20 +193,9 @@
         link.className = 'split-tight-more-item';
         link.innerHTML = `${item.iconHtml || ''}<span class="split-tight-item-label">${item.text}</span>`;
         helpers.copyTypography(item.sourceEl, link, sampleDropItem || sampleLink);
-        link.style.setProperty('display', 'flex', 'important');
-        link.style.setProperty('align-items', 'center', 'important');
-        link.style.setProperty('gap', '10px', 'important');
-        link.querySelectorAll('.split-item-icon, .split-item-icon *').forEach((iconNode) => {
-          iconNode.style.setProperty('position', 'static', 'important');
-          iconNode.style.setProperty('top', 'auto', 'important');
-          iconNode.style.setProperty('bottom', 'auto', 'important');
-          iconNode.style.setProperty('margin', '0', 'important');
-          iconNode.style.setProperty('line-height', '1', 'important');
-        });
         link.addEventListener('click', () => {
           moreWrapper.classList.remove('is-open');
           moreBtn.setAttribute('aria-expanded', 'false');
-          hidePopoverElement(moreDropdown);
         });
         moreDropdown.appendChild(link);
       });
@@ -340,12 +217,9 @@
       link.href = m.href;
       link.textContent = m.text;
       helpers.copyTypography(m.sourceEl, link, sampleDropItem || sampleLink);
-      link.style.setProperty('display', 'block', 'important');
-      link.style.setProperty('pointer-events', 'auto', 'important');
       link.addEventListener('click', () => {
         moreWrapper.classList.remove('is-open');
         moreBtn.setAttribute('aria-expanded', 'false');
-        hidePopoverElement(moreDropdown);
       });
       moreDropdown.appendChild(link);
     });
@@ -358,7 +232,6 @@
         if (exceptWrapper && w === exceptWrapper) return;
         w.classList.remove('is-open');
         w.querySelector('[aria-expanded]')?.setAttribute('aria-expanded', 'false');
-        hidePopoverElement(w.querySelector('.split-more-dropdown, .split-item-popover'));
       });
   }
 
@@ -370,7 +243,8 @@
       isAppearancePopoverVisible,
       copyTypography,
       syncAllNavTypography,
-      positionDropdownBelowTopBar
+      positionDropdownBelowTopBar,
+      positionDropdownAboveBottomBar
     } = helpers;
 
     if (document.getElementById(TOP_BAR_ID) && document.getElementById(BOTTOM_BAR_ID)) {
@@ -584,9 +458,6 @@
       if (hasSubLinks) {
         const itemWrapper = document.createElement('div');
         itemWrapper.className = 'split-item-popover-wrapper';
-        itemWrapper.style.setProperty('position', 'relative', 'important');
-        itemWrapper.style.setProperty('display', 'inline-flex', 'important');
-        itemWrapper.style.setProperty('align-items', 'center', 'important');
 
         const triggerBtn = document.createElement('button');
         triggerBtn.type = 'button';
@@ -595,17 +466,13 @@
         triggerBtn.setAttribute('title', item.text);
         triggerBtn.setAttribute('aria-expanded', 'false');
         copyTypography(item.sourceEl, triggerBtn, sampleLink);
-        triggerBtn.style.setProperty('pointer-events', 'auto', 'important');
-        triggerBtn.style.setProperty('position', 'relative', 'important');
-        triggerBtn.style.setProperty('z-index', '2', 'important');
         triggerBtn.innerHTML = `${item.iconHtml}<span class="split-item-text">${item.text}</span>`;
 
         const itemPopover = document.createElement('div');
         itemPopover.className = 'split-item-popover';
         populateItemPopover(itemPopover, itemWrapper, triggerBtn, item, sampleLink, sampleDropItem);
 
-        const handleItemToggle = (e) => {
-          if (itemPopover.contains(e.target)) return;
+        triggerBtn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
           downloadWrapper.classList.remove('is-open');
@@ -617,14 +484,9 @@
           triggerBtn.setAttribute('aria-expanded', String(isOpen));
           if (isOpen) {
             populateItemPopover(itemPopover, itemWrapper, triggerBtn, item, sampleLink, sampleDropItem);
-            placePopoverAboveTrigger(itemWrapper, itemPopover, getHelpers());
-            requestAnimationFrame(() => placePopoverAboveTrigger(itemWrapper, itemPopover, getHelpers()));
-          } else {
-            hidePopoverElement(itemPopover);
+            positionDropdownAboveBottomBar(itemWrapper, itemPopover);
           }
-        };
-
-        triggerBtn.addEventListener('click', handleItemToggle);
+        });
 
         itemWrapper.appendChild(triggerBtn);
         itemWrapper.appendChild(itemPopover);
@@ -643,6 +505,7 @@
 
     const moreWrapper = document.createElement('div');
     moreWrapper.className = 'split-more-wrapper';
+    moreWrapper.id = 'split-more-wrapper';
 
     const moreBtn = document.createElement('button');
     moreBtn.type = 'button';
@@ -659,26 +522,21 @@
     moreDropdown.className = 'split-more-dropdown';
     populateMoreDropdown(moreDropdown, moreWrapper, moreBtn, bottomItems, moreItems, sampleLink, sampleDropItem);
 
-    const toggleMore = (e) => {
-      if (moreDropdown.contains(e.target)) return;
+    moreBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
       downloadWrapper.classList.remove('is-open');
       downloadBtn.setAttribute('aria-expanded', 'false');
       closeAppearancePopovers();
       closeOtherBottomPopovers(moreWrapper);
+
       const isOpen = moreWrapper.classList.toggle('is-open');
       moreBtn.setAttribute('aria-expanded', String(isOpen));
       if (isOpen) {
         populateMoreDropdown(moreDropdown, moreWrapper, moreBtn, bottomItems, moreItems, sampleLink, sampleDropItem);
-        placePopoverAboveTrigger(moreWrapper, moreDropdown, getHelpers());
-        requestAnimationFrame(() => placePopoverAboveTrigger(moreWrapper, moreDropdown, getHelpers()));
-      } else {
-        hidePopoverElement(moreDropdown);
+        positionDropdownAboveBottomBar(moreWrapper, moreDropdown);
       }
-    };
-
-    moreBtn.addEventListener('click', toggleMore);
+    });
 
     if (!document.documentElement.dataset.splitNavDocBound) {
       document.documentElement.dataset.splitNavDocBound = 'true';
@@ -689,7 +547,6 @@
             if (!w.contains(e.target)) {
               w.classList.remove('is-open');
               w.querySelector('[aria-expanded]')?.setAttribute('aria-expanded', 'false');
-              hidePopoverElement(w.querySelector('.split-more-dropdown, .split-item-popover'));
             }
           });
         const dw = document.getElementById('split-download-wrapper');
@@ -741,7 +598,7 @@
       .querySelectorAll(`#${BOTTOM_BAR_ID} .split-more-wrapper.is-open, #${BOTTOM_BAR_ID} .split-item-popover-wrapper.is-open`)
       .forEach((wrapper) => {
         const pop = wrapper.querySelector('.split-more-dropdown, .split-item-popover');
-        if (pop) placePopoverAboveTrigger(wrapper, pop, helpers);
+        if (pop) helpers.positionDropdownAboveBottomBar(wrapper, pop);
       });
   }
 
