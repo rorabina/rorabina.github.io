@@ -190,12 +190,11 @@
         color: #edefeb !important;
       }
 
-      /* Ordered list numbering inside div.mbr-text.counter-container.mbr-fonts-style.display-7 ol set to #edefeb in dark mode */
-      html.${DARK_CLASS} div.mbr-text.counter-container.mbr-fonts-style.display-7 ol > li:is(::marker, ::before, ::after),
-      html.${DARK_CLASS} div.mbr-text.counter-container.mbr-fonts-style.display-7 ol li:is(::marker, ::before, ::after) {
+      /* Numbering inside counter-container (.mbr-text.counter-container.mbr-fonts-style.display-7 / .mbr.text.counter-container) set to #edefeb in dark mode */
+      html.${DARK_CLASS} :is(div.mbr-text.counter-container.mbr-fonts-style.display-7, div.mbr.text.counter-container.mbr-fonts-style.display-7, .counter-container) ol > li,
+      html.${DARK_CLASS} :is(div.mbr-text.counter-container.mbr-fonts-style.display-7, div.mbr.text.counter-container.mbr-fonts-style.display-7, .counter-container) ol > li:is(::marker, ::before, ::after),
+      html.${DARK_CLASS} :is(div.mbr-text.counter-container.mbr-fonts-style.display-7, div.mbr.text.counter-container.mbr-fonts-style.display-7, .counter-container) ol li:is(::marker, ::before, ::after) {
         color: #edefeb !important;
-        background: transparent !important;
-        background-color: transparent !important;
       }
 
       /* Hyperlinks match dark-mode body text (#edefeb) with clean hover/focus states */
