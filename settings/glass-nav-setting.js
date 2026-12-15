@@ -391,12 +391,12 @@
         dropdownEl.style.setProperty('min-width', '0', 'important');
         dropdownEl.style.setProperty('max-width', 'calc(100vw - 24px)', 'important');
       } else if (isBottomPopover && isNarrowPopoverViewport()) {
-        dropdownEl.style.setProperty('position', 'fixed', 'important');
+        dropdownEl.style.removeProperty('position');
+        dropdownEl.style.removeProperty('width');
+        dropdownEl.style.removeProperty('min-width');
         dropdownEl.style.setProperty('left', '50%', 'important');
         dropdownEl.style.setProperty('right', 'auto', 'important');
         dropdownEl.style.setProperty('transform', 'translateX(-50%)', 'important');
-        dropdownEl.style.setProperty('width', 'max-content', 'important');
-        dropdownEl.style.setProperty('min-width', '190px', 'important');
         dropdownEl.style.setProperty('max-width', 'calc(100vw - 24px)', 'important');
       } else {
         dropdownEl.style.removeProperty('position');
@@ -423,7 +423,7 @@
     if (!topBar || !wrapperEl || !dropdownEl) return;
     const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
     const offsetPx =
-      Math.round((topBar.getBoundingClientRect().bottom - wrapperEl.getBoundingClientRect().top) / zoom) + 28;
+      Math.round((topBar.getBoundingClientRect().bottom - wrapperEl.getBoundingClientRect().top) / zoom) + 10;
     setPopoverPlacement(dropdownEl, offsetPx > 0 ? { top: offsetPx } : {});
   }
 
@@ -431,11 +431,9 @@
     const bottomBar = document.getElementById(BOTTOM_BAR_ID);
     if (!wrapperEl || !dropdownEl) return;
     const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
-    const vh = window.innerHeight || document.documentElement.clientHeight;
-    const bottomTop = bottomBar ? bottomBar.getBoundingClientRect().top : wrapperEl.getBoundingClientRect().top;
-    const offsetPx = isNarrowPopoverViewport()
-      ? Math.max(22, Math.round((vh - bottomTop) / zoom) + 12)
-      : Math.max(22, Math.round((wrapperEl.getBoundingClientRect().bottom - bottomTop) / zoom) + 22);
+    const wrapRect = wrapperEl.getBoundingClientRect();
+    const bottomTop = bottomBar ? bottomBar.getBoundingClientRect().top : wrapRect.top;
+    const offsetPx = Math.max(10, Math.round((wrapRect.bottom - bottomTop) / zoom) + 10);
     setPopoverPlacement(dropdownEl, { bottom: offsetPx });
   }
 
