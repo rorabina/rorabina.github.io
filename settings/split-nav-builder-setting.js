@@ -38,14 +38,15 @@
     if (icon) {
       const clone = icon.cloneNode(true);
       clone.classList.add('split-item-icon');
+      clone.style.pointerEvents = 'none';
       return clone.outerHTML;
     }
     const text = (el.textContent || '').trim();
     const firstCode = text.codePointAt(0);
     if (firstCode && firstCode > 0x2500) {
-      return `<span class="split-item-icon">${String.fromCodePoint(firstCode)}</span>`;
+      return `<span class="split-item-icon" style="pointer-events:none">${String.fromCodePoint(firstCode)}</span>`;
     }
-    return '<span class="split-item-icon">•</span>';
+    return '<span class="split-item-icon" style="pointer-events:none">•</span>';
   }
 
   function normalizeLabelText(rawText, href) {
@@ -76,10 +77,10 @@
     return (
       labelLower === 'insights' ||
       labelLower.startsWith('insights ') ||
-      (href && /insights\.html/i.test(href)) ||
+      Boolean(href && /insights\.html/i.test(href)) ||
       labelLower === 'portfolio' ||
       labelLower.startsWith('portfolio ') ||
-      (href && /portfolio\.html/i.test(href))
+      Boolean(href && /portfolio\.html/i.test(href))
     );
   }
 
@@ -93,19 +94,24 @@
     return [];
   }
 
-  function applyOpenPopoverStyles(popoverEl, left, top) {
+  function applyOpenPopoverStyles(popoverEl, left, top, maxHeightPx) {
+    if (!popoverEl) return;
     popoverEl.style.setProperty('position', 'fixed', 'important');
     popoverEl.style.setProperty('left', `${Math.round(left)}px`, 'important');
     popoverEl.style.setProperty('top', `${Math.round(top)}px`, 'important');
     popoverEl.style.setProperty('bottom', 'auto', 'important');
     popoverEl.style.setProperty('right', 'auto', 'important');
     popoverEl.style.setProperty('transform', 'none', 'important');
-    popoverEl.style.setProperty('z-index', '10070', 'important');
+    popoverEl.style.setProperty('z-index', '10090', 'important');
     popoverEl.style.setProperty('display', 'flex', 'important');
     popoverEl.style.setProperty('flex-direction', 'column', 'important');
     popoverEl.style.setProperty('opacity', '1', 'important');
     popoverEl.style.setProperty('visibility', 'visible', 'important');
     popoverEl.style.setProperty('pointer-events', 'auto', 'important');
+    if (typeof maxHeightPx === 'number' && maxHeightPx > 0) {
+      popoverEl.style.setProperty('max-height', `${Math.round(maxHeightPx)}px`, 'important');
+      popoverEl.style.setProperty('overflow-y', 'auto', 'important');
+    }
   }
 
   function placePopoverAboveTrigger(wrapperEl, popoverEl, helpers) {
@@ -115,43 +121,66 @@
     const trigRect = trigger.getBoundingClientRect();
     if (!trigRect.width && !trigRect.height) return;
 
+    const vw = document.documentElement.clientWidth || window.innerWidth || 360;
+    const vh = document.documentElement.clientHeight || window.innerHeight || 640;
     const margin = 12;
+    const gap = 10;
+
+    // Measure naturally first inside viewport bounds
     popoverEl.style.setProperty('position', 'fixed', 'important');
     popoverEl.style.setProperty('display', 'flex', 'important');
     popoverEl.style.setProperty('flex-direction', 'column', 'important');
     popoverEl.style.setProperty('opacity', '1', 'important');
     popoverEl.style.setProperty('visibility', 'visible', 'important');
+    popoverEl.style.setProperty('z-index', '10090', 'important');
     popoverEl.style.setProperty('left', `${margin}px`, 'important');
     popoverEl.style.setProperty('top', `${margin}px`, 'important');
+    popoverEl.style.setProperty('bottom', 'auto', 'important');
+    popoverEl.style.setProperty('right', 'auto', 'important');
+    popoverEl.style.setProperty('transform', 'none', 'important');
+    popoverEl.style.setProperty('max-width', `${Math.max(180, vw - margin * 2)}px`, 'important');
 
     const popRect = popoverEl.getBoundingClientRect();
-    const popWidth = Math.max(popRect.width || 0, 180);
-    const popHeight = Math.max(popRect.height || 0, 96);
+    const popWidth = Math.min(Math.max(popRect.width || 190, 180), vw - margin * 2);
+    const spaceAbove = Math.max(96, trigRect.top - margin - gap);
+    const spaceBelow = Math.max(96, vh - trigRect.bottom - margin - gap);
 
-    let left = trigRect.left + trigRect.width / 2 - popWidth / 2;
-    left = Math.max(margin, Math.min(left, window.innerWidth - popWidth - margin));
-
-    let top = trigRect.top - popHeight - 10;
-    if (top < margin) {
-      top = Math.min(window.innerHeight - popHeight - margin, trigRect.bottom + 10);
+    let placeAbove = true;
+    let availableHeight = spaceAbove;
+    if ((popRect.height || 120) > spaceAbove && spaceBelow > spaceAbove) {
+      placeAbove = false;
+      availableHeight = spaceBelow;
     }
 
-    applyOpenPopoverStyles(popoverEl, left, top);
+    const maxHeightPx = Math.min(availableHeight, Math.max(120, vh - margin * 2));
+    const effectiveHeight = Math.min(popRect.height || 110, maxHeightPx);
 
+    let left = trigRect.left + trigRect.width / 2 - popWidth / 2;
+    left = Math.max(margin, Math.min(left, vw - popWidth - margin));
+
+    let top = placeAbove ? trigRect.top - effectiveHeight - gap : trigRect.bottom + gap;
+    top = Math.max(margin, Math.min(top, vh - effectiveHeight - margin));
+
+    applyOpenPopoverStyles(popoverEl, left, top, maxHeightPx);
+
+    // Allow optional helper adjustment while enforcing viewport safety
     if (typeof helpers?.positionDropdownAboveBottomBar === 'function') {
       try {
         helpers.positionDropdownAboveBottomBar(wrapperEl, popoverEl);
-        const afterHelperRect = popoverEl.getBoundingClientRect();
-        if (afterHelperRect.width > 0 && afterHelperRect.height > 0) {
-          let clampedLeft = Math.max(margin, Math.min(afterHelperRect.left, window.innerWidth - afterHelperRect.width - margin));
-          let clampedTop = afterHelperRect.top;
-          if (clampedTop + afterHelperRect.height > window.innerHeight - margin) {
-            clampedTop = trigRect.top - afterHelperRect.height - 10;
+        const afterRect = popoverEl.getBoundingClientRect();
+        if (afterRect.width > 0 && afterRect.height > 0) {
+          const clampedW = Math.min(afterRect.width, vw - margin * 2);
+          const clampedH = Math.min(afterRect.height, vh - margin * 2);
+          let clampedLeft = Math.max(margin, Math.min(afterRect.left, vw - clampedW - margin));
+          let clampedTop = afterRect.top;
+          if (clampedTop + clampedH > vh - margin) {
+            clampedTop = trigRect.top - clampedH - gap;
           }
           if (clampedTop < margin) {
-            clampedTop = margin;
+            clampedTop = Math.min(vh - clampedH - margin, trigRect.bottom + gap);
           }
-          applyOpenPopoverStyles(popoverEl, clampedLeft, clampedTop);
+          clampedTop = Math.max(margin, Math.min(clampedTop, vh - clampedH - margin));
+          applyOpenPopoverStyles(popoverEl, clampedLeft, clampedTop, maxHeightPx);
         }
       } catch (_) {}
     }
@@ -171,6 +200,9 @@
     popoverEl.style.removeProperty('opacity');
     popoverEl.style.removeProperty('visibility');
     popoverEl.style.removeProperty('pointer-events');
+    popoverEl.style.removeProperty('max-height');
+    popoverEl.style.removeProperty('overflow-y');
+    popoverEl.style.removeProperty('max-width');
   }
 
   function renderFallbackChoice(dropdownEl) {
@@ -208,17 +240,20 @@
     if (!popoverEl) return;
     const helpers = getHelpers();
     popoverEl.innerHTML = '';
-    const subLinks = Array.isArray(item.subLinks) ? item.subLinks : [];
-    const entries =
-      subLinks.length > 0
-        ? subLinks
-        : [{ text: item.text || 'Open', href: item.href || '#', sourceEl: item.sourceEl }];
+    const subLinks = Array.isArray(item.subLinks) && item.subLinks.length > 0
+      ? item.subLinks
+      : getFallbackSubLinks((item.text || '').toLowerCase(), item.href || '', item.sourceEl);
+    const entries = subLinks.length > 0
+      ? subLinks
+      : [{ text: item.text || 'Open', href: item.href || '#', sourceEl: item.sourceEl }];
 
     entries.forEach((entry) => {
       const link = document.createElement('a');
       link.href = entry.href || item.href || '#';
       link.textContent = entry.text || item.text || 'Open';
       helpers.copyTypography(entry.sourceEl, link, sampleDropItem || sampleLink);
+      link.style.setProperty('display', 'block', 'important');
+      link.style.setProperty('pointer-events', 'auto', 'important');
       link.addEventListener('click', () => {
         wrapperEl.classList.remove('is-open');
         triggerBtn.setAttribute('aria-expanded', 'false');
@@ -235,12 +270,14 @@
       ? helpers.isTightViewport()
       : (document.documentElement.clientWidth || window.innerWidth) <= TIGHT_WIDTH_MAX;
     moreDropdown.innerHTML = '';
+
     if (isTight && bottomItems.length > 0) {
       const iconsTitle = document.createElement('div');
       iconsTitle.className = 'split-tight-more-section-title';
       iconsTitle.textContent = 'Navigation';
       helpers.copyTypography(sampleDropItem || sampleLink, iconsTitle, sampleLink);
       moreDropdown.appendChild(iconsTitle);
+
       bottomItems.forEach((item) => {
         const targetHref = (Array.isArray(item.subLinks) && item.subLinks[0]?.href) || item.href || '#';
         const link = document.createElement('a');
@@ -265,6 +302,7 @@
         });
         moreDropdown.appendChild(link);
       });
+
       if (moreItems.length > 0) {
         const divider = document.createElement('div');
         divider.className = 'split-tight-more-divider';
@@ -276,6 +314,7 @@
         moreDropdown.appendChild(moreTitle);
       }
     }
+
     moreItems.forEach((m) => {
       const link = document.createElement('a');
       link.href = m.href;
@@ -353,8 +392,7 @@
             return text && href ? { text, href, sourceEl: a } : null;
           })
           .filter(Boolean);
-        const finalSubLinks =
-          parsedSubLinks.length > 0 ? parsedSubLinks : getFallbackSubLinks(label, mainHref, mainLink || li);
+        const finalSubLinks = parsedSubLinks.length > 0 ? parsedSubLinks : getFallbackSubLinks(label, mainHref, mainLink || li);
         bottomItems.push({
           text: normalizeLabelText(cleanText(mainLink || li), mainHref),
           href: mainHref,
@@ -382,6 +420,7 @@
         sourceEl: mainLink,
         subLinks: []
       };
+
       if (label.includes('mobile app')) {
         mobileApp = item;
       } else if (label === 'save' || label.includes('save offline') || label.includes('offline')) {
@@ -515,10 +554,17 @@
     bottomRow.className = 'split-bottom-nav';
 
     bottomItems.forEach((item) => {
-      const hasSubLinks = Array.isArray(item.subLinks) && item.subLinks.length > 0;
+      const itemLower = (item.text || '').toLowerCase();
+      const hasSubLinks =
+        (Array.isArray(item.subLinks) && item.subLinks.length > 0) ||
+        isDedicatedBottomDropdown(itemLower, item.href);
+
       if (hasSubLinks) {
         const itemWrapper = document.createElement('div');
         itemWrapper.className = 'split-item-popover-wrapper';
+        itemWrapper.style.setProperty('position', 'relative', 'important');
+        itemWrapper.style.setProperty('display', 'inline-flex', 'important');
+        itemWrapper.style.setProperty('align-items', 'center', 'important');
 
         const triggerBtn = document.createElement('button');
         triggerBtn.type = 'button';
@@ -527,6 +573,9 @@
         triggerBtn.setAttribute('title', item.text);
         triggerBtn.setAttribute('aria-expanded', 'false');
         copyTypography(item.sourceEl, triggerBtn, sampleLink);
+        triggerBtn.style.setProperty('pointer-events', 'auto', 'important');
+        triggerBtn.style.setProperty('position', 'relative', 'important');
+        triggerBtn.style.setProperty('z-index', '2', 'important');
         triggerBtn.innerHTML = `${item.iconHtml}<span class="split-item-text">${item.text}</span>`;
 
         const itemPopover = document.createElement('div');
@@ -534,12 +583,14 @@
         populateItemPopover(itemPopover, itemWrapper, triggerBtn, item, sampleLink, sampleDropItem);
 
         const handleItemToggle = (e) => {
+          if (itemPopover.contains(e.target)) return;
           e.preventDefault();
           e.stopPropagation();
           downloadWrapper.classList.remove('is-open');
           downloadBtn.setAttribute('aria-expanded', 'false');
           closeAppearancePopovers();
           closeOtherBottomPopovers(itemWrapper);
+
           const isOpen = itemWrapper.classList.toggle('is-open');
           triggerBtn.setAttribute('aria-expanded', String(isOpen));
           if (isOpen) {
@@ -552,6 +603,7 @@
         };
 
         triggerBtn.addEventListener('click', handleItemToggle);
+        itemWrapper.addEventListener('click', handleItemToggle);
 
         itemWrapper.appendChild(triggerBtn);
         itemWrapper.appendChild(itemPopover);
@@ -587,6 +639,7 @@
     populateMoreDropdown(moreDropdown, moreWrapper, moreBtn, bottomItems, moreItems, sampleLink, sampleDropItem);
 
     const toggleMore = (e) => {
+      if (moreDropdown.contains(e.target)) return;
       e.preventDefault();
       e.stopPropagation();
       downloadWrapper.classList.remove('is-open');
@@ -638,8 +691,8 @@
     moreWrapper.appendChild(moreBtn);
     moreWrapper.appendChild(moreDropdown);
     bottomRow.appendChild(moreWrapper);
-
     bottomBar.appendChild(bottomRow);
+
     if (document.body) {
       document.body.appendChild(topBar);
       document.body.appendChild(bottomBar);
@@ -685,10 +738,12 @@
   } else {
     resyncNavOnViewportChange();
   }
+
   window.addEventListener('load', () => {
     resyncNavOnViewportChange();
     setTimeout(() => getHelpers().syncAllNavTypography(), 180);
   });
+
   window.addEventListener('resize', () => {
     const { syncTightLayout, syncAllNavTypography } = getHelpers();
     syncTightLayout(document.getElementById(TOP_BAR_ID), document.getElementById(BOTTOM_BAR_ID));
@@ -697,6 +752,7 @@
     repositionOpenBottomPopovers();
     setTimeout(syncAllNavTypography, 120);
   });
+
   window.addEventListener('orientationchange', () => {
     const { syncTightLayout, syncAllNavTypography } = getHelpers();
     syncTightLayout(document.getElementById(TOP_BAR_ID), document.getElementById(BOTTOM_BAR_ID));
@@ -708,6 +764,7 @@
       repositionOpenBottomPopovers();
     }, 180);
   });
+
   window.addEventListener('pageshow', () => {
     getHelpers().syncAllNavTypography();
     window.positionSplitDownloadDropdown?.();
