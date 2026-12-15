@@ -2,6 +2,8 @@ const fs = require('fs');
 
 function orderSettingScripts(scripts) {
   const priorityOrder = [
+    'settings/glass-nav-setting.js',
+    'settings/glass-nav-typography-setting.js',
     'settings/split-nav-menus-setting.js',
     'settings/split-nav-builder-setting.js',
     'settings/split-nav-sync-setting.js'
