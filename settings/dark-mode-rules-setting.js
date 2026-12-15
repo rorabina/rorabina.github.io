@@ -136,11 +136,14 @@
         background-color: #000000 !important;
       }
 
-      /* Subtle dark overlay on buttons in dark mode while keeping button text clearly legible */
+      /* Subtle #edefeb overlay on buttons in dark mode without bright outline */
       html.${DARK_CLASS} :is(${BUTTON_SELECTOR}) {
         position: relative !important;
         overflow: hidden !important;
-        color: #edefeb !important;
+        border-color: transparent !important;
+        outline: none !important;
+        box-shadow: none !important;
+        color: #ffa600 !important;
       }
 
       html.${DARK_CLASS} :is(${BUTTON_SELECTOR})::after {
@@ -148,20 +151,29 @@
         position: absolute !important;
         inset: 0 !important;
         border-radius: inherit !important;
-        background: rgba(0, 0, 0, 0.3) !important;
+        background: rgba(237, 239, 235, 0.14) !important;
         pointer-events: none !important;
         z-index: 1 !important;
       }
 
-      html.${DARK_CLASS} :is(${BUTTON_SELECTOR}) > * {
+      html.${DARK_CLASS} :is(${BUTTON_SELECTOR}) > *,
+      html.${DARK_CLASS} :is(${BUTTON_SELECTOR}) {
         position: relative !important;
         z-index: 2 !important;
-        color: #edefeb !important;
+        color: #ffa600 !important;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65) !important;
       }
 
       html.${DARK_CLASS} :is(${BUTTON_SELECTOR}):hover::after,
       html.${DARK_CLASS} :is(${BUTTON_SELECTOR}):focus-visible::after {
-        background: rgba(0, 0, 0, 0.38) !important;
+        background: rgba(237, 239, 235, 0.22) !important;
+      }
+
+      html.${DARK_CLASS} :is(${BUTTON_SELECTOR}):hover,
+      html.${DARK_CLASS} :is(${BUTTON_SELECTOR}):focus-visible {
+        border-color: transparent !important;
+        outline: none !important;
+        box-shadow: none !important;
       }
 
       html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) :is(h1, h2, .display-1, .display-2)${NAV_EXCLUSION_SELECTOR},
