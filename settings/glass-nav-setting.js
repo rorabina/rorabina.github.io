@@ -432,8 +432,17 @@
     const bottomBar = document.getElementById(BOTTOM_BAR_ID);
     if (!wrapperEl || !dropdownEl) return;
     const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
     const wrapRect = wrapperEl.getBoundingClientRect();
     const bottomTop = bottomBar ? bottomBar.getBoundingClientRect().top : wrapRect.top;
+    if (isNarrowPopoverViewport()) {
+      const barRect = bottomBar ? bottomBar.getBoundingClientRect() : wrapRect;
+      const barHeightPx = Math.round(barRect.height / zoom);
+      const barBottomPx = Math.max(14, Math.round((vh - barRect.bottom) / zoom));
+      const offsetPx = Math.max(22, barBottomPx + barHeightPx + 14);
+      setPopoverPlacement(dropdownEl, { bottom: offsetPx });
+      return;
+    }
     const offsetPx = Math.max(10, Math.round((wrapRect.bottom - bottomTop) / zoom) + 10);
     setPopoverPlacement(dropdownEl, { bottom: offsetPx });
   }
