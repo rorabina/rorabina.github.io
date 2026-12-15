@@ -359,17 +359,15 @@
   }
 
   function applyCenteredFallback(dropdownEl) {
-    dropdownEl.style.setProperty('position', 'fixed', 'important');
     dropdownEl.style.setProperty('left', '50%', 'important');
     dropdownEl.style.setProperty('right', 'auto', 'important');
     dropdownEl.style.setProperty('transform', 'translateX(-50%)', 'important');
     dropdownEl.style.setProperty('max-width', 'calc(100vw - 24px)', 'important');
   }
 
-  function applyUniformRightAlignment(dropdownEl, wrapperEl, vw, zoom) {
+  function applyRightAligned(dropdownEl, wrapperEl, vw, zoom) {
     const wrapRect = wrapperEl.getBoundingClientRect();
     const rightPx = Math.max(VIEWPORT_EDGE_MARGIN, Math.round((vw - wrapRect.right) / zoom));
-    dropdownEl.style.setProperty('position', 'fixed', 'important');
     dropdownEl.style.setProperty('left', 'auto', 'important');
     dropdownEl.style.setProperty('right', `${rightPx}px`, 'important');
     dropdownEl.style.setProperty('transform', 'none', 'important');
@@ -379,13 +377,6 @@
   function setPopoverPlacement(dropdownEl, wrapperEl, placement) {
     if (!dropdownEl || !wrapperEl) return;
     try {
-      const prevDisplay = dropdownEl.style.display;
-      const prevVisibility = dropdownEl.style.visibility;
-      if (window.getComputedStyle(dropdownEl).display === 'none') {
-        dropdownEl.style.setProperty('display', 'block', 'important');
-        dropdownEl.style.setProperty('visibility', 'hidden', 'important');
-      }
-
       const vw = document.documentElement.clientWidth || window.innerWidth;
       const vh = window.innerHeight || document.documentElement.clientHeight;
       const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
@@ -393,6 +384,8 @@
         ? Math.max(150, Math.round(vh - 110))
         : Math.max(180, Math.round(vh - 150));
 
+      dropdownEl.style.setProperty('position', 'fixed', 'important');
+      dropdownEl.style.setProperty('visibility', 'visible', 'important');
       dropdownEl.style.setProperty('max-height', `${maxHeightPx}px`, 'important');
       dropdownEl.style.setProperty('overflow-y', 'auto', 'important');
       dropdownEl.style.setProperty('-webkit-overflow-scrolling', 'touch', 'important');
@@ -410,25 +403,16 @@
         applyCenteredFallback(dropdownEl);
         dropdownEl.style.setProperty('width', 'auto', 'important');
         dropdownEl.style.setProperty('min-width', '0', 'important');
-      } else {
-        dropdownEl.style.removeProperty('width');
-        dropdownEl.style.removeProperty('min-width');
-        applyUniformRightAlignment(dropdownEl, wrapperEl, vw, zoom);
-        const rect = dropdownEl.getBoundingClientRect();
-        if (rect.left < VIEWPORT_EDGE_MARGIN || rect.right > vw - VIEWPORT_EDGE_MARGIN) {
-          applyCenteredFallback(dropdownEl);
-        }
+        return;
       }
 
-      if (prevDisplay) {
-        dropdownEl.style.setProperty('display', prevDisplay, 'important');
-      } else {
-        dropdownEl.style.removeProperty('display');
-      }
-      if (prevVisibility) {
-        dropdownEl.style.setProperty('visibility', prevVisibility, 'important');
-      } else {
-        dropdownEl.style.setProperty('visibility', 'visible', 'important');
+      dropdownEl.style.removeProperty('width');
+      dropdownEl.style.removeProperty('min-width');
+      applyRightAligned(dropdownEl, wrapperEl, vw, zoom);
+
+      const rect = dropdownEl.getBoundingClientRect();
+      if (rect.width > 0 && (rect.left < VIEWPORT_EDGE_MARGIN || rect.right > vw - VIEWPORT_EDGE_MARGIN)) {
+        applyCenteredFallback(dropdownEl);
       }
     } catch (_) {}
   }
