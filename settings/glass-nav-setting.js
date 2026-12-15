@@ -120,7 +120,8 @@
     }
 
     #${BOTTOM_BAR_ID} .split-bottom-nav > a.split-nav-item,
-    #${BOTTOM_BAR_ID} .split-bottom-nav > .split-more-wrapper {
+    #${BOTTOM_BAR_ID} .split-bottom-nav > .split-more-wrapper,
+    #${BOTTOM_BAR_ID} .split-bottom-nav > .split-item-popover-wrapper {
       flex: 0 0 auto !important;
       display: inline-flex !important;
       align-items: center !important;
@@ -200,46 +201,51 @@
 
     .glass-nav-pill .dropdown-menu,
     .split-more-dropdown,
+    .split-item-popover,
     .split-download-dropdown,
     .rorabina-glass-popover {
       padding: 12px 16px !important;
       border-radius: 20px !important;
-      background: rgba(255, 255, 255, 0.04) !important;
-      background-color: rgba(255, 255, 255, 0.04) !important;
+      background: rgba(255, 255, 255, 0.08) !important;
+      background-color: rgba(255, 255, 255, 0.08) !important;
       backdrop-filter: blur(16px) saturate(145%) !important;
       -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
       border: 1px solid rgba(255, 255, 255, 0.28) !important;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16) !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22) !important;
       font-family: var(--rorabina-nav-font, inherit) !important;
       max-height: calc(100dvh - 150px) !important;
       overflow-y: auto !important;
       overflow-x: hidden !important;
       -webkit-overflow-scrolling: touch !important;
       overscroll-behavior: contain !important;
-      z-index: 1060 !important;
+      z-index: 10090 !important;
     }
 
     .split-more-wrapper,
+    .split-item-popover-wrapper,
     .split-download-wrapper {
       position: relative !important;
       display: inline-flex !important;
       align-items: center !important;
     }
 
-    .split-more-dropdown {
-      display: none;
-      position: absolute !important;
-      bottom: calc(100% + 22px) !important;
-      top: auto !important;
-      right: 0 !important;
-      left: auto !important;
+    .split-more-dropdown,
+    .split-item-popover {
+      display: none !important;
+      position: fixed !important;
       width: max-content !important;
       min-width: 190px !important;
       max-width: calc(100vw - 24px) !important;
     }
 
-    .split-more-wrapper.is-open .split-more-dropdown {
-      display: block !important;
+    .split-more-wrapper.is-open > .split-more-dropdown,
+    .split-item-popover-wrapper.is-open > .split-item-popover,
+    .split-item-popover-wrapper.is-open > .split-more-dropdown {
+      display: flex !important;
+      flex-direction: column !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
     }
 
     .split-download-dropdown {
@@ -250,6 +256,7 @@
       left: auto !important;
       width: auto !important;
       max-width: calc(100vw - 24px) !important;
+      z-index: 10090 !important;
     }
 
     @media (min-width: 769px) {
@@ -269,7 +276,8 @@
     }
 
     .glass-nav-pill .dropdown-menu a,
-    .split-more-dropdown a {
+    .split-more-dropdown a,
+    .split-item-popover a {
       display: block !important;
       border-radius: 12px !important;
       padding: 8px 14px !important;
@@ -278,7 +286,8 @@
     }
 
     .glass-nav-pill .dropdown-menu a:hover,
-    .split-more-dropdown a:hover {
+    .split-more-dropdown a:hover,
+    .split-item-popover a:hover {
       background: rgba(255, 255, 255, 0.12) !important;
     }
 
@@ -347,10 +356,10 @@
     @media (max-width: 340px) {
       .split-download-dropdown,
       .split-more-dropdown,
+      .split-item-popover,
       .rorabina-glass-popover,
       #split-dark-mode-dropdown,
       #pwa-cache-status {
-        position: fixed !important;
         left: 50% !important;
         right: auto !important;
         transform: translateX(-50%) !important;
@@ -391,6 +400,7 @@
     @media (max-height: 520px) {
       .split-download-dropdown,
       .split-more-dropdown,
+      .split-item-popover,
       .rorabina-glass-popover,
       #split-dark-mode-dropdown,
       #pwa-cache-status {
@@ -435,7 +445,12 @@
         '#split-dark-mode-dropdown, .rorabina-glass-popover, [data-appearance-popover], [data-dark-mode-popover]'
       )
     ).some((pop) => {
-      if (!pop || pop.id === 'split-download-dropdown' || pop.classList?.contains('split-more-dropdown')) {
+      if (
+        !pop ||
+        pop.id === 'split-download-dropdown' ||
+        pop.classList?.contains('split-more-dropdown') ||
+        pop.classList?.contains('split-item-popover')
+      ) {
         return false;
       }
       const rect = pop.getBoundingClientRect();
@@ -596,16 +611,18 @@
         el.style.setProperty('vertical-align', 'middle', 'important');
       });
       enforceShortBottomBar(bottomBar);
-      bottomBar.querySelectorAll('.split-more-dropdown a:not(.split-tight-more-item)').forEach((el) => {
-        copyTypography(sampleDropItem, el, sampleLink);
-      });
+      bottomBar
+        .querySelectorAll('.split-more-dropdown a:not(.split-tight-more-item), .split-item-popover a')
+        .forEach((el) => {
+          copyTypography(sampleDropItem, el, sampleLink);
+        });
     }
   }
 
   function closeAllPopovers(exceptWrapperId = '') {
     document
       .querySelectorAll(
-        `#${TOP_BAR_ID} .is-open, #${BOTTOM_BAR_ID} .is-open, #split-download-wrapper.is-open, #split-dark-mode-wrapper.is-open, #split-more-wrapper.is-open`
+        `#${TOP_BAR_ID} .is-open, #${BOTTOM_BAR_ID} .is-open, #split-download-wrapper.is-open, #split-dark-mode-wrapper.is-open, #split-more-wrapper.is-open, #split-bottom-nav-bar .split-item-popover-wrapper.is-open`
       )
       .forEach((el) => {
         if (exceptWrapperId && el.id === exceptWrapperId) return;
@@ -623,38 +640,44 @@
   }
 
   function setPopoverPlacement(dropdownEl, placement) {
-    dropdownEl.style.setProperty('visibility', 'visible', 'important');
+    if (!dropdownEl) return;
+    const vw = document.documentElement.clientWidth || window.innerWidth || 360;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 640;
+    const margin = 12;
     const maxHeightPx = isShortViewport()
-      ? Math.max(150, Math.round((window.innerHeight || document.documentElement.clientHeight) - 110))
-      : Math.max(180, Math.round((window.innerHeight || document.documentElement.clientHeight) - 150));
+      ? Math.max(150, Math.round(vh - 110))
+      : Math.max(180, Math.round(vh - 150));
 
+    dropdownEl.style.setProperty('position', 'fixed', 'important');
+    dropdownEl.style.setProperty('display', 'flex', 'important');
+    dropdownEl.style.setProperty('flex-direction', 'column', 'important');
+    dropdownEl.style.setProperty('visibility', 'visible', 'important');
+    dropdownEl.style.setProperty('opacity', '1', 'important');
+    dropdownEl.style.setProperty('pointer-events', 'auto', 'important');
+    dropdownEl.style.setProperty('z-index', '10090', 'important');
     dropdownEl.style.setProperty('max-height', `${maxHeightPx}px`, 'important');
     dropdownEl.style.setProperty('overflow-y', 'auto', 'important');
     dropdownEl.style.setProperty('-webkit-overflow-scrolling', 'touch', 'important');
 
     if (isTightViewport()) {
-      dropdownEl.style.setProperty('position', 'fixed', 'important');
       dropdownEl.style.setProperty('left', '50%', 'important');
       dropdownEl.style.setProperty('right', 'auto', 'important');
       dropdownEl.style.setProperty('transform', 'translateX(-50%)', 'important');
       dropdownEl.style.setProperty('width', 'auto', 'important');
       dropdownEl.style.setProperty('min-width', '0', 'important');
-      dropdownEl.style.setProperty('max-width', 'calc(100vw - 24px)', 'important');
+      dropdownEl.style.setProperty('max-width', `${Math.max(160, vw - margin * 2)}px`, 'important');
     } else {
-      dropdownEl.style.removeProperty('position');
-      dropdownEl.style.removeProperty('width');
-      dropdownEl.style.removeProperty('min-width');
-      dropdownEl.style.setProperty('right', '0px', 'important');
+      dropdownEl.style.setProperty('right', `${margin}px`, 'important');
       dropdownEl.style.setProperty('left', 'auto', 'important');
       dropdownEl.style.setProperty('transform', 'none', 'important');
+      dropdownEl.style.setProperty('max-width', `${Math.max(180, vw - margin * 2)}px`, 'important');
     }
 
-    if (placement.top !== undefined) {
-      dropdownEl.style.setProperty('top', `${placement.top}px`, 'important');
+    if (placement?.top !== undefined) {
+      dropdownEl.style.setProperty('top', `${Math.max(margin, Math.round(placement.top))}px`, 'important');
       dropdownEl.style.setProperty('bottom', 'auto', 'important');
-    }
-    if (placement.bottom !== undefined) {
-      dropdownEl.style.setProperty('bottom', `${placement.bottom}px`, 'important');
+    } else if (placement?.bottom !== undefined) {
+      dropdownEl.style.setProperty('bottom', `${Math.max(margin, Math.round(placement.bottom))}px`, 'important');
       dropdownEl.style.setProperty('top', 'auto', 'important');
     }
   }
@@ -666,7 +689,7 @@
     const offsetPx = isTightViewport()
       ? 24
       : Math.round((topBar.getBoundingClientRect().bottom - wrapperEl.getBoundingClientRect().top) / zoom) + 10;
-    setPopoverPlacement(dropdownEl, offsetPx > 0 ? { top: offsetPx } : {});
+    setPopoverPlacement(dropdownEl, offsetPx > 0 ? { top: offsetPx } : { top: 76 });
   }
 
   function positionDropdownAboveBottomBar(wrapperEl, dropdownEl) {
@@ -677,7 +700,7 @@
     const bottomTop = bottomBar ? bottomBar.getBoundingClientRect().top : wrapperEl.getBoundingClientRect().top;
     const offsetPx = isTightViewport()
       ? Math.max(16, Math.round((vh - bottomTop) / zoom) + 10)
-      : Math.max(10, Math.round((wrapperEl.getBoundingClientRect().bottom - bottomTop) / zoom) + 10);
+      : Math.max(14, Math.round((vh - bottomTop) / zoom) + 10);
     setPopoverPlacement(dropdownEl, { bottom: offsetPx });
   }
 
@@ -727,7 +750,12 @@
   function startGuardObserver() {
     const target = document.body;
     if (target) {
-      guardObserver.observe(target, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+      guardObserver.observe(target, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['style', 'class']
+      });
     }
   }
 

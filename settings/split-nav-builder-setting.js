@@ -16,6 +16,26 @@
     ]
   };
 
+  const DEFAULT_MORE_ITEMS = [
+    { text: 'About', href: 'about.html', sourceEl: null },
+    { text: 'Animal Welfare', href: 'animal-welfare.html', sourceEl: null },
+    { text: 'Environmental Welfare', href: 'environmental-welfare.html', sourceEl: null },
+    { text: 'Social Welfare', href: 'social-welfare.html', sourceEl: null },
+    { text: 'Photography', href: 'photography.html', sourceEl: null },
+    { text: 'Visual Artworks', href: 'visual-artworks.html', sourceEl: null },
+    { text: 'Design Concepts', href: 'design-concepts.html', sourceEl: null },
+    { text: 'Web Dev', href: 'web-dev.html', sourceEl: null },
+    { text: 'Defense Tech', href: 'defense-tech.html', sourceEl: null },
+    { text: 'Space Tech', href: 'space-tech.html', sourceEl: null },
+    { text: 'Local Travels', href: 'local-travels.html', sourceEl: null },
+    { text: 'Events', href: 'events.html', sourceEl: null },
+    { text: 'Timeline', href: 'timeline.html', sourceEl: null },
+    { text: 'RL 2028', href: 'rl2028.html', sourceEl: null },
+    { text: 'Merch', href: 'merch.html', sourceEl: null },
+    { text: 'Privacy', href: 'privacy.html', sourceEl: null },
+    { text: 'Terms', href: 'terms.html', sourceEl: null }
+  ];
+
   function getHelpers() {
     return (
       window.rorabinaGlassNav || {
@@ -33,7 +53,7 @@
   }
 
   function extractIcon(el) {
-    if (!el) return '<span class="split-item-icon">•</span>';
+    if (!el) return '<span class="split-item-icon" style="pointer-events:none">•</span>';
     const icon = el.querySelector('[class*="mobi"], [class*="mbr-iconfont"], [class*="fa"], svg, i');
     if (icon) {
       const clone = icon.cloneNode(true);
@@ -126,7 +146,6 @@
     const margin = 12;
     const gap = 10;
 
-    // Measure naturally first inside viewport bounds
     popoverEl.style.setProperty('position', 'fixed', 'important');
     popoverEl.style.setProperty('display', 'flex', 'important');
     popoverEl.style.setProperty('flex-direction', 'column', 'important');
@@ -163,7 +182,6 @@
 
     applyOpenPopoverStyles(popoverEl, left, top, maxHeightPx);
 
-    // Allow optional helper adjustment while enforcing viewport safety
     if (typeof helpers?.positionDropdownAboveBottomBar === 'function') {
       try {
         helpers.positionDropdownAboveBottomBar(wrapperEl, popoverEl);
@@ -271,6 +289,8 @@
       : (document.documentElement.clientWidth || window.innerWidth) <= TIGHT_WIDTH_MAX;
     moreDropdown.innerHTML = '';
 
+    const resolvedMore = Array.isArray(moreItems) && moreItems.length > 0 ? moreItems : DEFAULT_MORE_ITEMS;
+
     if (isTight && bottomItems.length > 0) {
       const iconsTitle = document.createElement('div');
       iconsTitle.className = 'split-tight-more-section-title';
@@ -303,7 +323,7 @@
         moreDropdown.appendChild(link);
       });
 
-      if (moreItems.length > 0) {
+      if (resolvedMore.length > 0) {
         const divider = document.createElement('div');
         divider.className = 'split-tight-more-divider';
         moreDropdown.appendChild(divider);
@@ -315,11 +335,13 @@
       }
     }
 
-    moreItems.forEach((m) => {
+    resolvedMore.forEach((m) => {
       const link = document.createElement('a');
       link.href = m.href;
       link.textContent = m.text;
-      helpers.copyTypography(m.sourceEl, link, sampleDropItem);
+      helpers.copyTypography(m.sourceEl, link, sampleDropItem || sampleLink);
+      link.style.setProperty('display', 'block', 'important');
+      link.style.setProperty('pointer-events', 'auto', 'important');
       link.addEventListener('click', () => {
         moreWrapper.classList.remove('is-open');
         moreBtn.setAttribute('aria-expanded', 'false');
@@ -579,7 +601,7 @@
         triggerBtn.innerHTML = `${item.iconHtml}<span class="split-item-text">${item.text}</span>`;
 
         const itemPopover = document.createElement('div');
-        itemPopover.className = 'split-item-popover split-more-dropdown';
+        itemPopover.className = 'split-item-popover';
         populateItemPopover(itemPopover, itemWrapper, triggerBtn, item, sampleLink, sampleDropItem);
 
         const handleItemToggle = (e) => {
@@ -603,7 +625,6 @@
         };
 
         triggerBtn.addEventListener('click', handleItemToggle);
-        itemWrapper.addEventListener('click', handleItemToggle);
 
         itemWrapper.appendChild(triggerBtn);
         itemWrapper.appendChild(itemPopover);
