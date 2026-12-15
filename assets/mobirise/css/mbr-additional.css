@@ -1596,6 +1596,7 @@ a {
   display: flex;
   justify-content: center;
   align-items: center;
+  display: none;
 }
 @media (max-width: 768px) {
   .cid-vD01iVIude .embla__button {
@@ -2422,7 +2423,7 @@ a {
   text-align: justify;
 }
 .cid-vD49E1FiAJ {
-  padding-top: 3rem;
+  padding-top: 1rem;
   padding-bottom: 0rem;
   background-color: #edefeb;
 }
@@ -2465,7 +2466,7 @@ a {
   text-align: justify;
 }
 .cid-vD4jhS5vc7 {
-  padding-top: 2rem;
+  padding-top: 1rem;
   padding-bottom: 0rem;
   background-color: #edefeb;
 }
