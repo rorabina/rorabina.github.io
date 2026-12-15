@@ -93,20 +93,40 @@
     return [];
   }
 
+  function applyOpenPopoverStyles(popoverEl, left, top) {
+    popoverEl.style.setProperty('position', 'fixed', 'important');
+    popoverEl.style.setProperty('left', `${Math.round(left)}px`, 'important');
+    popoverEl.style.setProperty('top', `${Math.round(top)}px`, 'important');
+    popoverEl.style.setProperty('bottom', 'auto', 'important');
+    popoverEl.style.setProperty('right', 'auto', 'important');
+    popoverEl.style.setProperty('transform', 'none', 'important');
+    popoverEl.style.setProperty('z-index', '10070', 'important');
+    popoverEl.style.setProperty('display', 'flex', 'important');
+    popoverEl.style.setProperty('flex-direction', 'column', 'important');
+    popoverEl.style.setProperty('opacity', '1', 'important');
+    popoverEl.style.setProperty('visibility', 'visible', 'important');
+    popoverEl.style.setProperty('pointer-events', 'auto', 'important');
+  }
+
   function placePopoverAboveTrigger(wrapperEl, popoverEl, helpers) {
     if (!wrapperEl || !popoverEl) return;
-    if (typeof helpers?.positionDropdownAboveBottomBar === 'function') {
-      helpers.positionDropdownAboveBottomBar(wrapperEl, popoverEl);
-    }
     const trigger = wrapperEl.querySelector('button, a');
     if (!trigger) return;
     const trigRect = trigger.getBoundingClientRect();
-    const popRect = popoverEl.getBoundingClientRect();
     if (!trigRect.width && !trigRect.height) return;
 
     const margin = 12;
-    const popWidth = popRect.width || 190;
-    const popHeight = popRect.height || 120;
+    popoverEl.style.setProperty('position', 'fixed', 'important');
+    popoverEl.style.setProperty('display', 'flex', 'important');
+    popoverEl.style.setProperty('flex-direction', 'column', 'important');
+    popoverEl.style.setProperty('opacity', '1', 'important');
+    popoverEl.style.setProperty('visibility', 'visible', 'important');
+    popoverEl.style.setProperty('left', `${margin}px`, 'important');
+    popoverEl.style.setProperty('top', `${margin}px`, 'important');
+
+    const popRect = popoverEl.getBoundingClientRect();
+    const popWidth = Math.max(popRect.width || 0, 180);
+    const popHeight = Math.max(popRect.height || 0, 96);
 
     let left = trigRect.left + trigRect.width / 2 - popWidth / 2;
     left = Math.max(margin, Math.min(left, window.innerWidth - popWidth - margin));
@@ -116,17 +136,25 @@
       top = Math.min(window.innerHeight - popHeight - margin, trigRect.bottom + 10);
     }
 
-    popoverEl.style.setProperty('position', 'fixed', 'important');
-    popoverEl.style.setProperty('left', `${Math.round(left)}px`, 'important');
-    popoverEl.style.setProperty('top', `${Math.round(top)}px`, 'important');
-    popoverEl.style.setProperty('bottom', 'auto', 'important');
-    popoverEl.style.setProperty('right', 'auto', 'important');
-    popoverEl.style.setProperty('z-index', '10060', 'important');
-    popoverEl.style.setProperty('display', 'flex', 'important');
-    popoverEl.style.setProperty('flex-direction', 'column', 'important');
-    popoverEl.style.setProperty('opacity', '1', 'important');
-    popoverEl.style.setProperty('visibility', 'visible', 'important');
-    popoverEl.style.setProperty('pointer-events', 'auto', 'important');
+    applyOpenPopoverStyles(popoverEl, left, top);
+
+    if (typeof helpers?.positionDropdownAboveBottomBar === 'function') {
+      try {
+        helpers.positionDropdownAboveBottomBar(wrapperEl, popoverEl);
+        const afterHelperRect = popoverEl.getBoundingClientRect();
+        if (afterHelperRect.width > 0 && afterHelperRect.height > 0) {
+          let clampedLeft = Math.max(margin, Math.min(afterHelperRect.left, window.innerWidth - afterHelperRect.width - margin));
+          let clampedTop = afterHelperRect.top;
+          if (clampedTop + afterHelperRect.height > window.innerHeight - margin) {
+            clampedTop = trigRect.top - afterHelperRect.height - 10;
+          }
+          if (clampedTop < margin) {
+            clampedTop = margin;
+          }
+          applyOpenPopoverStyles(popoverEl, clampedLeft, clampedTop);
+        }
+      } catch (_) {}
+    }
   }
 
   function hidePopoverElement(popoverEl) {
@@ -136,6 +164,7 @@
     popoverEl.style.removeProperty('top');
     popoverEl.style.removeProperty('bottom');
     popoverEl.style.removeProperty('right');
+    popoverEl.style.removeProperty('transform');
     popoverEl.style.removeProperty('z-index');
     popoverEl.style.removeProperty('display');
     popoverEl.style.removeProperty('flex-direction');
@@ -504,7 +533,7 @@
         itemPopover.className = 'split-item-popover split-more-dropdown';
         populateItemPopover(itemPopover, itemWrapper, triggerBtn, item, sampleLink, sampleDropItem);
 
-        triggerBtn.addEventListener('click', (e) => {
+        const handleItemToggle = (e) => {
           e.preventDefault();
           e.stopPropagation();
           downloadWrapper.classList.remove('is-open');
@@ -515,11 +544,14 @@
           triggerBtn.setAttribute('aria-expanded', String(isOpen));
           if (isOpen) {
             populateItemPopover(itemPopover, itemWrapper, triggerBtn, item, sampleLink, sampleDropItem);
+            placePopoverAboveTrigger(itemWrapper, itemPopover, getHelpers());
             requestAnimationFrame(() => placePopoverAboveTrigger(itemWrapper, itemPopover, getHelpers()));
           } else {
             hidePopoverElement(itemPopover);
           }
-        });
+        };
+
+        triggerBtn.addEventListener('click', handleItemToggle);
 
         itemWrapper.appendChild(triggerBtn);
         itemWrapper.appendChild(itemPopover);
@@ -565,6 +597,7 @@
       moreBtn.setAttribute('aria-expanded', String(isOpen));
       if (isOpen) {
         populateMoreDropdown(moreDropdown, moreWrapper, moreBtn, bottomItems, moreItems, sampleLink, sampleDropItem);
+        placePopoverAboveTrigger(moreWrapper, moreDropdown, getHelpers());
         requestAnimationFrame(() => placePopoverAboveTrigger(moreWrapper, moreDropdown, getHelpers()));
       } else {
         hidePopoverElement(moreDropdown);
