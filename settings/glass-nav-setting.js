@@ -359,15 +359,17 @@
   }
 
   function applyCenteredFallback(dropdownEl) {
+    dropdownEl.style.setProperty('position', 'fixed', 'important');
     dropdownEl.style.setProperty('left', '50%', 'important');
     dropdownEl.style.setProperty('right', 'auto', 'important');
     dropdownEl.style.setProperty('transform', 'translateX(-50%)', 'important');
     dropdownEl.style.setProperty('max-width', 'calc(100vw - 24px)', 'important');
   }
 
-  function applyRightAligned(dropdownEl, wrapperEl, vw, zoom) {
+  function applyWrapperAligned(dropdownEl, wrapperEl, vw, zoom) {
     const wrapRect = wrapperEl.getBoundingClientRect();
     const rightPx = Math.max(VIEWPORT_EDGE_MARGIN, Math.round((vw - wrapRect.right) / zoom));
+    dropdownEl.style.setProperty('position', 'fixed', 'important');
     dropdownEl.style.setProperty('left', 'auto', 'important');
     dropdownEl.style.setProperty('right', `${rightPx}px`, 'important');
     dropdownEl.style.setProperty('transform', 'none', 'important');
@@ -384,7 +386,6 @@
         ? Math.max(150, Math.round(vh - 110))
         : Math.max(180, Math.round(vh - 150));
 
-      dropdownEl.style.setProperty('position', 'fixed', 'important');
       dropdownEl.style.setProperty('visibility', 'visible', 'important');
       dropdownEl.style.setProperty('max-height', `${maxHeightPx}px`, 'important');
       dropdownEl.style.setProperty('overflow-y', 'auto', 'important');
@@ -408,7 +409,7 @@
 
       dropdownEl.style.removeProperty('width');
       dropdownEl.style.removeProperty('min-width');
-      applyRightAligned(dropdownEl, wrapperEl, vw, zoom);
+      applyWrapperAligned(dropdownEl, wrapperEl, vw, zoom);
 
       const rect = dropdownEl.getBoundingClientRect();
       if (rect.width > 0 && (rect.left < VIEWPORT_EDGE_MARGIN || rect.right > vw - VIEWPORT_EDGE_MARGIN)) {
