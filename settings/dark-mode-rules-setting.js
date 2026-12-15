@@ -190,10 +190,14 @@
         color: #edefeb !important;
       }
 
-      /* Numbering inside counter-container (.mbr-text.counter-container.mbr-fonts-style.display-7 / .mbr.text.counter-container) set to #edefeb in dark mode */
-      html.${DARK_CLASS} :is(div.mbr-text.counter-container.mbr-fonts-style.display-7, div.mbr.text.counter-container.mbr-fonts-style.display-7, .counter-container) ol > li,
-      html.${DARK_CLASS} :is(div.mbr-text.counter-container.mbr-fonts-style.display-7, div.mbr.text.counter-container.mbr-fonts-style.display-7, .counter-container) ol > li:is(::marker, ::before, ::after),
-      html.${DARK_CLASS} :is(div.mbr-text.counter-container.mbr-fonts-style.display-7, div.mbr.text.counter-container.mbr-fonts-style.display-7, .counter-container) ol li:is(::marker, ::before, ::after) {
+      /* Ordered list counter numbers inside div.mbr-text.counter-container.mbr-fonts-style.display-7 ol set to #edefeb in dark mode */
+      html.${DARK_CLASS} div.mbr-text.counter-container.mbr-fonts-style.display-7 ol,
+      html.${DARK_CLASS} div.mbr-text.counter-container.mbr-fonts-style.display-7 ol > li,
+      html.${DARK_CLASS} div.mbr-text.counter-container.mbr-fonts-style.display-7 ol > li::before,
+      html.${DARK_CLASS} div.mbr-text.counter-container.mbr-fonts-style.display-7 ol > li::after,
+      html.${DARK_CLASS} div.mbr-text.counter-container.mbr-fonts-style.display-7 ol > li::marker,
+      html.${DARK_CLASS} .counter-container ol > li::before,
+      html.${DARK_CLASS} .counter-container ol > li::marker {
         color: #edefeb !important;
       }
 
