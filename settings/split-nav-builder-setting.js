@@ -13,6 +13,7 @@
         isAppearancePopoverVisible: () => false,
         copyTypography: () => {},
         syncAllNavTypography: () => {},
+        closeAllPopovers: () => {},
         positionDropdownBelowTopBar: () => {},
         positionDropdownAboveBottomBar: () => {}
       }
@@ -20,6 +21,7 @@
   }
 
   function extractIcon(el) {
+    if (!el) return '<span class="split-item-icon">•</span>';
     const icon = el.querySelector('[class*="mobi"], [class*="mbr-iconfont"], [class*="fa"], svg, i');
     if (icon) {
       const clone = icon.cloneNode(true);
@@ -42,13 +44,31 @@
     if (/^save\s+offline$/i.test(cleaned)) {
       return 'Save';
     }
+    if (/^insights$/i.test(cleaned) || (href && /insights\.html/i.test(href) && !cleaned)) {
+      return 'Insights';
+    }
+    if (/^portfolio$/i.test(cleaned) || (href && /portfolio\.html/i.test(href) && !cleaned)) {
+      return 'Portfolio';
+    }
     return cleaned;
   }
 
   function cleanText(el) {
+    if (!el) return '';
     const clone = el.cloneNode(true);
     clone.querySelectorAll('[class*="mobi"], [class*="mbr-iconfont"], [class*="fa"], svg, i').forEach((n) => n.remove());
     return normalizeLabelText(clone.textContent || '', el.getAttribute('href') || '');
+  }
+
+  function isDedicatedBottomDropdown(labelLower, href) {
+    return (
+      labelLower === 'insights' ||
+      labelLower.startsWith('insights ') ||
+      (href && /insights\.html/i.test(href)) ||
+      labelLower === 'portfolio' ||
+      labelLower.startsWith('portfolio ') ||
+      (href && /portfolio\.html/i.test(href))
+    );
   }
 
   function renderFallbackChoice(dropdownEl) {
@@ -57,21 +77,20 @@
       dropdownEl.classList.add('is-ready-compact');
       dropdownEl.innerHTML =
         `<div style="display:flex;flex-direction:column;gap:6px;font:inherit;color:inherit">` +
-          `<div style="font-weight:400 !important" class="pwa-ready-text">Ready for offline use!</div>` +
+        `<div style="font-weight:400 !important" class="pwa-ready-text">Ready for offline use!</div>` +
         `</div>`;
       return;
     }
     dropdownEl.classList.remove('is-ready-compact');
     dropdownEl.innerHTML =
       `<div style="display:flex;flex-direction:column;gap:8px;font:inherit;color:inherit">` +
-        `<div style="font-weight:700">Download for Offline Use?</div>` +
-        `<div style="font-size:.88em;line-height:1.35;opacity:.95">Offline bundle size.</div>` +
-        `<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">` +
-          `<button type="button" class="split-dl-no" style="border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.12);color:inherit;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">No</button>` +
-          `<button type="button" class="split-dl-yes" style="border:none;background:#3b82f6;color:#fff;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">Yes</button>` +
-        `</div>` +
+      `<div style="font-weight:700">Download for Offline Use?</div>` +
+      `<div style="font-size:.88em;line-height:1.35;opacity:.95">Offline bundle size.</div>` +
+      `<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">` +
+      `<button type="button" class="split-dl-no" style="border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.12);color:inherit;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">No</button>` +
+      `<button type="button" class="split-dl-yes" style="border:none;background:#3b82f6;color:#fff;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">Yes</button>` +
+      `</div>` +
       `</div>`;
-
     dropdownEl.querySelector('.split-dl-no')?.addEventListener('click', () => {
       document.getElementById('split-download-wrapper')?.classList.remove('is-open');
       document.getElementById('split-download-toggle-btn')?.setAttribute('aria-expanded', 'false');
@@ -83,23 +102,53 @@
     });
   }
 
+  function populateItemPopover(popoverEl, wrapperEl, triggerBtn, item, sampleLink, sampleDropItem) {
+    if (!popoverEl) return;
+    const helpers = getHelpers();
+    popoverEl.innerHTML = '';
+    const subLinks = Array.isArray(item.subLinks) ? item.subLinks : [];
+    if (subLinks.length > 0) {
+      subLinks.forEach((sub) => {
+        const link = document.createElement('a');
+        link.href = sub.href;
+        link.textContent = sub.text;
+        helpers.copyTypography(sub.sourceEl, link, sampleDropItem || sampleLink);
+        link.addEventListener('click', () => {
+          wrapperEl.classList.remove('is-open');
+          triggerBtn.setAttribute('aria-expanded', 'false');
+        });
+        popoverEl.appendChild(link);
+      });
+    } else if (item.href && item.href !== '#') {
+      const link = document.createElement('a');
+      link.href = item.href;
+      link.textContent = item.text;
+      helpers.copyTypography(item.sourceEl, link, sampleDropItem || sampleLink);
+      link.addEventListener('click', () => {
+        wrapperEl.classList.remove('is-open');
+        triggerBtn.setAttribute('aria-expanded', 'false');
+      });
+      popoverEl.appendChild(link);
+    }
+  }
+
   function populateMoreDropdown(moreDropdown, moreWrapper, moreBtn, bottomItems, moreItems, sampleLink, sampleDropItem) {
     if (!moreDropdown) return;
     const helpers = getHelpers();
-    const isTight = helpers.isTightViewport ? helpers.isTightViewport() : (document.documentElement.clientWidth || window.innerWidth) <= TIGHT_WIDTH_MAX;
-
+    const isTight = helpers.isTightViewport
+      ? helpers.isTightViewport()
+      : (document.documentElement.clientWidth || window.innerWidth) <= TIGHT_WIDTH_MAX;
     moreDropdown.innerHTML = '';
-
     if (isTight && bottomItems.length > 0) {
       const iconsTitle = document.createElement('div');
       iconsTitle.className = 'split-tight-more-section-title';
       iconsTitle.textContent = 'Navigation';
       helpers.copyTypography(sampleDropItem || sampleLink, iconsTitle, sampleLink);
       moreDropdown.appendChild(iconsTitle);
-
       bottomItems.forEach((item) => {
+        const targetHref = (Array.isArray(item.subLinks) && item.subLinks[0]?.href) || item.href || '#';
         const link = document.createElement('a');
-        link.href = item.href;
+        link.href = targetHref;
         link.className = 'split-tight-more-item';
         link.innerHTML = `${item.iconHtml || ''}<span class="split-tight-item-label">${item.text}</span>`;
         helpers.copyTypography(item.sourceEl, link, sampleDropItem || sampleLink);
@@ -119,12 +168,10 @@
         });
         moreDropdown.appendChild(link);
       });
-
       if (moreItems.length > 0) {
         const divider = document.createElement('div');
         divider.className = 'split-tight-more-divider';
         moreDropdown.appendChild(divider);
-
         const moreTitle = document.createElement('div');
         moreTitle.className = 'split-tight-more-section-title';
         moreTitle.textContent = 'More';
@@ -132,7 +179,6 @@
         moreDropdown.appendChild(moreTitle);
       }
     }
-
     moreItems.forEach((m) => {
       const link = document.createElement('a');
       link.href = m.href;
@@ -144,6 +190,16 @@
       });
       moreDropdown.appendChild(link);
     });
+  }
+
+  function closeOtherBottomPopovers(exceptWrapper) {
+    document
+      .querySelectorAll(`#${BOTTOM_BAR_ID} .split-more-wrapper.is-open, #${BOTTOM_BAR_ID} .split-item-popover-wrapper.is-open`)
+      .forEach((w) => {
+        if (exceptWrapper && w === exceptWrapper) return;
+        w.classList.remove('is-open');
+        w.querySelector('[aria-expanded]')?.setAttribute('aria-expanded', 'false');
+      });
   }
 
   function styleNavbarPill() {
@@ -189,6 +245,25 @@
       const dropLinks = Array.from(li.querySelectorAll('.dropdown-menu a, .dropdown-item'));
       const mainLink = li.querySelector(':scope > a.nav-link, :scope > a, :scope > button');
       const label = cleanText(mainLink || li).toLowerCase();
+      const mainHref = (mainLink && mainLink.getAttribute('href')) || '#';
+
+      if (dropLinks.length > 0 && isDedicatedBottomDropdown(label, mainHref)) {
+        const parsedSubLinks = dropLinks
+          .map((a) => {
+            const href = a.getAttribute('href');
+            const text = normalizeLabelText(cleanText(a), href);
+            return text && href ? { text, href, sourceEl: a } : null;
+          })
+          .filter(Boolean);
+        bottomItems.push({
+          text: normalizeLabelText(cleanText(mainLink || li), mainHref),
+          href: mainHref,
+          iconHtml: extractIcon(mainLink || li),
+          sourceEl: mainLink || li,
+          subLinks: parsedSubLinks
+        });
+        return;
+      }
 
       if (dropLinks.length > 0 || label.includes('more')) {
         dropLinks.forEach((a) => {
@@ -200,14 +275,13 @@
       }
 
       if (!mainLink) return;
-      const href = mainLink.getAttribute('href') || '#';
       const item = {
-        text: normalizeLabelText(cleanText(mainLink), href),
-        href,
+        text: normalizeLabelText(cleanText(mainLink), mainHref),
+        href: mainHref,
         iconHtml: extractIcon(mainLink),
-        sourceEl: mainLink
+        sourceEl: mainLink,
+        subLinks: []
       };
-
       if (label.includes('mobile app')) {
         mobileApp = item;
       } else if (label === 'save' || label.includes('save offline') || label.includes('offline')) {
@@ -227,14 +301,12 @@
     brandGroup.className = 'split-brand-group';
     brandGroup.href = brandHref;
     copyTypography(brandTextSource, brandGroup, sampleLink);
-
     if (brandImg && brandImg.getAttribute('src')) {
       const imgClone = document.createElement('img');
       imgClone.src = brandImg.getAttribute('src');
       imgClone.alt = brandName;
       brandGroup.appendChild(imgClone);
     }
-
     const brandLabel = document.createElement('span');
     brandLabel.className = 'split-brand-text';
     brandLabel.textContent = brandName;
@@ -268,9 +340,7 @@
     downloadBtn.setAttribute('title', saveLabel);
     downloadBtn.setAttribute('aria-expanded', 'false');
     copyTypography(offlineTrigger?.sourceEl || sampleLink, downloadBtn, sampleLink);
-    downloadBtn.innerHTML =
-      `${offlineTrigger?.iconHtml || '<span class="split-item-icon">⬇</span>'}` +
-      `<span class="split-update-badge" aria-hidden="true">1</span>`;
+    downloadBtn.innerHTML = `${offlineTrigger?.iconHtml || '<span class="split-item-icon">⬇</span>'}<span class="split-update-badge" aria-hidden="true">1</span>`;
 
     const downloadDropdown = document.createElement('div');
     downloadDropdown.id = 'split-download-dropdown';
@@ -278,18 +348,12 @@
     copyTypography(sampleDropItem || sampleLink, downloadDropdown, sampleLink);
     renderFallbackChoice(downloadDropdown);
 
-    let moreWrapperRef = null;
-    let moreBtnRef = null;
-
     downloadBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
       const willOpen = !downloadWrapper.classList.contains('is-open');
       closeAppearancePopovers();
-      if (moreWrapperRef) {
-        moreWrapperRef.classList.remove('is-open');
-        moreBtnRef?.setAttribute('aria-expanded', 'false');
-      }
+      closeOtherBottomPopovers(null);
       downloadWrapper.classList.toggle('is-open', willOpen);
       downloadBtn.setAttribute('aria-expanded', String(willOpen));
       if (willOpen) {
@@ -323,22 +387,16 @@
         e.stopPropagation();
         downloadWrapper.classList.remove('is-open');
         downloadBtn.setAttribute('aria-expanded', 'false');
-        if (moreWrapperRef) {
-          moreWrapperRef.classList.remove('is-open');
-          moreBtnRef?.setAttribute('aria-expanded', 'false');
-        }
-
+        closeOtherBottomPopovers(null);
         if (typeof window.rorabinaAppearancePopover?.toggle === 'function') {
           window.rorabinaAppearancePopover.toggle();
           return;
         }
-
         if (isAppearancePopoverVisible()) {
           closeAppearancePopovers();
           darkBtn.setAttribute('aria-expanded', 'false');
           return;
         }
-
         if (darkModeItem.sourceEl && darkModeItem.sourceEl !== darkBtn) {
           darkModeItem.sourceEl.click();
           darkBtn.setAttribute('aria-expanded', 'true');
@@ -357,19 +415,56 @@
     bottomRow.className = 'split-bottom-nav';
 
     bottomItems.forEach((item) => {
-      const link = document.createElement('a');
-      link.className = 'split-nav-item';
-      link.href = item.href;
-      link.setAttribute('aria-label', item.text);
-      link.setAttribute('title', item.text);
-      copyTypography(item.sourceEl, link, sampleLink);
-      link.innerHTML = `${item.iconHtml}<span class="split-item-text">${item.text}</span>`;
-      bottomRow.appendChild(link);
+      const hasSubLinks = Array.isArray(item.subLinks) && item.subLinks.length > 0;
+      if (hasSubLinks) {
+        const itemWrapper = document.createElement('div');
+        itemWrapper.className = 'split-item-popover-wrapper';
+
+        const triggerBtn = document.createElement('button');
+        triggerBtn.type = 'button';
+        triggerBtn.className = 'split-nav-item';
+        triggerBtn.setAttribute('aria-label', item.text);
+        triggerBtn.setAttribute('title', item.text);
+        triggerBtn.setAttribute('aria-expanded', 'false');
+        copyTypography(item.sourceEl, triggerBtn, sampleLink);
+        triggerBtn.innerHTML = `${item.iconHtml}<span class="split-item-text">${item.text}</span>`;
+
+        const itemPopover = document.createElement('div');
+        itemPopover.className = 'split-item-popover split-more-dropdown';
+        populateItemPopover(itemPopover, itemWrapper, triggerBtn, item, sampleLink, sampleDropItem);
+
+        triggerBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          downloadWrapper.classList.remove('is-open');
+          downloadBtn.setAttribute('aria-expanded', 'false');
+          closeAppearancePopovers();
+          closeOtherBottomPopovers(itemWrapper);
+          const isOpen = itemWrapper.classList.toggle('is-open');
+          triggerBtn.setAttribute('aria-expanded', String(isOpen));
+          if (isOpen) {
+            populateItemPopover(itemPopover, itemWrapper, triggerBtn, item, sampleLink, sampleDropItem);
+            positionDropdownAboveBottomBar(itemWrapper, itemPopover);
+          }
+        });
+
+        itemWrapper.appendChild(triggerBtn);
+        itemWrapper.appendChild(itemPopover);
+        bottomRow.appendChild(itemWrapper);
+      } else {
+        const link = document.createElement('a');
+        link.className = 'split-nav-item';
+        link.href = item.href;
+        link.setAttribute('aria-label', item.text);
+        link.setAttribute('title', item.text);
+        copyTypography(item.sourceEl, link, sampleLink);
+        link.innerHTML = `${item.iconHtml}<span class="split-item-text">${item.text}</span>`;
+        bottomRow.appendChild(link);
+      }
     });
 
     const moreWrapper = document.createElement('div');
     moreWrapper.className = 'split-more-wrapper';
-    moreWrapperRef = moreWrapper;
 
     const moreBtn = document.createElement('button');
     moreBtn.type = 'button';
@@ -377,7 +472,6 @@
     moreBtn.setAttribute('aria-label', 'More menu');
     moreBtn.setAttribute('title', 'More');
     moreBtn.setAttribute('aria-expanded', 'false');
-    moreBtnRef = moreBtn;
     copyTypography(sampleLink, moreBtn, brandTextSource);
     moreBtn.innerHTML =
       `<span class="split-mobirise-burger" aria-hidden="true"><span></span><span></span><span></span></span>` +
@@ -393,6 +487,7 @@
       downloadWrapper.classList.remove('is-open');
       downloadBtn.setAttribute('aria-expanded', 'false');
       closeAppearancePopovers();
+      closeOtherBottomPopovers(moreWrapper);
       const isOpen = moreWrapper.classList.toggle('is-open');
       moreBtn.setAttribute('aria-expanded', String(isOpen));
       if (isOpen) {
@@ -406,12 +501,12 @@
     if (!document.documentElement.dataset.splitNavDocBound) {
       document.documentElement.dataset.splitNavDocBound = 'true';
       document.addEventListener('click', (e) => {
-        const mw = document.querySelector('.split-more-wrapper');
-        const mb = mw ? mw.querySelector('.split-more-wrapper > button.split-nav-item') : null;
-        if (mw && !mw.contains(e.target)) {
-          mw.classList.remove('is-open');
-          mb?.setAttribute('aria-expanded', 'false');
-        }
+        document.querySelectorAll(`#${BOTTOM_BAR_ID} .split-more-wrapper.is-open, #${BOTTOM_BAR_ID} .split-item-popover-wrapper.is-open`).forEach((w) => {
+          if (!w.contains(e.target)) {
+            w.classList.remove('is-open');
+            w.querySelector('[aria-expanded]')?.setAttribute('aria-expanded', 'false');
+          }
+        });
         const dw = document.getElementById('split-download-wrapper');
         const db = document.getElementById('split-download-toggle-btn');
         if (dw && !dw.contains(e.target)) {
@@ -432,8 +527,8 @@
     moreWrapper.appendChild(moreBtn);
     moreWrapper.appendChild(moreDropdown);
     bottomRow.appendChild(moreWrapper);
-    bottomBar.appendChild(bottomRow);
 
+    bottomBar.appendChild(bottomRow);
     if (document.body) {
       document.body.appendChild(topBar);
       document.body.appendChild(bottomBar);
@@ -455,17 +550,23 @@
     }
   }
 
+  function repositionOpenBottomPopovers() {
+    const { positionDropdownAboveBottomBar } = getHelpers();
+    document
+      .querySelectorAll(`#${BOTTOM_BAR_ID} .split-more-wrapper.is-open, #${BOTTOM_BAR_ID} .split-item-popover-wrapper.is-open`)
+      .forEach((wrapper) => {
+        const pop = wrapper.querySelector('.split-more-dropdown, .split-item-popover');
+        if (pop) positionDropdownAboveBottomBar(wrapper, pop);
+      });
+  }
+
   function resyncNavOnViewportChange() {
-    const { syncTightLayout, syncAllNavTypography, positionDropdownAboveBottomBar } = getHelpers();
+    const { syncTightLayout, syncAllNavTypography } = getHelpers();
     tryBuildSplitNav();
     syncTightLayout(document.getElementById(TOP_BAR_ID), document.getElementById(BOTTOM_BAR_ID));
     syncAllNavTypography();
     window.positionSplitDownloadDropdown?.();
-    const openMoreWrapper = document.querySelector('.split-more-wrapper.is-open');
-    if (openMoreWrapper) {
-      const openMoreDropdown = openMoreWrapper.querySelector('.split-more-dropdown');
-      if (openMoreDropdown) positionDropdownAboveBottomBar(openMoreWrapper, openMoreDropdown);
-    }
+    repositionOpenBottomPopovers();
   }
 
   if (document.readyState === 'loading') {
@@ -473,43 +574,32 @@
   } else {
     resyncNavOnViewportChange();
   }
-
   window.addEventListener('load', () => {
     resyncNavOnViewportChange();
     setTimeout(() => getHelpers().syncAllNavTypography(), 180);
   });
-
   window.addEventListener('resize', () => {
-    const { syncTightLayout, syncAllNavTypography, positionDropdownAboveBottomBar } = getHelpers();
+    const { syncTightLayout, syncAllNavTypography } = getHelpers();
     syncTightLayout(document.getElementById(TOP_BAR_ID), document.getElementById(BOTTOM_BAR_ID));
     syncAllNavTypography();
     window.positionSplitDownloadDropdown?.();
-    const openMoreWrapper = document.querySelector('.split-more-wrapper.is-open');
-    if (openMoreWrapper) {
-      const openMoreDropdown = openMoreWrapper.querySelector('.split-more-dropdown');
-      if (openMoreDropdown) positionDropdownAboveBottomBar(openMoreWrapper, openMoreDropdown);
-    }
+    repositionOpenBottomPopovers();
     setTimeout(syncAllNavTypography, 120);
   });
-
   window.addEventListener('orientationchange', () => {
-    const { syncTightLayout, syncAllNavTypography, positionDropdownAboveBottomBar } = getHelpers();
+    const { syncTightLayout, syncAllNavTypography } = getHelpers();
     syncTightLayout(document.getElementById(TOP_BAR_ID), document.getElementById(BOTTOM_BAR_ID));
     syncAllNavTypography();
     setTimeout(() => {
       window.splitNavSizeSync?.();
       syncAllNavTypography();
       window.positionSplitDownloadDropdown?.();
-      const openMoreWrapper = document.querySelector('.split-more-wrapper.is-open');
-      if (openMoreWrapper) {
-        const openMoreDropdown = openMoreWrapper.querySelector('.split-more-dropdown');
-        if (openMoreDropdown) positionDropdownAboveBottomBar(openMoreWrapper, openMoreDropdown);
-      }
+      repositionOpenBottomPopovers();
     }, 180);
   });
-
   window.addEventListener('pageshow', () => {
     getHelpers().syncAllNavTypography();
     window.positionSplitDownloadDropdown?.();
+    repositionOpenBottomPopovers();
   });
 })();
