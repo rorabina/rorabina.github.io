@@ -90,13 +90,13 @@
     }
     .split-more-wrapper,.split-item-popover-wrapper,.split-download-wrapper{position:relative !important;display:inline-flex !important;align-items:center !important;}
     .split-more-dropdown,.split-item-popover{
-      display:none;position:absolute !important;bottom:calc(100% + 10px) !important;top:auto !important;
-      right:0 !important;left:auto !important;width:max-content !important;min-width:190px !important;
+      display:none;position:fixed !important;bottom:auto !important;top:auto !important;
+      right:auto !important;left:auto !important;width:max-content !important;min-width:190px !important;
       max-width:calc(100vw - 24px) !important;
     }
     .split-more-wrapper.is-open .split-more-dropdown,
     .split-item-popover-wrapper.is-open .split-item-popover{display:block !important;}
-    .split-download-dropdown{display:none;position:absolute !important;top:calc(100% + 10px) !important;right:0 !important;left:auto !important;width:auto !important;max-width:calc(100vw - 24px) !important;}
+    .split-download-dropdown{display:none;position:fixed !important;top:auto !important;bottom:auto !important;right:auto !important;left:auto !important;width:auto !important;max-width:calc(100vw - 24px) !important;}
     @media (min-width:769px){.split-download-dropdown{width:380px !important;min-width:380px !important;}}
     .split-download-dropdown.is-ready-compact{width:max-content !important;min-width:0 !important;}
     .split-download-wrapper.is-open .split-download-dropdown{display:block !important;}
@@ -358,14 +358,6 @@
     } catch (_) {}
   }
 
-  function applyOriginalAlignment(dropdownEl) {
-    dropdownEl.style.removeProperty('position');
-    dropdownEl.style.removeProperty('left');
-    dropdownEl.style.removeProperty('transform');
-    dropdownEl.style.setProperty('right', '0px', 'important');
-    dropdownEl.style.setProperty('max-width', 'calc(100vw - 24px)', 'important');
-  }
-
   function applyCenteredFallback(dropdownEl) {
     dropdownEl.style.setProperty('position', 'fixed', 'important');
     dropdownEl.style.setProperty('left', '50%', 'important');
@@ -374,15 +366,33 @@
     dropdownEl.style.setProperty('max-width', 'calc(100vw - 24px)', 'important');
   }
 
-  function setPopoverPlacement(dropdownEl, placement) {
-    if (!dropdownEl) return;
+  function applyUniformRightAlignment(dropdownEl, wrapperEl, vw, zoom) {
+    const wrapRect = wrapperEl.getBoundingClientRect();
+    const rightPx = Math.max(VIEWPORT_EDGE_MARGIN, Math.round((vw - wrapRect.right) / zoom));
+    dropdownEl.style.setProperty('position', 'fixed', 'important');
+    dropdownEl.style.setProperty('left', 'auto', 'important');
+    dropdownEl.style.setProperty('right', `${rightPx}px`, 'important');
+    dropdownEl.style.setProperty('transform', 'none', 'important');
+    dropdownEl.style.setProperty('max-width', `calc(100vw - ${rightPx + VIEWPORT_EDGE_MARGIN}px)`, 'important');
+  }
+
+  function setPopoverPlacement(dropdownEl, wrapperEl, placement) {
+    if (!dropdownEl || !wrapperEl) return;
     try {
-      dropdownEl.style.setProperty('visibility', 'visible', 'important');
+      const prevDisplay = dropdownEl.style.display;
+      const prevVisibility = dropdownEl.style.visibility;
+      if (window.getComputedStyle(dropdownEl).display === 'none') {
+        dropdownEl.style.setProperty('display', 'block', 'important');
+        dropdownEl.style.setProperty('visibility', 'hidden', 'important');
+      }
+
       const vw = document.documentElement.clientWidth || window.innerWidth;
       const vh = window.innerHeight || document.documentElement.clientHeight;
+      const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
       const maxHeightPx = isShortViewport()
         ? Math.max(150, Math.round(vh - 110))
         : Math.max(180, Math.round(vh - 150));
+
       dropdownEl.style.setProperty('max-height', `${maxHeightPx}px`, 'important');
       dropdownEl.style.setProperty('overflow-y', 'auto', 'important');
       dropdownEl.style.setProperty('-webkit-overflow-scrolling', 'touch', 'important');
@@ -400,16 +410,25 @@
         applyCenteredFallback(dropdownEl);
         dropdownEl.style.setProperty('width', 'auto', 'important');
         dropdownEl.style.setProperty('min-width', '0', 'important');
-        return;
+      } else {
+        dropdownEl.style.removeProperty('width');
+        dropdownEl.style.removeProperty('min-width');
+        applyUniformRightAlignment(dropdownEl, wrapperEl, vw, zoom);
+        const rect = dropdownEl.getBoundingClientRect();
+        if (rect.left < VIEWPORT_EDGE_MARGIN || rect.right > vw - VIEWPORT_EDGE_MARGIN) {
+          applyCenteredFallback(dropdownEl);
+        }
       }
 
-      dropdownEl.style.removeProperty('width');
-      dropdownEl.style.removeProperty('min-width');
-      applyOriginalAlignment(dropdownEl);
-
-      const rect = dropdownEl.getBoundingClientRect();
-      if (rect.left < VIEWPORT_EDGE_MARGIN || rect.right > vw - VIEWPORT_EDGE_MARGIN) {
-        applyCenteredFallback(dropdownEl);
+      if (prevDisplay) {
+        dropdownEl.style.setProperty('display', prevDisplay, 'important');
+      } else {
+        dropdownEl.style.removeProperty('display');
+      }
+      if (prevVisibility) {
+        dropdownEl.style.setProperty('visibility', prevVisibility, 'important');
+      } else {
+        dropdownEl.style.setProperty('visibility', 'visible', 'important');
       }
     } catch (_) {}
   }
@@ -418,23 +437,18 @@
     const topBar = document.getElementById(TOP_BAR_ID);
     if (!topBar || !wrapperEl || !dropdownEl) return;
     const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
-    const offsetPx =
-      Math.round((topBar.getBoundingClientRect().bottom - wrapperEl.getBoundingClientRect().top) / zoom) +
-      POPOVER_GAP_PX;
-    setPopoverPlacement(dropdownEl, offsetPx > 0 ? { top: offsetPx } : {});
+    const barBottomPx = Math.round(topBar.getBoundingClientRect().bottom / zoom) + POPOVER_GAP_PX;
+    setPopoverPlacement(dropdownEl, wrapperEl, { top: Math.max(POPOVER_GAP_PX, barBottomPx) });
   }
 
   function positionDropdownAboveBottomBar(wrapperEl, dropdownEl) {
     const bottomBar = document.getElementById(BOTTOM_BAR_ID);
     if (!wrapperEl || !dropdownEl) return;
     const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
-    const wrapRect = wrapperEl.getBoundingClientRect();
-    const bottomTop = bottomBar ? bottomBar.getBoundingClientRect().top : wrapRect.top;
-    const offsetPx = Math.max(
-      POPOVER_GAP_PX,
-      Math.round((wrapRect.bottom - bottomTop) / zoom) + POPOVER_GAP_PX
-    );
-    setPopoverPlacement(dropdownEl, { bottom: offsetPx });
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const barTop = bottomBar ? bottomBar.getBoundingClientRect().top : wrapperEl.getBoundingClientRect().top;
+    const barBottomOffsetPx = Math.round((vh - barTop) / zoom) + POPOVER_GAP_PX;
+    setPopoverPlacement(dropdownEl, wrapperEl, { bottom: Math.max(POPOVER_GAP_PX, barBottomOffsetPx) });
   }
 
   window.rorabinaGlassNav = {
