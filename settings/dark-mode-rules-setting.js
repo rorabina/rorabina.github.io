@@ -176,8 +176,9 @@
         color: #edefeb !important;
       }
 
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) :is(h1, h2, .display-1, .display-2)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} :is(h1.mbr-section-title.mbr-fonts-style.mb-0.display-2, h1.mbr-section-title.mbr-fonts-style.display-2, h5.mbr-section-title.mbr-fonts-style.display-7, h5.mbr-section-title[class*="display-"], h3.mbr-section-title.mbr-fonts-style.display-2, h4.mbr-section-title.mbr-fonts-style.display-2)${NAV_EXCLUSION_SELECTOR} {
+      /* Title 1 (.display-1) and Title 2 (.display-2) inside H1 are set to #ffa600 in dark mode;
+         Title 1 and Title 2 in H2 and onwards keep their original colors. */
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) :is(h1.display-1, h1.display-2, h1.mbr-section-title.display-1, h1.mbr-section-title.display-2)${NAV_EXCLUSION_SELECTOR} {
         color: #ffa600 !important;
       }
 
@@ -185,8 +186,7 @@
         color: #edefeb !important;
       }
 
-      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) :is(h3, h4, h5, h6, .mbr-section-subtitle, .card-title, .display-3, .display-4, .display-5, .display-7, p, li, .mbr-text):not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} :is(h5.item-title.display-7, h5.card-title.display-7, h6.item-subtitle.display-7, h5.mbr-card-title.display-7, h6.mbr-card-subtitle.display-7):not(a):not(a *)${NAV_EXCLUSION_SELECTOR} {
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) :is(.display-3, .display-4, .display-5, .display-7, p, li, .mbr-text):not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR} {
         color: #edefeb !important;
       }
 
