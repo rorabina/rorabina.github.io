@@ -163,7 +163,12 @@
     return Array.from(
       document.querySelectorAll('#split-dark-mode-dropdown, .rorabina-glass-popover, [data-appearance-popover], [data-dark-mode-popover]')
     ).some((pop) => {
-      if (!pop || pop.id === 'split-download-dropdown' || pop.classList?.contains('split-more-dropdown') || pop.classList?.contains('split-item-popover')) {
+      if (
+        !pop ||
+        pop.id === 'split-download-dropdown' ||
+        pop.classList?.contains('split-more-dropdown') ||
+        pop.classList?.contains('split-item-popover')
+      ) {
         return false;
       }
       const rect = pop.getBoundingClientRect();
@@ -276,7 +281,7 @@
     const topBar = document.getElementById(TOP_BAR_ID);
     const bottomBar = document.getElementById(BOTTOM_BAR_ID);
     syncNavFontToken(sampleLink);
-    syncTightLayout(topBar, bottomBar);
+    syncTightLayout(topBar);
     if (topBar) {
       const brandGroup = topBar.querySelector('.split-brand-group');
       const brandLabel = topBar.querySelector('.split-brand-text');
@@ -423,25 +428,29 @@
     }
   };
 
+  let observerBusy = false;
   const guardObserver = new MutationObserver(() => {
-    const topBar = document.getElementById(TOP_BAR_ID);
-    const bottomBar = document.getElementById(BOTTOM_BAR_ID);
-    syncTightLayout(topBar);
-    if (bottomBar) {
-      bottomBar.querySelectorAll('.split-item-text').forEach((el) => {
-        if (el.style.display !== 'none') {
-          el.style.setProperty('display', 'none', 'important');
+    if (observerBusy) return;
+    observerBusy = true;
+    try {
+      const bottomBar = document.getElementById(BOTTOM_BAR_ID);
+      if (bottomBar) {
+        if (!bottomBar.classList.contains('is-icon-only')) {
+          bottomBar.classList.add('is-icon-only');
         }
-      });
-      if (!bottomBar.classList.contains('is-icon-only')) {
-        bottomBar.classList.add('is-icon-only');
+        bottomBar.querySelectorAll('.split-item-text').forEach((el) => {
+          if (el.style.display !== 'none') {
+            el.style.setProperty('display', 'none', 'important');
+          }
+        });
       }
-      bottomBar.classList.toggle('is-tight-more-only', isTightViewport());
+    } finally {
+      observerBusy = false;
     }
   });
 
   function startGuardObserver() {
-    const target = document.body;
+    const target = document.getElementById(BOTTOM_BAR_ID);
     if (target) {
       guardObserver.observe(target, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
     }
@@ -454,3 +463,9 @@
   }
   window.addEventListener('load', startGuardObserver, { once: true });
   window.addEventListener('resize', () => {
+    const topBar = document.getElementById(TOP_BAR_ID);
+    const bottomBar = document.getElementById(BOTTOM_BAR_ID);
+    syncTightLayout(topBar);
+    if (bottomBar) enforceShortBottomBar(bottomBar);
+  });
+})();
