@@ -45,7 +45,6 @@
         isAppearancePopoverVisible: () => false,
         copyTypography: () => {},
         syncAllNavTypography: () => {},
-        closeAllPopovers: () => {},
         positionDropdownBelowTopBar: () => {},
         positionDropdownAboveBottomBar: () => {}
       }
@@ -53,20 +52,19 @@
   }
 
   function extractIcon(el) {
-    if (!el) return '<span class="split-item-icon" style="pointer-events:none">•</span>';
+    if (!el) return '<span class="split-item-icon">•</span>';
     const icon = el.querySelector('[class*="mobi"], [class*="mbr-iconfont"], [class*="fa"], svg, i');
     if (icon) {
       const clone = icon.cloneNode(true);
       clone.classList.add('split-item-icon');
-      clone.style.pointerEvents = 'none';
       return clone.outerHTML;
     }
     const text = (el.textContent || '').trim();
     const firstCode = text.codePointAt(0);
     if (firstCode && firstCode > 0x2500) {
-      return `<span class="split-item-icon" style="pointer-events:none">${String.fromCodePoint(firstCode)}</span>`;
+      return `<span class="split-item-icon">${String.fromCodePoint(firstCode)}</span>`;
     }
-    return '<span class="split-item-icon" style="pointer-events:none">•</span>';
+    return '<span class="split-item-icon">•</span>';
   }
 
   function normalizeLabelText(rawText, href) {
@@ -114,14 +112,6 @@
     return [];
   }
 
-  function alignBottomPopover(wrapperEl, popoverEl, helpers) {
-    if (!wrapperEl || !popoverEl) return;
-    helpers.positionDropdownAboveBottomBar(wrapperEl, popoverEl);
-    requestAnimationFrame(() => {
-      helpers.positionDropdownAboveBottomBar(wrapperEl, popoverEl);
-    });
-  }
-
   function renderFallbackChoice(dropdownEl) {
     if (!dropdownEl) return;
     if (localStorage.getItem('pwa_fully_cached') === 'true') {
@@ -142,6 +132,7 @@
       `<button type="button" class="split-dl-yes" style="border:none;background:#3b82f6;color:#fff;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">Yes</button>` +
       `</div>` +
       `</div>`;
+
     dropdownEl.querySelector('.split-dl-no')?.addEventListener('click', () => {
       document.getElementById('split-download-wrapper')?.classList.remove('is-open');
       document.getElementById('split-download-toggle-btn')?.setAttribute('aria-expanded', 'false');
@@ -201,6 +192,16 @@
         link.className = 'split-tight-more-item';
         link.innerHTML = `${item.iconHtml || ''}<span class="split-tight-item-label">${item.text}</span>`;
         helpers.copyTypography(item.sourceEl, link, sampleDropItem || sampleLink);
+        link.style.setProperty('display', 'flex', 'important');
+        link.style.setProperty('align-items', 'center', 'important');
+        link.style.setProperty('gap', '10px', 'important');
+        link.querySelectorAll('.split-item-icon, .split-item-icon *').forEach((iconNode) => {
+          iconNode.style.setProperty('position', 'static', 'important');
+          iconNode.style.setProperty('top', 'auto', 'important');
+          iconNode.style.setProperty('bottom', 'auto', 'important');
+          iconNode.style.setProperty('margin', '0', 'important');
+          iconNode.style.setProperty('line-height', '1', 'important');
+        });
         link.addEventListener('click', () => {
           moreWrapper.classList.remove('is-open');
           moreBtn.setAttribute('aria-expanded', 'false');
@@ -212,6 +213,7 @@
         const divider = document.createElement('div');
         divider.className = 'split-tight-more-divider';
         moreDropdown.appendChild(divider);
+
         const moreTitle = document.createElement('div');
         moreTitle.className = 'split-tight-more-section-title';
         moreTitle.textContent = 'More';
@@ -344,12 +346,14 @@
     brandGroup.className = 'split-brand-group';
     brandGroup.href = brandHref;
     copyTypography(brandTextSource, brandGroup, sampleLink);
+
     if (brandImg && brandImg.getAttribute('src')) {
       const imgClone = document.createElement('img');
       imgClone.src = brandImg.getAttribute('src');
       imgClone.alt = brandName;
       brandGroup.appendChild(imgClone);
     }
+
     const brandLabel = document.createElement('span');
     brandLabel.className = 'split-brand-text';
     brandLabel.textContent = brandName;
@@ -383,7 +387,9 @@
     downloadBtn.setAttribute('title', saveLabel);
     downloadBtn.setAttribute('aria-expanded', 'false');
     copyTypography(offlineTrigger?.sourceEl || sampleLink, downloadBtn, sampleLink);
-    downloadBtn.innerHTML = `${offlineTrigger?.iconHtml || '<span class="split-item-icon">⬇</span>'}<span class="split-update-badge" aria-hidden="true">1</span>`;
+    downloadBtn.innerHTML =
+      `${offlineTrigger?.iconHtml || '<span class="split-item-icon">⬇</span>'}` +
+      `<span class="split-update-badge" aria-hidden="true">1</span>`;
 
     const downloadDropdown = document.createElement('div');
     downloadDropdown.id = 'split-download-dropdown';
@@ -431,15 +437,18 @@
         downloadWrapper.classList.remove('is-open');
         downloadBtn.setAttribute('aria-expanded', 'false');
         closeOtherBottomPopovers(null);
+
         if (typeof window.rorabinaAppearancePopover?.toggle === 'function') {
           window.rorabinaAppearancePopover.toggle();
           return;
         }
+
         if (isAppearancePopoverVisible()) {
           closeAppearancePopovers();
           darkBtn.setAttribute('aria-expanded', 'false');
           return;
         }
+
         if (darkModeItem.sourceEl && darkModeItem.sourceEl !== darkBtn) {
           darkModeItem.sourceEl.click();
           darkBtn.setAttribute('aria-expanded', 'true');
@@ -492,7 +501,7 @@
           triggerBtn.setAttribute('aria-expanded', String(isOpen));
           if (isOpen) {
             populateItemPopover(itemPopover, itemWrapper, triggerBtn, item, sampleLink, sampleDropItem);
-            alignBottomPopover(itemWrapper, itemPopover, getHelpers());
+            positionDropdownAboveBottomBar(itemWrapper, itemPopover);
           }
         });
 
@@ -530,7 +539,7 @@
     moreDropdown.className = 'split-more-dropdown';
     populateMoreDropdown(moreDropdown, moreWrapper, moreBtn, bottomItems, moreItems, sampleLink, sampleDropItem);
 
-    moreBtn.addEventListener('click', (e) => {
+    const toggleMore = (e) => {
       e.preventDefault();
       e.stopPropagation();
       downloadWrapper.classList.remove('is-open');
@@ -542,9 +551,11 @@
       moreBtn.setAttribute('aria-expanded', String(isOpen));
       if (isOpen) {
         populateMoreDropdown(moreDropdown, moreWrapper, moreBtn, bottomItems, moreItems, sampleLink, sampleDropItem);
-        alignBottomPopover(moreWrapper, moreDropdown, getHelpers());
+        positionDropdownAboveBottomBar(moreWrapper, moreDropdown);
       }
-    });
+    };
+
+    moreBtn.addEventListener('click', toggleMore);
 
     if (!document.documentElement.dataset.splitNavDocBound) {
       document.documentElement.dataset.splitNavDocBound = 'true';
@@ -600,23 +611,18 @@
     }
   }
 
-  function repositionOpenBottomPopovers() {
-    const helpers = getHelpers();
-    document
-      .querySelectorAll(`#${BOTTOM_BAR_ID} .split-more-wrapper.is-open, #${BOTTOM_BAR_ID} .split-item-popover-wrapper.is-open`)
-      .forEach((wrapper) => {
-        const pop = wrapper.querySelector('.split-more-dropdown, .split-item-popover');
-        if (pop) helpers.positionDropdownAboveBottomBar(wrapper, pop);
-      });
-  }
-
   function resyncNavOnViewportChange() {
-    const { syncTightLayout, syncAllNavTypography } = getHelpers();
+    const { syncTightLayout, syncAllNavTypography, positionDropdownAboveBottomBar } = getHelpers();
     tryBuildSplitNav();
     syncTightLayout(document.getElementById(TOP_BAR_ID), document.getElementById(BOTTOM_BAR_ID));
     syncAllNavTypography();
     window.positionSplitDownloadDropdown?.();
-    repositionOpenBottomPopovers();
+    document
+      .querySelectorAll(`#${BOTTOM_BAR_ID} .split-more-wrapper.is-open, #${BOTTOM_BAR_ID} .split-item-popover-wrapper.is-open`)
+      .forEach((w) => {
+        const pop = w.querySelector('.split-more-dropdown, .split-item-popover');
+        if (pop) positionDropdownAboveBottomBar(w, pop);
+      });
   }
 
   if (document.readyState === 'loading') {
@@ -631,29 +637,38 @@
   });
 
   window.addEventListener('resize', () => {
-    const { syncTightLayout, syncAllNavTypography } = getHelpers();
+    const { syncTightLayout, syncAllNavTypography, positionDropdownAboveBottomBar } = getHelpers();
     syncTightLayout(document.getElementById(TOP_BAR_ID), document.getElementById(BOTTOM_BAR_ID));
     syncAllNavTypography();
     window.positionSplitDownloadDropdown?.();
-    repositionOpenBottomPopovers();
+    document
+      .querySelectorAll(`#${BOTTOM_BAR_ID} .split-more-wrapper.is-open, #${BOTTOM_BAR_ID} .split-item-popover-wrapper.is-open`)
+      .forEach((w) => {
+        const pop = w.querySelector('.split-more-dropdown, .split-item-popover');
+        if (pop) positionDropdownAboveBottomBar(w, pop);
+      });
     setTimeout(syncAllNavTypography, 120);
   });
 
   window.addEventListener('orientationchange', () => {
-    const { syncTightLayout, syncAllNavTypography } = getHelpers();
+    const { syncTightLayout, syncAllNavTypography, positionDropdownAboveBottomBar } = getHelpers();
     syncTightLayout(document.getElementById(TOP_BAR_ID), document.getElementById(BOTTOM_BAR_ID));
     syncAllNavTypography();
     setTimeout(() => {
       window.splitNavSizeSync?.();
       syncAllNavTypography();
       window.positionSplitDownloadDropdown?.();
-      repositionOpenBottomPopovers();
+      document
+        .querySelectorAll(`#${BOTTOM_BAR_ID} .split-more-wrapper.is-open, #${BOTTOM_BAR_ID} .split-item-popover-wrapper.is-open`)
+        .forEach((w) => {
+          const pop = w.querySelector('.split-more-dropdown, .split-item-popover');
+          if (pop) positionDropdownAboveBottomBar(w, pop);
+        });
     }, 180);
   });
 
   window.addEventListener('pageshow', () => {
     getHelpers().syncAllNavTypography();
     window.positionSplitDownloadDropdown?.();
-    repositionOpenBottomPopovers();
   });
 })();
