@@ -233,7 +233,7 @@
     .split-item-popover {
       display: none;
       position: absolute !important;
-      bottom: calc(100% + 22px) !important;
+      bottom: calc(100% + 28px) !important;
       top: auto !important;
       left: 50% !important;
       right: auto !important;
@@ -700,14 +700,30 @@
       return;
     }
 
-    // Anchor centered directly over the wrapper/icon using CSS relative positioning
+    // Start centered over the wrapper, then clamp horizontally inside the viewport so edges never clip
     dropdownEl.style.removeProperty('position');
     dropdownEl.style.removeProperty('top');
-    dropdownEl.style.removeProperty('bottom');
     dropdownEl.style.removeProperty('right');
+    dropdownEl.style.setProperty('bottom', 'calc(100% + 28px)', 'important');
     dropdownEl.style.setProperty('left', '50%', 'important');
     dropdownEl.style.setProperty('transform', 'translateX(-50%)', 'important');
     dropdownEl.style.setProperty('visibility', 'visible', 'important');
+
+    const vw = document.documentElement.clientWidth || window.innerWidth || 360;
+    const margin = 12;
+    const rect = dropdownEl.getBoundingClientRect();
+    let shiftX = 0;
+    if (rect.right > vw - margin) {
+      shiftX = (vw - margin) - rect.right;
+    }
+    if (rect.left + shiftX < margin) {
+      shiftX += margin - (rect.left + shiftX);
+    }
+    dropdownEl.style.setProperty(
+      'transform',
+      shiftX !== 0 ? `translateX(calc(-50% + ${Math.round(shiftX)}px))` : 'translateX(-50%)',
+      'important'
+    );
   }
 
   window.rorabinaGlassNav = {
