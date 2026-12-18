@@ -1,4 +1,4 @@
-// Standalone Web Setting: Split Navbar Glass Styles & Popover Positioning
+// Standalone Web Setting: Split Navbar Edge-Attached Glass Styles & Popover Positioning
 (function applyGlassNavSetting() {
   if (document.getElementById('glass-nav-setting-styles')) return;
 
@@ -30,21 +30,20 @@
     .glass-nav-pill {
       position: relative !important;
       overflow: visible !important;
-      border-radius: 999px !important;
+      border-radius: 0 !important;
       background: transparent !important;
       background-color: transparent !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
-      border: 1px solid rgba(255, 255, 255, 0.28) !important;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16) !important;
+      box-shadow: none !important;
     }
 
     .glass-nav-pill::before {
       content: "" !important;
       position: absolute !important;
       inset: 0 !important;
-      border-radius: 999px !important;
-      background: rgba(255, 255, 255, 0.025) !important;
+      border-radius: 0 !important;
+      background: rgba(255, 255, 255, 0.03) !important;
       backdrop-filter: blur(14px) saturate(140%) !important;
       -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
       z-index: -1 !important;
@@ -61,9 +60,17 @@
 
     #${TOP_BAR_ID} {
       position: fixed !important;
-      top: 14px !important;
-      left: 50% !important;
-      transform: translateX(-50%) !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      transform: none !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      border: none !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.24) !important;
+      padding-top: env(safe-area-inset-top, 0px) !important;
       z-index: 1030 !important;
       display: flex !important;
       align-items: center !important;
@@ -96,24 +103,30 @@
 
     #${BOTTOM_BAR_ID} {
       position: fixed !important;
-      bottom: 14px !important;
-      left: 50% !important;
-      transform: translateX(-50%) !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      min-width: 100% !important;
+      max-width: 100% !important;
+      transform: none !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      border: none !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.24) !important;
+      padding-bottom: env(safe-area-inset-bottom, 0px) !important;
       z-index: 1030 !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
-      width: auto !important;
-      min-width: 0 !important;
-      max-width: calc(100% - 24px) !important;
     }
 
     #${BOTTOM_BAR_ID} .split-bottom-nav {
       display: flex !important;
       flex-direction: row !important;
       align-items: center !important;
-      justify-content: center !important;
-      width: auto !important;
+      justify-content: space-evenly !important;
+      width: 100% !important;
       min-width: 0 !important;
       gap: 18px !important;
     }
@@ -134,7 +147,7 @@
       justify-content: center !important;
       gap: 0 !important;
       padding: 6px 8px !important;
-      border-radius: 999px !important;
+      border-radius: 12px !important;
       text-decoration: none !important;
       white-space: nowrap !important;
       background: transparent !important;
@@ -204,13 +217,13 @@
     .split-download-dropdown,
     .rorabina-glass-popover {
       padding: 12px 16px !important;
-      border-radius: 20px !important;
-      background: rgba(255, 255, 255, 0.04) !important;
-      background-color: rgba(255, 255, 255, 0.04) !important;
+      border-radius: 16px !important;
+      background: rgba(255, 255, 255, 0.06) !important;
+      background-color: rgba(255, 255, 255, 0.06) !important;
       backdrop-filter: blur(16px) saturate(145%) !important;
       -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
       border: 1px solid rgba(255, 255, 255, 0.28) !important;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16) !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18) !important;
       font-family: var(--rorabina-nav-font, inherit) !important;
       max-height: calc(100dvh - 150px) !important;
       overflow-y: auto !important;
@@ -232,7 +245,7 @@
     .split-item-popover {
       display: none;
       position: absolute !important;
-      bottom: calc(100% + 28px) !important;
+      bottom: calc(100% + 12px) !important;
       top: auto !important;
       left: 50% !important;
       right: auto !important;
@@ -251,7 +264,7 @@
     .split-download-dropdown {
       display: none;
       position: absolute !important;
-      top: calc(100% + 28px) !important;
+      top: calc(100% + 12px) !important;
       right: 0 !important;
       left: auto !important;
       width: auto !important;
@@ -356,13 +369,18 @@
   function enforceShortBottomBar(bottomBar) {
     if (!bottomBar) return true;
     bottomBar.classList.add('is-icon-only');
-    bottomBar.style.setProperty('width', 'auto', 'important');
-    bottomBar.style.setProperty('min-width', '0', 'important');
+    bottomBar.style.setProperty('width', '100%', 'important');
+    bottomBar.style.setProperty('max-width', '100%', 'important');
+    bottomBar.style.setProperty('left', '0', 'important');
+    bottomBar.style.setProperty('right', '0', 'important');
+    bottomBar.style.setProperty('bottom', '0', 'important');
+    bottomBar.style.setProperty('transform', 'none', 'important');
+    bottomBar.style.setProperty('min-width', '100%', 'important');
 
     const row = bottomBar.querySelector('.split-bottom-nav');
     if (row) {
-      row.style.setProperty('width', 'auto', 'important');
-      row.style.setProperty('justify-content', 'center', 'important');
+      row.style.setProperty('width', '100%', 'important');
+      row.style.setProperty('justify-content', 'space-evenly', 'important');
       row.style.setProperty('gap', '18px', 'important');
     }
 
@@ -425,7 +443,7 @@
     if (!topBar || !wrapperEl || !dropdownEl) return;
     const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
     const offsetPx =
-      Math.round((topBar.getBoundingClientRect().bottom - wrapperEl.getBoundingClientRect().top) / zoom) + 10;
+      Math.round((topBar.getBoundingClientRect().bottom - wrapperEl.getBoundingClientRect().top) / zoom) + 8;
     setPopoverPlacement(dropdownEl, offsetPx > 0 ? { top: offsetPx } : {});
   }
 
@@ -435,7 +453,7 @@
     dropdownEl.style.removeProperty('position');
     dropdownEl.style.removeProperty('top');
     dropdownEl.style.removeProperty('right');
-    dropdownEl.style.setProperty('bottom', 'calc(100% + 28px)', 'important');
+    dropdownEl.style.setProperty('bottom', 'calc(100% + 12px)', 'important');
     dropdownEl.style.setProperty('left', '50%', 'important');
     dropdownEl.style.setProperty('transform', 'translateX(-50%)', 'important');
     dropdownEl.style.setProperty('visibility', 'visible', 'important');
