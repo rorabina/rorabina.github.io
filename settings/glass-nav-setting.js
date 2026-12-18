@@ -448,31 +448,42 @@
   }
 
   function positionDropdownAboveBottomBar(wrapperEl, dropdownEl) {
+    const bottomBar = document.getElementById(BOTTOM_BAR_ID);
     if (!wrapperEl || !dropdownEl) return;
 
-    dropdownEl.style.removeProperty('position');
-    dropdownEl.style.removeProperty('top');
-    dropdownEl.style.removeProperty('right');
-    dropdownEl.style.setProperty('bottom', 'calc(100% + 12px)', 'important');
-    dropdownEl.style.setProperty('left', '50%', 'important');
-    dropdownEl.style.setProperty('transform', 'translateX(-50%)', 'important');
-    dropdownEl.style.setProperty('visibility', 'visible', 'important');
+    const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
+    const barGapPx = 12;
+    const bottomOffsetPx = bottomBar
+      ? Math.max(
+          barGapPx,
+          Math.round((wrapperEl.getBoundingClientRect().bottom - bottomBar.getBoundingClientRect().top) / zoom) +
+            barGapPx
+        )
+      : barGapPx;
 
+    setPopoverPlacement(dropdownEl, { bottom: bottomOffsetPx });
+
+    // Center horizontally over the trigger icon, then clamp within viewport margins
     const vw = document.documentElement.clientWidth || window.innerWidth || 360;
     const margin = 12;
-    const rect = dropdownEl.getBoundingClientRect();
-    let shiftX = 0;
-    if (rect.right > vw - margin) {
-      shiftX = vw - margin - rect.right;
+    const trigger = wrapperEl.querySelector('button, a') || wrapperEl;
+    const triggerRect = trigger.getBoundingClientRect();
+    const wrapperRect = wrapperEl.getBoundingClientRect();
+    const popRect = dropdownEl.getBoundingClientRect();
+
+    const triggerCenter = triggerRect.left + triggerRect.width / 2;
+    let desiredLeft = triggerCenter - popRect.width / 2;
+    if (desiredLeft + popRect.width > vw - margin) {
+      desiredLeft = vw - margin - popRect.width;
     }
-    if (rect.left + shiftX < margin) {
-      shiftX += margin - (rect.left + shiftX);
+    if (desiredLeft < margin) {
+      desiredLeft = margin;
     }
-    dropdownEl.style.setProperty(
-      'transform',
-      shiftX !== 0 ? `translateX(calc(-50% + ${Math.round(shiftX)}px))` : 'translateX(-50%)',
-      'important'
-    );
+
+    const offsetLeftPx = Math.round((desiredLeft - wrapperRect.left) / zoom);
+    dropdownEl.style.setProperty('left', `${offsetLeftPx}px`, 'important');
+    dropdownEl.style.setProperty('right', 'auto', 'important');
+    dropdownEl.style.setProperty('transform', 'none', 'important');
   }
 
   window.rorabinaGlassNav = Object.assign(window.rorabinaGlassNav || {}, {
