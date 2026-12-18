@@ -247,9 +247,9 @@
       position: absolute !important;
       bottom: calc(100% + 12px) !important;
       top: auto !important;
-      left: 50% !important;
+      left: 0 !important;
       right: auto !important;
-      transform: translateX(-50%) !important;
+      transform: none !important;
       width: max-content !important;
       min-width: 190px !important;
       max-width: calc(100vw - 24px) !important;
@@ -463,18 +463,18 @@
 
     setPopoverPlacement(dropdownEl, { bottom: bottomOffsetPx });
 
-    // Center horizontally over the trigger icon, then clamp within viewport margins
+    // Left-align to the trigger icon (matching top-bar popover anchoring), then clamp to viewport edges
     const vw = document.documentElement.clientWidth || window.innerWidth || 360;
     const margin = 12;
     const trigger = wrapperEl.querySelector('button, a') || wrapperEl;
     const triggerRect = trigger.getBoundingClientRect();
     const wrapperRect = wrapperEl.getBoundingClientRect();
     const popRect = dropdownEl.getBoundingClientRect();
+    const popWidth = Math.min(popRect.width, Math.max(0, vw - margin * 2));
 
-    const triggerCenter = triggerRect.left + triggerRect.width / 2;
-    let desiredLeft = triggerCenter - popRect.width / 2;
-    if (desiredLeft + popRect.width > vw - margin) {
-      desiredLeft = vw - margin - popRect.width;
+    let desiredLeft = triggerRect.left;
+    if (desiredLeft + popWidth > vw - margin) {
+      desiredLeft = vw - margin - popWidth;
     }
     if (desiredLeft < margin) {
       desiredLeft = margin;
