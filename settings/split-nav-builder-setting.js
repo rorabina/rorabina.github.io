@@ -187,6 +187,8 @@
       sup.style.setProperty('font-weight', String(numericWeight), 'important');
       sup.style.setProperty('font-variation-settings', `"wght" ${numericWeight}`, 'important');
       sup.style.setProperty('font-synthesis', 'weight', 'important');
+      sup.style.setProperty('-webkit-text-stroke', '0.35px currentColor', 'important');
+      sup.style.setProperty('paint-order', 'stroke fill', 'important');
     }
     if (rest) {
       rest.style.setProperty('display', 'inline', 'important');
