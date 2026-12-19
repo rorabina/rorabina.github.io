@@ -59,8 +59,8 @@
     if (topBar) {
       const brandGroup = topBar.querySelector('.split-brand-group');
       const brandLabel = topBar.querySelector('.split-brand-text');
-      if (brandGroup) copyTypography(brandTextSource, brandGroup, sampleLink);
-      if (brandLabel) copyTypography(brandTextSource, brandLabel, sampleLink);
+      if (brandGroup) copyTypography(sampleLink, brandGroup, brandTextSource);
+      if (brandLabel) copyTypography(sampleLink, brandLabel, brandTextSource);
       topBar.querySelectorAll('.split-nav-item').forEach((el) => copyTypography(sampleLink, el, brandTextSource));
       const downloadDropdown = topBar.querySelector('#split-download-dropdown');
       if (downloadDropdown) copyTypography(sampleDropItem || sampleLink, downloadDropdown, sampleLink);
