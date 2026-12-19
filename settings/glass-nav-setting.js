@@ -246,19 +246,23 @@
       box-shadow: none !important;
     }
 
-    /* Pop-ups: uniform frosted refraction without heavy dark tint */
-    .glass-nav-pill .dropdown-menu,
-    .split-more-dropdown,
-    .split-item-popover,
-    .split-download-dropdown,
-    .rorabina-glass-popover,
-    #split-dark-mode-dropdown {
+    /* Step 2: High-specificity glass & corner rules for all pop-ups */
+    body :is(
+      .glass-nav-pill .dropdown-menu,
+      .split-more-dropdown,
+      .split-item-popover,
+      .split-download-dropdown,
+      .rorabina-glass-popover,
+      #split-dark-mode-dropdown,
+      [data-appearance-popover],
+      [data-dark-mode-popover]
+    ) {
       padding: 12px 16px !important;
       border-radius: 8px !important;
-      background: rgba(255, 255, 255, 0.12) !important;
-      background-color: rgba(255, 255, 255, 0.12) !important;
-      backdrop-filter: blur(12px) saturate(170%) contrast(105%) !important;
-      -webkit-backdrop-filter: blur(12px) saturate(170%) contrast(105%) !important;
+      background: rgba(255, 255, 255, 0.14) !important;
+      background-color: rgba(255, 255, 255, 0.14) !important;
+      backdrop-filter: blur(11px) saturate(165%) contrast(106%) !important;
+      -webkit-backdrop-filter: blur(11px) saturate(165%) contrast(106%) !important;
       border: 1px solid rgba(255, 255, 255, 0.3) !important;
       box-shadow: 0 8px 26px rgba(0, 0, 0, 0.16) !important;
       font-family: var(--rorabina-nav-font, inherit) !important;
@@ -270,9 +274,18 @@
       z-index: 1060 !important;
     }
 
-    :is(.glass-nav-pill .dropdown-menu, .split-more-dropdown, .split-item-popover, .split-download-dropdown, .rorabina-glass-popover, #split-dark-mode-dropdown)
-      :is(button, select, [role="button"], [role="option"], .rorabina-dm-option, .split-dl-no, .split-dl-yes) {
+    body :is(
+      .glass-nav-pill .dropdown-menu,
+      .split-more-dropdown,
+      .split-item-popover,
+      .split-download-dropdown,
+      .rorabina-glass-popover,
+      #split-dark-mode-dropdown,
+      [data-appearance-popover],
+      [data-dark-mode-popover]
+    ) :is(a, button, select, [role="button"], [role="option"], .rorabina-dm-option, .split-dl-no, .split-dl-yes) {
       border-radius: 8px !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28) !important;
     }
 
     .split-more-wrapper,
