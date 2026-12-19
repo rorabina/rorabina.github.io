@@ -28,7 +28,7 @@
       display: none !important;
     }
 
-    /* More refractive glass: softer blur + higher saturation/contrast + subtle specular sheen */
+    /* Even, refractive glass without two-tone top/bottom banding */
     .glass-nav-pill {
       position: relative !important;
       overflow: visible !important;
@@ -45,11 +45,9 @@
       position: absolute !important;
       inset: 0 !important;
       border-radius: 0 !important;
-      background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 48%, rgba(0, 0, 0, 0.12) 100%),
-        rgba(255, 255, 255, 0.04) !important;
-      backdrop-filter: blur(9px) saturate(190%) contrast(112%) !important;
-      -webkit-backdrop-filter: blur(9px) saturate(190%) contrast(112%) !important;
+      background: rgba(255, 255, 255, 0.05) !important;
+      backdrop-filter: blur(11px) saturate(165%) contrast(106%) !important;
+      -webkit-backdrop-filter: blur(11px) saturate(165%) contrast(106%) !important;
       z-index: -1 !important;
       pointer-events: none !important;
     }
@@ -73,8 +71,8 @@
       margin: 0 !important;
       border-radius: 0 !important;
       border: none !important;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.34) !important;
-      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 6px 22px rgba(0, 0, 0, 0.14) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.28) !important;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.1) !important;
       padding-top: env(safe-area-inset-top, 0px) !important;
       z-index: 1030 !important;
       display: flex !important;
@@ -100,14 +98,12 @@
       display: block !important;
       border-radius: 0 !important;
       flex-shrink: 0 !important;
-      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45)) !important;
+      filter: none !important;
     }
 
     #${TOP_BAR_ID} .split-brand-text {
       font-weight: 700 !important;
-      text-shadow:
-        0 1px 2px rgba(0, 0, 0, 0.65),
-        0 0 10px rgba(0, 0, 0, 0.28) !important;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.22) !important;
     }
 
     #${BOTTOM_BAR_ID} {
@@ -122,8 +118,8 @@
       margin: 0 !important;
       border-radius: 0 !important;
       border: none !important;
-      border-top: 1px solid rgba(255, 255, 255, 0.34) !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 -6px 22px rgba(0, 0, 0, 0.16) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.28) !important;
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.1) !important;
       padding-bottom: env(safe-area-inset-bottom, 0px) !important;
       z-index: 1030 !important;
       display: flex !important;
@@ -150,6 +146,7 @@
       justify-content: center !important;
     }
 
+    /* Clean, unboxed nav items with subtle legibility */
     .split-nav-item {
       position: relative !important;
       display: inline-flex !important;
@@ -160,28 +157,22 @@
       border-radius: 8px !important;
       text-decoration: none !important;
       white-space: nowrap !important;
-      background: rgba(0, 0, 0, 0.12) !important;
-      border: 1px solid rgba(255, 255, 255, 0.14) !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
       cursor: pointer !important;
     }
 
-    /* Keep original icon/text colors while adding a crisp edge-separation halo */
     .split-nav-item .split-item-icon,
     .split-nav-item .split-item-text {
       position: relative !important;
       z-index: 1 !important;
-      text-shadow:
-        0 0 1px rgba(0, 0, 0, 0.9),
-        0 1px 3px rgba(0, 0, 0, 0.78),
-        0 0 8px rgba(0, 0, 0, 0.35) !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28) !important;
     }
 
     .split-nav-item .split-item-icon svg,
     .split-nav-item .split-item-icon img {
-      filter:
-        drop-shadow(0 0 1px rgba(0, 0, 0, 0.88))
-        drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65)) !important;
+      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25)) !important;
     }
 
     .split-nav-item .split-item-icon {
@@ -192,12 +183,10 @@
       vertical-align: middle !important;
     }
 
-    /* Default: icons only on portrait / narrow viewports */
     #${BOTTOM_BAR_ID} .split-item-text {
       display: none !important;
     }
 
-    /* Show labels beside icons on desktop or landscape displays */
     @media (min-width: 769px), (orientation: landscape) and (min-width: 641px) {
       #${BOTTOM_BAR_ID} .split-item-text {
         display: inline-flex !important;
@@ -233,7 +222,7 @@
       font-weight: 800 !important;
       line-height: 1 !important;
       color: currentColor !important;
-      background: rgba(0, 0, 0, 0.45) !important;
+      background: rgba(255, 255, 255, 0.14) !important;
       border: 1px solid currentColor !important;
     }
 
@@ -254,26 +243,24 @@
       border-radius: 999px !important;
       background-color: currentColor !important;
       opacity: 1 !important;
-      box-shadow: 0 0 1px rgba(0, 0, 0, 0.85), 0 1px 2px rgba(0, 0, 0, 0.65) !important;
+      box-shadow: none !important;
     }
 
+    /* Pop-ups: uniform frosted refraction without heavy dark tint */
     .glass-nav-pill .dropdown-menu,
     .split-more-dropdown,
     .split-item-popover,
     .split-download-dropdown,
-    .rorabina-glass-popover {
+    .rorabina-glass-popover,
+    #split-dark-mode-dropdown {
       padding: 12px 16px !important;
       border-radius: 8px !important;
-      background:
-        linear-gradient(165deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(0, 0, 0, 0.14) 100%),
-        rgba(255, 255, 255, 0.07) !important;
-      background-color: rgba(255, 255, 255, 0.07) !important;
-      backdrop-filter: blur(10px) saturate(195%) contrast(112%) !important;
-      -webkit-backdrop-filter: blur(10px) saturate(195%) contrast(112%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.36) !important;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.28),
-        0 10px 30px rgba(0, 0, 0, 0.24) !important;
+      background: rgba(255, 255, 255, 0.12) !important;
+      background-color: rgba(255, 255, 255, 0.12) !important;
+      backdrop-filter: blur(12px) saturate(170%) contrast(105%) !important;
+      -webkit-backdrop-filter: blur(12px) saturate(170%) contrast(105%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.3) !important;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.16) !important;
       font-family: var(--rorabina-nav-font, inherit) !important;
       max-height: calc(100dvh - 150px) !important;
       overflow-y: auto !important;
@@ -283,7 +270,7 @@
       z-index: 1060 !important;
     }
 
-    :is(.glass-nav-pill .dropdown-menu, .split-more-dropdown, .split-item-popover, .split-download-dropdown, .rorabina-glass-popover)
+    :is(.glass-nav-pill .dropdown-menu, .split-more-dropdown, .split-item-popover, .split-download-dropdown, .rorabina-glass-popover, #split-dark-mode-dropdown)
       :is(button, select, [role="button"], [role="option"], .rorabina-dm-option, .split-dl-no, .split-dl-yes) {
       border-radius: 8px !important;
     }
@@ -350,13 +337,13 @@
       padding: 8px 14px !important;
       text-decoration: none !important;
       background: transparent !important;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45) !important;
+      text-shadow: none !important;
     }
 
     .glass-nav-pill .dropdown-menu a:hover,
     .split-more-dropdown a:hover,
     .split-item-popover a:hover {
-      background: rgba(255, 255, 255, 0.14) !important;
+      background: rgba(255, 255, 255, 0.12) !important;
     }
 
     @media (max-height: 520px) {
