@@ -5,6 +5,7 @@
   const TOP_BAR_ID = 'split-top-nav-bar';
   const BOTTOM_BAR_ID = 'split-bottom-nav-bar';
   const SHORT_HEIGHT_MAX = 520;
+  const POPOVER_GAP_PX = 12;
 
   const style = document.createElement('style');
   style.id = 'glass-nav-setting-styles';
@@ -145,9 +146,9 @@
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
-      gap: 0 !important;
-      padding: 6px 8px !important;
-      border-radius: 12px !important;
+      gap: 7px !important;
+      padding: 6px 10px !important;
+      border-radius: 8px !important;
       text-decoration: none !important;
       white-space: nowrap !important;
       background: transparent !important;
@@ -163,8 +164,24 @@
       vertical-align: middle !important;
     }
 
+    /* Default: icons only on portrait / narrow viewports */
     #${BOTTOM_BAR_ID} .split-item-text {
       display: none !important;
+    }
+
+    /* Show labels beside icons on desktop or landscape displays */
+    @media (min-width: 769px), (orientation: landscape) and (min-width: 641px) {
+      #${BOTTOM_BAR_ID} .split-item-text {
+        display: inline-flex !important;
+        align-items: center !important;
+        line-height: 1 !important;
+      }
+    }
+
+    @media (orientation: portrait) and (max-width: 768px) {
+      #${BOTTOM_BAR_ID} .split-item-text {
+        display: none !important;
+      }
     }
 
     #${TOP_BAR_ID} .split-nav-item .split-item-icon,
@@ -217,7 +234,7 @@
     .split-download-dropdown,
     .rorabina-glass-popover {
       padding: 12px 16px !important;
-      border-radius: 16px !important;
+      border-radius: 8px !important;
       background: rgba(255, 255, 255, 0.06) !important;
       background-color: rgba(255, 255, 255, 0.06) !important;
       backdrop-filter: blur(16px) saturate(145%) !important;
@@ -245,7 +262,7 @@
     .split-item-popover {
       display: none;
       position: absolute !important;
-      bottom: calc(100% + 12px) !important;
+      bottom: calc(100% + ${POPOVER_GAP_PX}px) !important;
       top: auto !important;
       right: 0 !important;
       left: auto !important;
@@ -264,7 +281,7 @@
     .split-download-dropdown {
       display: none;
       position: absolute !important;
-      top: calc(100% + 12px) !important;
+      top: calc(100% + ${POPOVER_GAP_PX}px) !important;
       right: 0 !important;
       left: auto !important;
       width: auto !important;
@@ -291,7 +308,7 @@
     .split-more-dropdown a,
     .split-item-popover a {
       display: block !important;
-      border-radius: 12px !important;
+      border-radius: 6px !important;
       padding: 8px 14px !important;
       text-decoration: none !important;
       background: transparent !important;
@@ -320,6 +337,14 @@
   function isShortViewport() {
     const vh = document.documentElement.clientHeight || window.innerHeight;
     return vh <= SHORT_HEIGHT_MAX;
+  }
+
+  function shouldShowBottomLabels() {
+    const vw = document.documentElement.clientWidth || window.innerWidth || 0;
+    const isLandscape = window.matchMedia
+      ? window.matchMedia('(orientation: landscape)').matches
+      : (window.innerWidth || 0) > (window.innerHeight || 0);
+    return vw >= 769 || (isLandscape && vw >= 641);
   }
 
   function closeAppearancePopovers() {
@@ -368,7 +393,8 @@
 
   function enforceShortBottomBar(bottomBar) {
     if (!bottomBar) return true;
-    bottomBar.classList.add('is-icon-only');
+    const showLabels = shouldShowBottomLabels();
+    bottomBar.classList.toggle('is-icon-only', !showLabels);
     bottomBar.style.setProperty('width', '100%', 'important');
     bottomBar.style.setProperty('max-width', '100%', 'important');
     bottomBar.style.setProperty('left', '0', 'important');
@@ -385,7 +411,11 @@
     }
 
     bottomBar.querySelectorAll('.split-item-text').forEach((el) => {
-      el.style.setProperty('display', 'none', 'important');
+      if (showLabels) {
+        el.style.removeProperty('display');
+      } else {
+        el.style.setProperty('display', 'none', 'important');
+      }
     });
 
     return true;
@@ -442,9 +472,12 @@
     const topBar = document.getElementById(TOP_BAR_ID);
     if (!topBar || !wrapperEl || !dropdownEl) return;
     const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
-    const offsetPx =
-      Math.round((topBar.getBoundingClientRect().bottom - wrapperEl.getBoundingClientRect().top) / zoom) + 8;
-    setPopoverPlacement(dropdownEl, offsetPx > 0 ? { top: offsetPx } : {});
+    const topOffsetPx = Math.max(
+      POPOVER_GAP_PX,
+      Math.round((topBar.getBoundingClientRect().bottom - wrapperEl.getBoundingClientRect().top) / zoom) +
+        POPOVER_GAP_PX
+    );
+    setPopoverPlacement(dropdownEl, { top: topOffsetPx });
   }
 
   function positionDropdownAboveBottomBar(wrapperEl, dropdownEl) {
@@ -452,14 +485,13 @@
     if (!wrapperEl || !dropdownEl) return;
 
     const zoom = parseFloat(window.getComputedStyle(document.documentElement).zoom || '1') || 1;
-    const barGapPx = 12;
     const bottomOffsetPx = bottomBar
       ? Math.max(
-          barGapPx,
+          POPOVER_GAP_PX,
           Math.round((wrapperEl.getBoundingClientRect().bottom - bottomBar.getBoundingClientRect().top) / zoom) +
-            barGapPx
+            POPOVER_GAP_PX
         )
-      : barGapPx;
+      : POPOVER_GAP_PX;
 
     setPopoverPlacement(dropdownEl, { bottom: bottomOffsetPx });
 
@@ -471,7 +503,6 @@
     const popRect = dropdownEl.getBoundingClientRect();
     const popWidth = Math.min(popRect.width, Math.max(0, vw - margin * 2));
 
-    // Align popover's right edge with the icon's right edge so it sits to the left of the icon
     let desiredLeft = triggerRect.right - popWidth;
 
     if (desiredLeft + popWidth > vw - margin) {
@@ -510,18 +541,12 @@
   const guardObserver = new MutationObserver(() => {
     const bottomBar = document.getElementById(BOTTOM_BAR_ID);
     if (!bottomBar) return;
-    bottomBar.querySelectorAll('.split-item-text').forEach((el) => {
-      if (el.style.display !== 'none') {
-        el.style.setProperty('display', 'none', 'important');
-      }
-    });
-    if (!bottomBar.classList.contains('is-icon-only')) {
-      bottomBar.classList.add('is-icon-only');
-    }
+    enforceShortBottomBar(bottomBar);
   });
 
   function startGuardObserver() {
     if (document.body) {
+      enforceShortBottomBar(document.getElementById(BOTTOM_BAR_ID));
       guardObserver.observe(document.body, {
         childList: true,
         subtree: true,

@@ -34,12 +34,18 @@
     }
     #${BOTTOM_BAR_ID} .split-bottom-nav > .split-more-wrapper > button.split-nav-item{width:auto !important;}
     #${BOTTOM_BAR_ID} .split-item-text{display:none !important;}
-    #${BOTTOM_BAR_ID} .split-nav-item{padding:6px 8px !important;gap:0 !important;}
+    #${BOTTOM_BAR_ID} .split-nav-item{padding:6px 10px !important;gap:7px !important;}
     #${BOTTOM_BAR_ID} .split-nav-item .split-item-icon,#${BOTTOM_BAR_ID} .split-nav-item .split-item-icon *{
       font-size:18px !important;width:18px !important;height:18px !important;
     }
     .split-mobirise-burger{width:18px !important;height:16px !important;gap:3.5px !important;}
     .split-mobirise-burger span{width:16px !important;height:2px !important;}
+
+    @media (min-width: 769px), (orientation: landscape) and (min-width: 641px) {
+      #${BOTTOM_BAR_ID} .split-item-text{
+        display:inline-flex !important;align-items:center !important;line-height:1 !important;
+      }
+    }
 
     @media (orientation: landscape){
       #${TOP_BAR_ID}{
@@ -59,15 +65,29 @@
         max-width:100% !important;padding:10px 16px !important;
       }
       #${BOTTOM_BAR_ID} .split-bottom-nav{gap:14px !important;}
+      #${BOTTOM_BAR_ID} .split-item-text{display:none !important;}
     }
   `;
   (document.head || document.documentElement).appendChild(sizeStyle);
 
+  function shouldShowBottomLabels() {
+    const vw = document.documentElement.clientWidth || window.innerWidth || 0;
+    const isLandscape = window.matchMedia
+      ? window.matchMedia('(orientation: landscape)').matches
+      : (window.innerWidth || 0) > (window.innerHeight || 0);
+    return vw >= 769 || (isLandscape && vw >= 641);
+  }
+
   function syncBottomBarLabels(bottomBar) {
     if (!bottomBar) return true;
-    bottomBar.classList.add('is-icon-only');
+    const showLabels = shouldShowBottomLabels();
+    bottomBar.classList.toggle('is-icon-only', !showLabels);
     bottomBar.querySelectorAll('.split-item-text').forEach((el) => {
-      el.style.setProperty('display', 'none', 'important');
+      if (showLabels) {
+        el.style.removeProperty('display');
+      } else {
+        el.style.setProperty('display', 'none', 'important');
+      }
     });
     return true;
   }
