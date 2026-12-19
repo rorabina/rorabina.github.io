@@ -98,46 +98,6 @@
       flex-shrink: 0 !important;
     }
 
-    #${TOP_BAR_ID} .split-brand-text {
-      font-weight: 700 !important;
-      line-height: 1 !important;
-    }
-
-    .sr-only,
-    #${TOP_BAR_ID} .split-brand-text .sr-only {
-      position: absolute !important;
-      width: 1px !important;
-      height: 1px !important;
-      padding: 0 !important;
-      margin: -1px !important;
-      overflow: hidden !important;
-      clip: rect(0, 0, 0, 0) !important;
-      white-space: nowrap !important;
-      border: 0 !important;
-    }
-
-    #${TOP_BAR_ID} .split-brand-text .split-brand-strong,
-    #${TOP_BAR_ID} .split-brand-text strong {
-      display: inline !important;
-      font-weight: 700 !important;
-      line-height: 1 !important;
-      font-synthesis-weight: none;
-    }
-
-    #${TOP_BAR_ID} .split-brand-text .split-brand-sup,
-    #${TOP_BAR_ID} .split-brand-text sup {
-      position: relative !important;
-      display: inline-block !important;
-      vertical-align: baseline !important;
-      top: -0.42em !important;
-      font-size: 0.62em !important;
-      line-height: 0 !important;
-      letter-spacing: 0 !important;
-      margin-right: 0.04em !important;
-      font-weight: 700 !important;
-      font-synthesis-weight: none;
-    }
-
     #${BOTTOM_BAR_ID} {
       position: fixed !important;
       bottom: 0 !important;

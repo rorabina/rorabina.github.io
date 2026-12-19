@@ -13,11 +13,10 @@
     if (!target) return;
     const p = source ? window.getComputedStyle(source) : null;
     const f = fallbackSource ? window.getComputedStyle(fallbackSource) : null;
-    const isBrandText = Boolean(target.classList?.contains('split-brand-text'));
     const props = [
       ['fontFamily', p?.fontFamily || f?.fontFamily],
       ['fontSize', p?.fontSize || f?.fontSize],
-      ['fontWeight', isBrandText ? '700' : p?.fontWeight || f?.fontWeight],
+      ['fontWeight', p?.fontWeight || f?.fontWeight],
       ['fontStyle', p?.fontStyle || f?.fontStyle],
       ['letterSpacing', p?.letterSpacing || f?.letterSpacing],
       ['textTransform', p?.textTransform || f?.textTransform],
@@ -45,29 +44,6 @@
     } catch (_) {}
   }
 
-  function syncBrandMarkTypography(brandLabel) {
-    if (!brandLabel) return;
-    brandLabel.style.setProperty('font-weight', '700', 'important');
-    brandLabel.style.setProperty('line-height', '1', 'important');
-    brandLabel.querySelectorAll('.split-brand-strong, strong').forEach((el) => {
-      el.style.setProperty('font-weight', '700', 'important');
-      el.style.setProperty('line-height', '1', 'important');
-      el.style.setProperty('font-synthesis-weight', 'none');
-    });
-    brandLabel.querySelectorAll('sup, .split-brand-sup').forEach((sup) => {
-      sup.style.setProperty('position', 'relative', 'important');
-      sup.style.setProperty('display', 'inline-block', 'important');
-      sup.style.setProperty('vertical-align', 'baseline', 'important');
-      sup.style.setProperty('top', '-0.42em', 'important');
-      sup.style.setProperty('font-size', '0.62em', 'important');
-      sup.style.setProperty('line-height', '0', 'important');
-      sup.style.setProperty('letter-spacing', '0', 'important');
-      sup.style.setProperty('margin-right', '0.04em', 'important');
-      sup.style.setProperty('font-weight', '700', 'important');
-      sup.style.setProperty('font-synthesis-weight', 'none');
-    });
-  }
-
   function syncAllNavTypography() {
     const nav = document.querySelector('nav.navbar');
     if (!nav) return;
@@ -84,10 +60,7 @@
       const brandGroup = topBar.querySelector('.split-brand-group');
       const brandLabel = topBar.querySelector('.split-brand-text');
       if (brandGroup) copyTypography(brandTextSource, brandGroup, sampleLink);
-      if (brandLabel) {
-        copyTypography(sampleLink, brandLabel, brandTextSource);
-        syncBrandMarkTypography(brandLabel);
-      }
+      if (brandLabel) copyTypography(brandTextSource, brandLabel, sampleLink);
       topBar.querySelectorAll('.split-nav-item').forEach((el) => copyTypography(sampleLink, el, brandTextSource));
       const downloadDropdown = topBar.querySelector('#split-download-dropdown');
       if (downloadDropdown) copyTypography(sampleDropItem || sampleLink, downloadDropdown, sampleLink);

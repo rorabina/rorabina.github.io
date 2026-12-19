@@ -142,17 +142,11 @@
     });
   }
 
-  function replaceBrandTextInSourceNav(nav) {
-    if (!nav) return;
-    nav.querySelectorAll('.navbar-brand, .navbar-caption, .navbar-caption-wrap a, .navbar-caption-wrap span').forEach((el) => {
-      if (el.querySelector('img')) return;
-      const txt = (el.textContent || '').trim();
-      if (/^rorabina$/i.test(txt)) {
-        el.innerHTML =
-          '<span class="sr-only">Rorabina</span>' +
-          '<span aria-hidden="true"><strong class="split-brand-strong"><sup class="split-brand-sup">ro</sup>rabina</strong></span>';
-      }
-    });
+  function extractBrandText(brandEl) {
+    if (!brandEl) return '';
+    const clone = brandEl.cloneNode(true);
+    clone.querySelectorAll('img, svg, [class*="mobi"], [class*="mbr-iconfont"], [class*="fa"]').forEach((n) => n.remove());
+    return (clone.textContent || '').replace(/\s+/g, ' ').trim();
   }
 
   function styleNavbarPill() {
@@ -182,12 +176,10 @@
     const nav = document.querySelector('nav.navbar');
     if (!nav) return false;
 
-    replaceBrandTextInSourceNav(nav);
-
     const brandEl = nav.querySelector('.navbar-brand, a[href*="index.html"], a[href="/"]');
     const brandImg = brandEl ? brandEl.querySelector('img') : null;
     const brandHref = (brandEl && brandEl.getAttribute('href')) || 'index.html';
-    const brandName = 'Rorabina';
+    const brandName = extractBrandText(brandEl) || brandImg?.getAttribute('alt') || 'Rorabina';
     const sampleLink = nav.querySelector('.nav-link') || brandEl || nav;
     const brandTextSource = (brandEl && brandEl.querySelector('span, a')) || sampleLink || brandEl;
     const sampleDropItem = nav.querySelector('.dropdown-menu .dropdown-item, .dropdown-menu a') || sampleLink;
@@ -212,12 +204,9 @@
 
     const brandLabel = document.createElement('span');
     brandLabel.className = 'split-brand-text';
-    brandLabel.innerHTML =
-      '<span class="sr-only">Rorabina</span>' +
-      '<span aria-hidden="true"><strong class="split-brand-strong"><sup class="split-brand-sup">ro</sup>rabina</strong></span>';
-    copyTypography(sampleLink, brandLabel, brandTextSource);
-    brandLabel.style.setProperty('font-weight', '700', 'important');
-    brandGroup.replaceChildren(...(brandGroup.querySelector('img') ? [brandGroup.querySelector('img')] : []), brandLabel);
+    brandLabel.textContent = brandName;
+    copyTypography(brandTextSource, brandLabel, sampleLink);
+    brandGroup.appendChild(brandLabel);
     topBar.appendChild(brandGroup);
 
     const topRight = document.createElement('div');
