@@ -134,24 +134,35 @@
         gap: 12px;
         width: 100%;
         padding: 7px 10px;
-        border-radius: 12px;
-        border: 1px solid transparent;
-        background: transparent;
+        border-radius: 8px !important;
+        border: 1px solid transparent !important;
+        background: transparent !important;
         color: inherit;
         font-family: var(--rorabina-nav-font, inherit);
         font-size: var(--rorabina-nav-font-size, inherit);
         letter-spacing: var(--rorabina-nav-letter-spacing, inherit);
         cursor: pointer;
         text-align: left;
+        transition: background-color 110ms ease, border-color 110ms ease !important;
       }
 
-      .rorabina-dm-option:hover {
-        background: rgba(255, 255, 255, 0.12);
-      }
-
+      /* Selected item: subtle indicator without locking out hover */
       .rorabina-dm-option.is-selected {
-        background: rgba(255, 255, 255, 0.14);
-        border-color: rgba(255, 255, 255, 0.24);
+        background: rgba(255, 255, 255, 0.08) !important;
+        border-color: rgba(255, 255, 255, 0.16) !important;
+      }
+
+      /* Faint responsive select bar follows the pointer */
+      .rorabina-dm-option:hover,
+      .rorabina-dm-option:focus-visible {
+        background: rgba(255, 255, 255, 0.18) !important;
+        border-color: rgba(255, 255, 255, 0.32) !important;
+      }
+
+      /* When hovering/focusing any option, dim the non-hovered selected bar so the pointer leads */
+      .rorabina-dm-options:has(.rorabina-dm-option:hover) .rorabina-dm-option.is-selected:not(:hover) {
+        background: transparent !important;
+        border-color: transparent !important;
       }
 
       .rorabina-dm-label {
