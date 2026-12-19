@@ -149,6 +149,40 @@
     return (clone.textContent || '').replace(/\s+/g, ' ').trim();
   }
 
+  function applyBrandMark(brandLabel, brandName, sourceEl) {
+    const normalized = (brandName || '').trim().toLowerCase();
+    if (normalized !== 'rorabina') {
+      brandLabel.textContent = brandName;
+      return;
+    }
+
+    const weight = (sourceEl && window.getComputedStyle(sourceEl).fontWeight) || 'inherit';
+    brandLabel.innerHTML =
+      '<span style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">Rorabina</span>' +
+      '<sup class="split-brand-sup" aria-hidden="true">ro</sup>' +
+      '<span class="split-brand-rest" aria-hidden="true">rabina</span>';
+
+    brandLabel.style.setProperty('line-height', '1', 'important');
+    const sup = brandLabel.querySelector('.split-brand-sup');
+    const rest = brandLabel.querySelector('.split-brand-rest');
+    if (sup) {
+      sup.style.setProperty('position', 'relative', 'important');
+      sup.style.setProperty('display', 'inline-block', 'important');
+      sup.style.setProperty('vertical-align', 'baseline', 'important');
+      sup.style.setProperty('top', '-0.42em', 'important');
+      sup.style.setProperty('font-size', '0.62em', 'important');
+      sup.style.setProperty('line-height', '0', 'important');
+      sup.style.setProperty('letter-spacing', '0', 'important');
+      sup.style.setProperty('margin-right', '0.02em', 'important');
+      sup.style.setProperty('font-weight', weight, 'important');
+    }
+    if (rest) {
+      rest.style.setProperty('display', 'inline', 'important');
+      rest.style.setProperty('line-height', '1', 'important');
+      rest.style.setProperty('font-weight', weight, 'important');
+    }
+  }
+
   function styleNavbarPill() {
     const helpers = getHelpers();
     const {
@@ -204,8 +238,8 @@
 
     const brandLabel = document.createElement('span');
     brandLabel.className = 'split-brand-text';
-    brandLabel.textContent = brandName;
-    copyTypography(brandTextSource, brandLabel, sampleLink);
+    copyTypography(sampleLink, brandLabel, brandTextSource);
+    applyBrandMark(brandLabel, brandName, sampleLink);
     brandGroup.appendChild(brandLabel);
     topBar.appendChild(brandGroup);
 
