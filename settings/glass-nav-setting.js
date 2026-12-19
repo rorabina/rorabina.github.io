@@ -250,6 +250,11 @@
       z-index: 1060 !important;
     }
 
+    :is(.glass-nav-pill .dropdown-menu, .split-more-dropdown, .split-item-popover, .split-download-dropdown, .rorabina-glass-popover)
+      :is(button, select, [role="button"], [role="option"], .rorabina-dm-option, .split-dl-no, .split-dl-yes) {
+      border-radius: 8px !important;
+    }
+
     .split-more-wrapper,
     .split-item-popover-wrapper,
     .split-download-wrapper {
@@ -308,7 +313,7 @@
     .split-more-dropdown a,
     .split-item-popover a {
       display: block !important;
-      border-radius: 6px !important;
+      border-radius: 8px !important;
       padding: 8px 14px !important;
       text-decoration: none !important;
       background: transparent !important;
@@ -345,6 +350,14 @@
       ? window.matchMedia('(orientation: landscape)').matches
       : (window.innerWidth || 0) > (window.innerHeight || 0);
     return vw >= 769 || (isLandscape && vw >= 641);
+  }
+
+  function isNarrowOrPortraitViewport() {
+    const vw = document.documentElement.clientWidth || window.innerWidth || 0;
+    const isPortrait = window.matchMedia
+      ? window.matchMedia('(orientation: portrait)').matches
+      : (window.innerHeight || 0) >= (window.innerWidth || 0);
+    return vw <= 768 || isPortrait;
   }
 
   function closeAppearancePopovers() {
@@ -504,6 +517,16 @@
     const popWidth = Math.min(popRect.width, Math.max(0, vw - margin * 2));
 
     let desiredLeft = triggerRect.right - popWidth;
+
+    const isItemPopover =
+      wrapperEl.classList?.contains('split-item-popover-wrapper') ||
+      dropdownEl.classList?.contains('split-item-popover');
+    const firstBottomItem = bottomBar?.querySelector('.split-bottom-nav > :first-child');
+
+    if (isNarrowOrPortraitViewport() && isItemPopover && firstBottomItem) {
+      const firstRect = firstBottomItem.getBoundingClientRect();
+      desiredLeft = Math.max(margin, firstRect.left);
+    }
 
     if (desiredLeft + popWidth > vw - margin) {
       desiredLeft = vw - margin - popWidth;
