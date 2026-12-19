@@ -45,6 +45,20 @@
     } catch (_) {}
   }
 
+  function syncBrandMarkTypography(brandLabel) {
+    if (!brandLabel) return;
+    brandLabel.style.setProperty('font-weight', '700', 'important');
+    brandLabel.querySelectorAll('.split-brand-strong, strong, sup, .split-brand-sup').forEach((el) => {
+      el.style.setProperty('font-weight', '700', 'important');
+      el.style.setProperty('font-synthesis-weight', 'none');
+    });
+    brandLabel.querySelectorAll('sup, .split-brand-sup').forEach((sup) => {
+      sup.style.setProperty('vertical-align', 'super', 'important');
+      sup.style.setProperty('font-size', 'smaller', 'important');
+      sup.style.setProperty('line-height', 'normal', 'important');
+    });
+  }
+
   function syncAllNavTypography() {
     const nav = document.querySelector('nav.navbar');
     if (!nav) return;
@@ -63,7 +77,7 @@
       if (brandGroup) copyTypography(brandTextSource, brandGroup, sampleLink);
       if (brandLabel) {
         copyTypography(sampleLink, brandLabel, brandTextSource);
-        brandLabel.style.setProperty('font-weight', '700', 'important');
+        syncBrandMarkTypography(brandLabel);
       }
       topBar.querySelectorAll('.split-nav-item').forEach((el) => copyTypography(sampleLink, el, brandTextSource));
       const downloadDropdown = topBar.querySelector('#split-download-dropdown');

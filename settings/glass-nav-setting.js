@@ -102,6 +102,31 @@
       font-weight: 700 !important;
     }
 
+    .sr-only,
+    #${TOP_BAR_ID} .split-brand-text .sr-only {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+
+    #${TOP_BAR_ID} .split-brand-text .split-brand-strong,
+    #${TOP_BAR_ID} .split-brand-text .split-brand-sup {
+      font-weight: 700 !important;
+      font-synthesis-weight: none;
+    }
+
+    #${TOP_BAR_ID} .split-brand-text .split-brand-sup {
+      vertical-align: super !important;
+      font-size: smaller !important;
+      line-height: normal !important;
+    }
+
     #${BOTTOM_BAR_ID} {
       position: fixed !important;
       bottom: 0 !important;
