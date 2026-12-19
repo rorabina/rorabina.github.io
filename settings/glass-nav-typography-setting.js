@@ -48,14 +48,23 @@
   function syncBrandMarkTypography(brandLabel) {
     if (!brandLabel) return;
     brandLabel.style.setProperty('font-weight', '700', 'important');
-    brandLabel.querySelectorAll('.split-brand-strong, strong, sup, .split-brand-sup').forEach((el) => {
+    brandLabel.style.setProperty('line-height', '1', 'important');
+    brandLabel.querySelectorAll('.split-brand-strong, strong').forEach((el) => {
       el.style.setProperty('font-weight', '700', 'important');
+      el.style.setProperty('line-height', '1', 'important');
       el.style.setProperty('font-synthesis-weight', 'none');
     });
     brandLabel.querySelectorAll('sup, .split-brand-sup').forEach((sup) => {
-      sup.style.setProperty('vertical-align', 'super', 'important');
-      sup.style.setProperty('font-size', 'smaller', 'important');
-      sup.style.setProperty('line-height', 'normal', 'important');
+      sup.style.setProperty('position', 'relative', 'important');
+      sup.style.setProperty('display', 'inline-block', 'important');
+      sup.style.setProperty('vertical-align', 'baseline', 'important');
+      sup.style.setProperty('top', '-0.42em', 'important');
+      sup.style.setProperty('font-size', '0.62em', 'important');
+      sup.style.setProperty('line-height', '0', 'important');
+      sup.style.setProperty('letter-spacing', '0', 'important');
+      sup.style.setProperty('margin-right', '0.04em', 'important');
+      sup.style.setProperty('font-weight', '700', 'important');
+      sup.style.setProperty('font-synthesis-weight', 'none');
     });
   }
 

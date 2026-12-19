@@ -100,6 +100,7 @@
 
     #${TOP_BAR_ID} .split-brand-text {
       font-weight: 700 !important;
+      line-height: 1 !important;
     }
 
     .sr-only,
@@ -116,15 +117,25 @@
     }
 
     #${TOP_BAR_ID} .split-brand-text .split-brand-strong,
-    #${TOP_BAR_ID} .split-brand-text .split-brand-sup {
+    #${TOP_BAR_ID} .split-brand-text strong {
+      display: inline !important;
       font-weight: 700 !important;
+      line-height: 1 !important;
       font-synthesis-weight: none;
     }
 
-    #${TOP_BAR_ID} .split-brand-text .split-brand-sup {
-      vertical-align: super !important;
-      font-size: smaller !important;
-      line-height: normal !important;
+    #${TOP_BAR_ID} .split-brand-text .split-brand-sup,
+    #${TOP_BAR_ID} .split-brand-text sup {
+      position: relative !important;
+      display: inline-block !important;
+      vertical-align: baseline !important;
+      top: -0.42em !important;
+      font-size: 0.62em !important;
+      line-height: 0 !important;
+      letter-spacing: 0 !important;
+      margin-right: 0.04em !important;
+      font-weight: 700 !important;
+      font-synthesis-weight: none;
     }
 
     #${BOTTOM_BAR_ID} {
