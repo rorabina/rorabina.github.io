@@ -28,7 +28,6 @@
       display: none !important;
     }
 
-    /* Even, refractive glass without two-tone top/bottom banding */
     .glass-nav-pill {
       position: relative !important;
       overflow: visible !important;
@@ -46,8 +45,8 @@
       inset: 0 !important;
       border-radius: 0 !important;
       background: rgba(255, 255, 255, 0.03) !important;
-      backdrop-filter: blur(11px) saturate(150%) contrast(104%) !important;
-      -webkit-backdrop-filter: blur(11px) saturate(150%) contrast(104%) !important;
+      backdrop-filter: blur(14px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
       z-index: -1 !important;
       pointer-events: none !important;
     }
@@ -71,8 +70,7 @@
       margin: 0 !important;
       border-radius: 0 !important;
       border: none !important;
-      border-bottom: 1px solid rgba(15, 23, 42, 0.14) !important;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.24) !important;
       padding-top: env(safe-area-inset-top, 0px) !important;
       z-index: 1030 !important;
       display: flex !important;
@@ -98,11 +96,6 @@
       display: block !important;
       border-radius: 0 !important;
       flex-shrink: 0 !important;
-      filter: none !important;
-    }
-
-    #${TOP_BAR_ID} :is(.split-brand-text, .split-nav-item, .split-item-text, #split-dark-mode-btn, #split-dark-mode-btn *) {
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.24) !important;
     }
 
     #${TOP_BAR_ID} .split-brand-text {
@@ -121,8 +114,7 @@
       margin: 0 !important;
       border-radius: 0 !important;
       border: none !important;
-      border-top: 1px solid rgba(15, 23, 42, 0.14) !important;
-      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.08) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.24) !important;
       padding-bottom: env(safe-area-inset-bottom, 0px) !important;
       z-index: 1030 !important;
       display: flex !important;
@@ -149,7 +141,6 @@
       justify-content: center !important;
     }
 
-    /* Clean, unboxed nav items with subtle legibility */
     .split-nav-item {
       position: relative !important;
       display: inline-flex !important;
@@ -162,20 +153,7 @@
       white-space: nowrap !important;
       background: transparent !important;
       border: none !important;
-      box-shadow: none !important;
       cursor: pointer !important;
-    }
-
-    .split-nav-item .split-item-icon,
-    .split-nav-item .split-item-text {
-      position: relative !important;
-      z-index: 1 !important;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.24) !important;
-    }
-
-    .split-nav-item .split-item-icon svg,
-    .split-nav-item .split-item-icon img {
-      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.22)) !important;
     }
 
     .split-nav-item .split-item-icon {
@@ -186,10 +164,12 @@
       vertical-align: middle !important;
     }
 
+    /* Default: icons only on portrait / narrow viewports */
     #${BOTTOM_BAR_ID} .split-item-text {
       display: none !important;
     }
 
+    /* Show labels beside icons on desktop or landscape displays */
     @media (min-width: 769px), (orientation: landscape) and (min-width: 641px) {
       #${BOTTOM_BAR_ID} .split-item-text {
         display: inline-flex !important;
@@ -225,7 +205,7 @@
       font-weight: 800 !important;
       line-height: 1 !important;
       color: currentColor !important;
-      background: rgba(15, 23, 42, 0.12) !important;
+      background: rgba(255, 255, 255, 0.14) !important;
       border: 1px solid currentColor !important;
     }
 
@@ -246,28 +226,21 @@
       border-radius: 999px !important;
       background-color: currentColor !important;
       opacity: 1 !important;
-      box-shadow: none !important;
     }
 
-    /* High-specificity glass & corner rules for all pop-ups */
-    body :is(
-      .glass-nav-pill .dropdown-menu,
-      .split-more-dropdown,
-      .split-item-popover,
-      .split-download-dropdown,
-      .rorabina-glass-popover,
-      #split-dark-mode-dropdown,
-      [data-appearance-popover],
-      [data-dark-mode-popover]
-    ) {
+    .glass-nav-pill .dropdown-menu,
+    .split-more-dropdown,
+    .split-item-popover,
+    .split-download-dropdown,
+    .rorabina-glass-popover {
       padding: 12px 16px !important;
       border-radius: 8px !important;
-      background: rgba(255, 255, 255, 0.08) !important;
-      background-color: rgba(255, 255, 255, 0.08) !important;
-      backdrop-filter: blur(11px) saturate(150%) contrast(104%) !important;
-      -webkit-backdrop-filter: blur(11px) saturate(150%) contrast(104%) !important;
-      border: 1px solid rgba(15, 23, 42, 0.18) !important;
-      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.14) !important;
+      background: rgba(255, 255, 255, 0.06) !important;
+      background-color: rgba(255, 255, 255, 0.06) !important;
+      backdrop-filter: blur(16px) saturate(145%) !important;
+      -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18) !important;
       font-family: var(--rorabina-nav-font, inherit) !important;
       max-height: calc(100dvh - 150px) !important;
       overflow-y: auto !important;
@@ -277,45 +250,9 @@
       z-index: 1060 !important;
     }
 
-    body :is(
-      .glass-nav-pill .dropdown-menu,
-      .split-more-dropdown,
-      .split-item-popover,
-      .split-download-dropdown,
-      .rorabina-glass-popover,
-      #split-dark-mode-dropdown,
-      [data-appearance-popover],
-      [data-dark-mode-popover]
-    ) :is(a, button, select, [role="button"], [role="option"], .rorabina-dm-option, .split-dl-no, .split-dl-yes) {
+    :is(.glass-nav-pill .dropdown-menu, .split-more-dropdown, .split-item-popover, .split-download-dropdown, .rorabina-glass-popover)
+      :is(button, select, [role="button"], [role="option"], .rorabina-dm-option, .split-dl-no, .split-dl-yes) {
       border-radius: 8px !important;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22) !important;
-      transition: background-color 120ms ease, border-color 120ms ease !important;
-    }
-
-    /* Distinct selector bar on light & dark surfaces */
-    body :is(
-      .glass-nav-pill .dropdown-menu,
-      .split-more-dropdown,
-      .split-item-popover,
-      .split-download-dropdown,
-      .rorabina-glass-popover,
-      #split-dark-mode-dropdown,
-      [data-appearance-popover],
-      [data-dark-mode-popover]
-    ) :is(a, button, [role="button"], [role="option"], .rorabina-dm-option, .split-dl-no):hover,
-    body :is(
-      .glass-nav-pill .dropdown-menu,
-      .split-more-dropdown,
-      .split-item-popover,
-      .split-download-dropdown,
-      .rorabina-glass-popover,
-      #split-dark-mode-dropdown,
-      [data-appearance-popover],
-      [data-dark-mode-popover]
-    ) :is(a, button, [role="button"], [role="option"], .rorabina-dm-option, .split-dl-no):focus-visible {
-      background: rgba(15, 23, 42, 0.09) !important;
-      background-color: rgba(15, 23, 42, 0.09) !important;
-      border-color: rgba(15, 23, 42, 0.22) !important;
     }
 
     .split-more-wrapper,
@@ -380,13 +317,12 @@
       padding: 8px 14px !important;
       text-decoration: none !important;
       background: transparent !important;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22) !important;
     }
 
     .glass-nav-pill .dropdown-menu a:hover,
     .split-more-dropdown a:hover,
     .split-item-popover a:hover {
-      background: rgba(15, 23, 42, 0.09) !important;
+      background: rgba(255, 255, 255, 0.12) !important;
     }
 
     @media (max-height: 520px) {
@@ -572,8 +508,10 @@
     const popRect = dropdownEl.getBoundingClientRect();
     const popWidth = Math.min(popRect.width, Math.max(0, vw - margin * 2));
 
+    // Align right edge of popover with right edge of icon (sits to the left of the icon)
     let desiredLeft = triggerRect.right - popWidth;
 
+    // Only when cut off on the left, align to the left edge of the first bottom icon (Home)
     if (desiredLeft < margin) {
       const firstBottomItem = bottomBar?.querySelector('.split-bottom-nav > :first-child');
       if (firstBottomItem) {
