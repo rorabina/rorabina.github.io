@@ -246,7 +246,7 @@
       box-shadow: none !important;
     }
 
-    /* Step 2: High-specificity glass & corner rules for all pop-ups */
+    /* High-specificity glass & corner rules for all pop-ups */
     body :is(
       .glass-nav-pill .dropdown-menu,
       .split-more-dropdown,
@@ -286,6 +286,33 @@
     ) :is(a, button, select, [role="button"], [role="option"], .rorabina-dm-option, .split-dl-no, .split-dl-yes) {
       border-radius: 8px !important;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28) !important;
+      transition: background-color 120ms ease, border-color 120ms ease !important;
+    }
+
+    /* Restore faint pointer-hover select bar across popover options */
+    body :is(
+      .glass-nav-pill .dropdown-menu,
+      .split-more-dropdown,
+      .split-item-popover,
+      .split-download-dropdown,
+      .rorabina-glass-popover,
+      #split-dark-mode-dropdown,
+      [data-appearance-popover],
+      [data-dark-mode-popover]
+    ) :is(a, button, [role="button"], [role="option"], .rorabina-dm-option, .split-dl-no):hover,
+    body :is(
+      .glass-nav-pill .dropdown-menu,
+      .split-more-dropdown,
+      .split-item-popover,
+      .split-download-dropdown,
+      .rorabina-glass-popover,
+      #split-dark-mode-dropdown,
+      [data-appearance-popover],
+      [data-dark-mode-popover]
+    ) :is(a, button, [role="button"], [role="option"], .rorabina-dm-option, .split-dl-no):focus-visible {
+      background: rgba(255, 255, 255, 0.14) !important;
+      background-color: rgba(255, 255, 255, 0.14) !important;
+      border-color: rgba(255, 255, 255, 0.24) !important;
     }
 
     .split-more-wrapper,
@@ -356,7 +383,7 @@
     .glass-nav-pill .dropdown-menu a:hover,
     .split-more-dropdown a:hover,
     .split-item-popover a:hover {
-      background: rgba(255, 255, 255, 0.12) !important;
+      background: rgba(255, 255, 255, 0.14) !important;
     }
 
     @media (max-height: 520px) {
