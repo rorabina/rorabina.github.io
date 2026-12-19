@@ -352,14 +352,6 @@
     return vw >= 769 || (isLandscape && vw >= 641);
   }
 
-  function isNarrowOrPortraitViewport() {
-    const vw = document.documentElement.clientWidth || window.innerWidth || 0;
-    const isPortrait = window.matchMedia
-      ? window.matchMedia('(orientation: portrait)').matches
-      : (window.innerHeight || 0) >= (window.innerWidth || 0);
-    return vw <= 768 || isPortrait;
-  }
-
   function closeAppearancePopovers() {
     document
       .querySelectorAll(
@@ -516,23 +508,15 @@
     const popRect = dropdownEl.getBoundingClientRect();
     const popWidth = Math.min(popRect.width, Math.max(0, vw - margin * 2));
 
+    // Align right edge of popover with right edge of icon (sits to the left of the icon)
     let desiredLeft = triggerRect.right - popWidth;
 
-    const isItemPopover =
-      wrapperEl.classList?.contains('split-item-popover-wrapper') ||
-      dropdownEl.classList?.contains('split-item-popover');
-    const firstBottomItem = bottomBar?.querySelector('.split-bottom-nav > :first-child');
-
-    if (isNarrowOrPortraitViewport() && isItemPopover && firstBottomItem) {
-      const firstRect = firstBottomItem.getBoundingClientRect();
-      desiredLeft = Math.max(margin, firstRect.left);
-    }
-
-    if (desiredLeft + popWidth > vw - margin) {
-      desiredLeft = vw - margin - popWidth;
-    }
+    // Only adjust if it would clip off the viewport edges
     if (desiredLeft < margin) {
       desiredLeft = margin;
+    }
+    if (desiredLeft + popWidth > vw - margin) {
+      desiredLeft = vw - margin - popWidth;
     }
 
     const offsetLeftPx = Math.round((desiredLeft - wrapperRect.left) / zoom);
