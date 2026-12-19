@@ -142,6 +142,19 @@
     });
   }
 
+  function replaceBrandTextInSourceNav(nav) {
+    if (!nav) return;
+    nav.querySelectorAll('.navbar-brand, .navbar-caption, .navbar-caption-wrap a, .navbar-caption-wrap span').forEach((el) => {
+      if (el.querySelector('img')) return;
+      const txt = (el.textContent || '').trim();
+      if (/^rorabina$/i.test(txt)) {
+        el.innerHTML =
+          '<span class="sr-only">Rorabina</span>' +
+          '<span aria-hidden="true"><strong class="split-brand-strong"><sup class="split-brand-sup">ro</sup>rabina</strong></span>';
+      }
+    });
+  }
+
   function styleNavbarPill() {
     const helpers = getHelpers();
     const {
@@ -169,6 +182,8 @@
     const nav = document.querySelector('nav.navbar');
     if (!nav) return false;
 
+    replaceBrandTextInSourceNav(nav);
+
     const brandEl = nav.querySelector('.navbar-brand, a[href*="index.html"], a[href="/"]');
     const brandImg = brandEl ? brandEl.querySelector('img') : null;
     const brandHref = (brandEl && brandEl.getAttribute('href')) || 'index.html';
@@ -186,6 +201,7 @@
     const brandGroup = document.createElement('a');
     brandGroup.className = 'split-brand-group';
     brandGroup.href = brandHref;
+    brandGroup.setAttribute('aria-label', brandName);
     copyTypography(brandTextSource, brandGroup, sampleLink);
     if (brandImg?.getAttribute('src')) {
       const imgClone = document.createElement('img');
@@ -193,14 +209,15 @@
       imgClone.alt = brandName;
       brandGroup.appendChild(imgClone);
     }
+
     const brandLabel = document.createElement('span');
     brandLabel.className = 'split-brand-text';
     brandLabel.innerHTML =
       '<span class="sr-only">Rorabina</span>' +
-      '<span aria-hidden="true"><sup class="split-brand-sup">ro</sup>rabina</span>';
+      '<span aria-hidden="true"><strong class="split-brand-strong"><sup class="split-brand-sup">ro</sup>rabina</strong></span>';
     copyTypography(sampleLink, brandLabel, brandTextSource);
     brandLabel.style.setProperty('font-weight', '700', 'important');
-    brandGroup.appendChild(brandLabel);
+    brandGroup.replaceChildren(...(brandGroup.querySelector('img') ? [brandGroup.querySelector('img')] : []), brandLabel);
     topBar.appendChild(brandGroup);
 
     const topRight = document.createElement('div');
