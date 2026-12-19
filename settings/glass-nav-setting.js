@@ -511,10 +511,17 @@
     // Align right edge of popover with right edge of icon (sits to the left of the icon)
     let desiredLeft = triggerRect.right - popWidth;
 
-    // Only adjust if it would clip off the viewport edges
+    // Only when cut off on the left, align to the left edge of the first bottom icon (Home)
     if (desiredLeft < margin) {
-      desiredLeft = margin;
+      const firstBottomItem = bottomBar?.querySelector('.split-bottom-nav > :first-child');
+      if (firstBottomItem) {
+        const firstRect = firstBottomItem.getBoundingClientRect();
+        desiredLeft = Math.max(margin, firstRect.left);
+      } else {
+        desiredLeft = margin;
+      }
     }
+
     if (desiredLeft + popWidth > vw - margin) {
       desiredLeft = vw - margin - popWidth;
     }
