@@ -195,7 +195,9 @@
     }
     const brandLabel = document.createElement('span');
     brandLabel.className = 'split-brand-text';
-    brandLabel.textContent = brandName;
+    brandLabel.innerHTML =
+      '<span class="sr-only">Rorabina</span>' +
+      '<span aria-hidden="true"><sup class="split-brand-sup">ro</sup>rabina</span>';
     copyTypography(sampleLink, brandLabel, brandTextSource);
     brandLabel.style.setProperty('font-weight', '700', 'important');
     brandGroup.appendChild(brandLabel);
