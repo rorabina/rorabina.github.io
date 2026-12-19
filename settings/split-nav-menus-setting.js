@@ -117,8 +117,8 @@
       `<div style="font-weight:700">Download for Offline Use?</div>` +
       `<div style="font-size:.88em;line-height:1.35;opacity:.95">Offline bundle size.</div>` +
       `<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">` +
-      `<button type="button" class="split-dl-no" style="border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.12);color:inherit;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">No</button>` +
-      `<button type="button" class="split-dl-yes" style="border:none;background:#3b82f6;color:#fff;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">Yes</button>` +
+      `<button type="button" class="split-dl-no" style="border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.12);color:inherit;border-radius:8px !important;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">No</button>` +
+      `<button type="button" class="split-dl-yes" style="border:none;background:#3b82f6;color:#fff;border-radius:8px !important;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit">Yes</button>` +
       `</div>` +
       `</div>`;
 
