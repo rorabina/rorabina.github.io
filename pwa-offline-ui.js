@@ -10,28 +10,28 @@
     const s = document.createElement("style");
     s.id = "pwa-cache-styles";
     s.textContent = `
-      .pwa-popover-box{display:flex;flex-direction:column;gap:8px;padding:0;width:100%;min-width:min(230px,calc(100vw - 32px));max-width:100%;box-sizing:border-box;font:inherit;color:inherit;white-space:normal;overflow-wrap:break-word}
+      .pwa-popover-box{display:flex;flex-direction:column;gap:8px;padding:0;width:100%;min-width:min(230px,calc(100vw - 32px));max-width:100%;box-sizing:border-box;font:inherit;color:inherit;white-space:normal;overflow-wrap:break-word;text-shadow:0 1px 2px rgba(0,0,0,.35)}
       .pwa-popover-box.is-progress{gap:6px;min-width:max-content}
       .pwa-popover-box.is-ready{width:max-content;min-width:0;max-width:100%;padding:0;gap:0}
-      .pwa-title{display:block;line-height:1.25;white-space:normal;overflow-wrap:break-word;min-width:0;max-width:100%;font-weight:700 !important;color:inherit}
+      .pwa-title{display:block;line-height:1.25;white-space:normal;overflow-wrap:break-word;min-width:0;max-width:100%;font-weight:700 !important;color:inherit;text-shadow:0 1px 2px rgba(0,0,0,.45)}
       .pwa-popover-box.is-progress .pwa-title{white-space:nowrap;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis}
-      .pwa-popover-box.is-progress .pwa-row > b{white-space:nowrap;flex-shrink:0}
-      .pwa-ready-text{display:block;line-height:1.25;white-space:nowrap;font-weight:400 !important;color:inherit}
+      .pwa-popover-box.is-progress .pwa-row > b{white-space:nowrap;flex-shrink:0;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+      .pwa-ready-text{display:block;line-height:1.25;white-space:nowrap;font-weight:400 !important;color:inherit;text-shadow:0 1px 2px rgba(0,0,0,.4)}
       .pwa-track{width:100%;height:5px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden}
       .pwa-fill{height:100%;width:0%;background:#3b82f6;border-radius:999px;transition:width .2s ease-out}
       .pwa-row{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:10px;min-width:0;max-width:100%;line-height:1.25;font:inherit;color:inherit}
-      .pwa-sub{font-size:.8em;line-height:1.2;opacity:.92;white-space:nowrap;font-variant-numeric:tabular-nums;color:inherit}
+      .pwa-sub{font-size:.8em;line-height:1.2;opacity:.92;white-space:nowrap;font-variant-numeric:tabular-nums;color:inherit;text-shadow:0 1px 2px rgba(0,0,0,.38)}
       .pwa-sub > span{white-space:nowrap;flex-shrink:0}
-      .pwa-desc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%;font-size:.88em;line-height:1.3;opacity:.95;white-space:normal;overflow-wrap:break-word;color:inherit}
+      .pwa-desc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%;font-size:.88em;line-height:1.3;opacity:.95;white-space:normal;overflow-wrap:break-word;color:inherit;text-shadow:0 1px 2px rgba(0,0,0,.42)}
       .pwa-desc > span{white-space:normal;overflow-wrap:break-word;min-width:0;max-width:100%}
-      .pwa-pill{flex-shrink:0;white-space:nowrap;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);padding:1px 6px;border-radius:6px;font-weight:600;color:inherit}
+      .pwa-pill{flex-shrink:0;white-space:nowrap;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);padding:1px 6px;border-radius:6px;font-weight:600;color:inherit;text-shadow:0 1px 2px rgba(0,0,0,.35)}
       .pwa-btns{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:flex-end;align-items:center;gap:8px;margin-top:2px}
-      .pwa-btn{flex-shrink:0;border:none;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
+      .pwa-btn{flex-shrink:0;border:none;border-radius:8px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.35)}
       .pwa-no{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);color:inherit}
       .pwa-no:hover{background:rgba(255,255,255,.2)}
       .pwa-yes,#pwa-refresh-btn{background:#3b82f6;color:#fff}
       .pwa-yes:hover,#pwa-refresh-btn:hover{background:#2563eb}
-      #pwa-cache-status{padding:12px 16px;border-radius:20px;box-sizing:border-box}
+      #pwa-cache-status{padding:12px 16px;border-radius:8px;box-sizing:border-box}
       #pwa-cache-status.is-ready-compact{width:max-content !important;min-width:0 !important}
       @media (max-width: 480px){
         .pwa-popover-box{gap:8px;min-width:min(220px,calc(100vw - 32px));font-size:.92em}
