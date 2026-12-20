@@ -259,37 +259,37 @@
       opacity: 1 !important;
     }
 
-    /* Embla carousel arrows inherit the nav-bar glass theme */
+    /* Embla carousel arrows match the nav-bar glass theme */
     .embla__button,
     button.embla__button.embla__button--prev,
     button.embla__button.embla__button--next {
-      background: rgba(8, 103, 132, 0.72) !important;
-      background-color: rgba(8, 103, 132, 0.72) !important;
-      color: #edefeb !important;
-      border: 1px solid rgba(237, 239, 235, 0.28) !important;
-      backdrop-filter: blur(18px) saturate(165%) !important;
-      -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28) !important;
+      background: rgba(237, 239, 235, 0.72) !important;
+      background-color: rgba(237, 239, 235, 0.72) !important;
+      color: #232323 !important;
+      border: 1px solid rgba(35, 35, 35, 0.16) !important;
+      backdrop-filter: blur(20px) saturate(165%) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(165%) !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14) !important;
       opacity: 1 !important;
     }
 
     html.rorabina-dark-active :is(.embla__button, button.embla__button.embla__button--prev, button.embla__button.embla__button--next) {
-      background: rgba(15, 23, 42, 0.76) !important;
-      background-color: rgba(15, 23, 42, 0.76) !important;
+      background: rgba(15, 23, 42, 0.68) !important;
+      background-color: rgba(15, 23, 42, 0.68) !important;
       color: #edefeb !important;
-      border-color: rgba(237, 239, 235, 0.24) !important;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48) !important;
+      border-color: rgba(237, 239, 235, 0.22) !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34) !important;
     }
 
     .embla__button:is(:hover, :focus-visible) {
-      background: rgba(8, 103, 132, 0.88) !important;
-      background-color: rgba(8, 103, 132, 0.88) !important;
-      color: #edefeb !important;
+      background: rgba(237, 239, 235, 0.88) !important;
+      background-color: rgba(237, 239, 235, 0.88) !important;
+      color: #232323 !important;
     }
 
     html.rorabina-dark-active .embla__button:is(:hover, :focus-visible) {
-      background: rgba(15, 23, 42, 0.9) !important;
-      background-color: rgba(15, 23, 42, 0.9) !important;
+      background: rgba(15, 23, 42, 0.84) !important;
+      background-color: rgba(15, 23, 42, 0.84) !important;
       color: #edefeb !important;
     }
 

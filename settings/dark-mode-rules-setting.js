@@ -37,7 +37,32 @@
 
   function clearInlineLinkUnderlines() {
     try {
-      document.querySelectorAll(`a:not(.btn):not(.mbr-section-btn)${NAV_EXCLUSION_SELECTOR}`).forEach((link) => { const targets = [link, ...link.querySelectorAll('*')]; targets.forEach((node) => { if (node.style?.textDecoration) node.style.textDecoration = 'none'; if (node.style?.textDecorationLine) node.style.textDecorationLine = 'none'; }); }); } catch (_) {} }  function markSectionsAndIgnoredBlocks() { try { document.querySelectorAll('[data-rorabina-ignore-dark]').forEach((el) => { el.removeAttribute('data-rorabina-ignore-dark'); });  const firstHeader15 = document.querySelector('section[id^="header15"]'); if (firstHeader15) { firstHeader15.setAttribute('data-rorabina-first-header15', 'true'); firstHeader15.querySelectorAll('*').forEach((child) => { child.setAttribute('data-rorabina-ignore-dark', 'true'); }); }  document.querySelectorAll('section, header, [class*="cid-"]').forEach((sec) => { if (sec.closest(`#split-top-nav-bar, #split-bottom-nav-bar, #${WRAPPER_ID}`)) return;
+      document.querySelectorAll(`a:not(.btn):not(.mbr-section-btn)${NAV_EXCLUSION_SELECTOR}`).forEach((link) => {
+        const targets = [link, ...link.querySelectorAll('*')];
+        targets.forEach((node) => {
+          if (node.style?.textDecoration) node.style.textDecoration = 'none';
+          if (node.style?.textDecorationLine) node.style.textDecorationLine = 'none';
+        });
+      });
+    } catch (_) {}
+  }
+
+  function markSectionsAndIgnoredBlocks() {
+    try {
+      document.querySelectorAll('[data-rorabina-ignore-dark]').forEach((el) => {
+        el.removeAttribute('data-rorabina-ignore-dark');
+      });
+
+      const firstHeader15 = document.querySelector('section[id^="header15"]');
+      if (firstHeader15) {
+        firstHeader15.setAttribute('data-rorabina-first-header15', 'true');
+        firstHeader15.querySelectorAll('*').forEach((child) => {
+          child.setAttribute('data-rorabina-ignore-dark', 'true');
+        });
+      }
+
+      document.querySelectorAll('section, header, [class*="cid-"]').forEach((sec) => {
+        if (sec.closest(`#split-top-nav-bar, #split-bottom-nav-bar, #${WRAPPER_ID}`)) return;
 
         const id = (sec.id || '').toLowerCase();
         if (id.includes('adaptive-below-section7') || id.includes('adaptive-below-display7') || sec.matches('section.display-7')) {
@@ -180,4 +205,110 @@
       html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn)${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn) *${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} section.display-7 a:hover,
-      html.${DARK_CLASS} section.display
+      html.${DARK_CLASS} section.display-7 a:hover *,
+      html.${DARK_CLASS} section.display-7 a:active,
+      html.${DARK_CLASS} section.display-7 a:active *,
+      html.${DARK_CLASS} section.display-7 a:focus,
+      html.${DARK_CLASS} section.display-7 a:focus * {
+        color: #edefeb !important;
+        text-decoration: none !important;
+        text-decoration-line: none !important;
+        text-decoration-skip-ink: none !important;
+        border-bottom: none !important;
+        box-shadow: none !important;
+        transition: none !important;
+      }
+
+      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):is(:hover, :active, :focus)::after${NAV_EXCLUSION_SELECTOR} {
+        content: none !important;
+        display: none !important;
+        border: none !important;
+      }
+
+      html.${DARK_CLASS} section:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]) :is(small, label, .mbr-caption, .caption):not(.btn):not(.mbr-section-btn):not(.mbr-section-btn *):not([data-rorabina-ignore-dark="true"]):not(a):not(a *)${NAV_EXCLUSION_SELECTOR} {
+        color: #a6a99c !important;
+      }
+
+      html.${DARK_CLASS} :is(section[id^="features012"]:not([data-rorabina-has-bg-image="true"]), section[id^="features12"]:not([data-rorabina-has-bg-image="true"]), section[id^="features038"], section[id^="features38"], section[id^="timeline03"]:not([data-rorabina-has-bg-image="true"]), section[id^="article21"]:not([data-rorabina-has-bg-image="true"]), section[id^="article021"]:not([data-rorabina-has-bg-image="true"]), section[id^="articles21"]:not([data-rorabina-has-bg-image="true"])) :is(.container, .container-fluid, .row, .card, .card-wrapper, .item-wrapper, .content-wrapper, .timeline-panel) {
+        background-color: #000000 !important;
+        background: #000000 !important;
+      }
+
+      html.${DARK_CLASS} :is(section[id^="features017"], section[id^="contacts01"], section[id^="features"]:not([id^="features012"]):not([id^="features12"]):not([id^="features038"]):not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]), section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"])) :is(.card, .card-wrapper, .item-wrapper, .content-wrapper, .embla__slide > div, .carousel-item > div) {
+        background-color: #0f172a !important;
+        color: #edefeb !important;
+      }
+
+      html.${DARK_CLASS} :is(section[id^="features"]:not([id^="features038"]):not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]), section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"])) :is(.card-text, .item-text, .card-price, .price-text) {
+        color: #edefeb !important;
+      }
+
+      html.${DARK_CLASS} :is(section[id^="features030"], section[id^="features30"]) ol > li:is(::before, ::marker) {
+        color: #edefeb !important;
+        background: none !important;
+      }
+
+      html.${DARK_CLASS} :is(section[id^="articles21"], section[id^="article21"], section[id^="article021"]) li :is(::before, ::after, ::marker, [class*="mobi"], [class*="mbr-iconfont"], svg) {
+        color: #000000 !important;
+        background-color: #000000 !important;
+        border-color: #000000 !important;
+        fill: #000000 !important;
+      }
+    `;
+
+    if (!existing) {
+      (document.head || document.documentElement).appendChild(style);
+    } else if (document.head && existing.parentElement === document.head && document.head.lastElementChild !== existing) {
+      document.head.appendChild(existing);
+    }
+  }
+
+  let bodyObserver = null;
+  let resyncTimer = null;
+
+  function scheduleDomResync() {
+    if (resyncTimer) return;
+    resyncTimer = requestAnimationFrame(() => {
+      resyncTimer = null;
+      markSectionsAndIgnoredBlocks();
+    });
+  }
+
+  function observeBodySections() {
+    if (bodyObserver || !document.body) return;
+    bodyObserver = new MutationObserver((mutations) => {
+      if (mutations.some((m) => m.addedNodes && m.addedNodes.length > 0)) {
+        scheduleDomResync();
+      }
+    });
+    bodyObserver.observe(document.body, { childList: true, subtree: true });
+  }
+
+  function syncRules() {
+    injectDarkModeStyles();
+    markSectionsAndIgnoredBlocks();
+    observeBodySections();
+  }
+
+  syncRules();
+
+  if (typeof core.onChange === 'function') {
+    core.onChange(() => {
+      injectDarkModeStyles();
+      markSectionsAndIgnoredBlocks();
+    });
+  }
+
+  new MutationObserver(() => {
+    injectDarkModeStyles();
+    clearInlineLinkUnderlines();
+  }).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class', 'data-rorabina-theme-pref', 'data-rorabina-theme-resolved']
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncRules, { once: true });
+  }
+  window.addEventListener('load', syncRules, { once: true });
+})();
