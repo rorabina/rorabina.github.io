@@ -118,6 +118,27 @@
       justify-content: center !important;
     }
 
+    #${TOP_BAR_ID},
+    #${BOTTOM_BAR_ID} {
+      color: var(--rorabina-nav-ink, #232323) !important;
+    }
+
+    html.rorabina-dark-active #${TOP_BAR_ID},
+    html.rorabina-dark-active #${BOTTOM_BAR_ID} {
+      color: var(--rorabina-nav-ink, #edefeb) !important;
+    }
+
+    #${TOP_BAR_ID} :is(.split-brand-group, .split-brand-text, .split-nav-item, .split-item-icon, .split-item-text, svg, [class*="mobi"], [class*="mbr-iconfont"], [class*="fa"]),
+    #${BOTTOM_BAR_ID} :is(.split-nav-item, .split-item-icon, .split-item-text, svg, [class*="mobi"], [class*="mbr-iconfont"], [class*="fa"]) {
+      color: currentColor !important;
+    }
+
+    #${TOP_BAR_ID} svg,
+    #${BOTTOM_BAR_ID} svg {
+      fill: currentColor !important;
+      stroke: currentColor !important;
+    }
+
     #${BOTTOM_BAR_ID} .split-bottom-nav {
       display: flex !important;
       flex-direction: row !important;
