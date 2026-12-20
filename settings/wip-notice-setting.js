@@ -25,12 +25,15 @@
   function isDarkTheme() {
     const root = document.documentElement;
     const body = document.body;
+    const resolved = root.getAttribute("data-rorabina-theme-resolved");
+    if (resolved === "dark") return true;
+    if (resolved === "light") return false;
     return (
+      root.classList.contains("rorabina-dark-active") ||
       root.dataset.theme === "dark" ||
       body.dataset.theme === "dark" ||
       body.classList.contains("dark-mode") ||
-      root.classList.contains("dark-mode") ||
-      getComputedStyle(body).backgroundColor === "rgb(0, 0, 0)"
+      root.classList.contains("dark-mode")
     );
   }
 
@@ -43,61 +46,90 @@
       #${OVERLAY_ID} {
         position: fixed;
         inset: 0;
-        z-index: 900;
+        z-index: 1020;
         display: flex;
         align-items: center;
         justify-content: center;
         padding: 24px;
         background: transparent;
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(12px) saturate(135%);
+        -webkit-backdrop-filter: blur(12px) saturate(135%);
         pointer-events: none;
       }
 
       #${OVERLAY_ID} .wip-card {
         width: min(440px, 100%);
-        padding: 32px 28px;
-        border-radius: 16px;
+        padding: 28px 24px;
+        border-radius: 8px;
         text-align: center;
         pointer-events: auto;
-        background: #f7f7f7;
+        font-family: var(--rorabina-nav-font, inherit);
+        background: rgba(247, 247, 247, 0.78);
         color: #111827;
-        border: 1px solid rgba(15, 23, 42, 0.12);
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+        border: 1px solid rgba(15, 23, 42, 0.18);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+        backdrop-filter: blur(16px) saturate(145%);
+        -webkit-backdrop-filter: blur(16px) saturate(145%);
       }
 
       #${OVERLAY_ID}[data-wip-theme="dark"] .wip-card {
-        background: #0f172a;
-        color: #f8fafc;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        background: rgba(15, 23, 42, 0.82);
+        color: #edefeb;
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
       }
 
       #${OVERLAY_ID} .wip-card h2 {
         margin: 0 0 10px;
-        font-size: 1.5rem;
+        font-family: var(--rorabina-nav-font, inherit);
+        font-size: calc(var(--rorabina-nav-font-size, 1rem) * 1.45);
+        font-weight: 700;
+        letter-spacing: var(--rorabina-nav-letter-spacing, inherit);
         line-height: 1.25;
       }
 
       #${OVERLAY_ID} .wip-card p {
-        margin: 0 0 22px;
-        font-size: 1rem;
+        margin: 0 0 20px;
+        font-family: var(--rorabina-nav-font, inherit);
+        font-size: var(--rorabina-nav-font-size, 1rem);
+        letter-spacing: var(--rorabina-nav-letter-spacing, inherit);
         line-height: 1.55;
-        opacity: 0.92;
+        opacity: 0.94;
       }
 
       #${OVERLAY_ID} .wip-card a {
-        display: inline-block;
-        padding: 10px 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 16px;
         border-radius: 8px;
         text-decoration: none;
+        font-family: var(--rorabina-nav-font, inherit);
+        font-size: var(--rorabina-nav-font-size, 0.95rem);
         font-weight: 600;
+        letter-spacing: var(--rorabina-nav-letter-spacing, inherit);
         color: #086784;
-        border: 1px solid currentColor;
+        background: rgba(255, 255, 255, 0.35);
+        border: 1px solid rgba(8, 103, 132, 0.45);
+        transition: background-color 120ms ease, border-color 120ms ease;
+      }
+
+      #${OVERLAY_ID} .wip-card a:hover,
+      #${OVERLAY_ID} .wip-card a:focus-visible {
+        background: rgba(8, 103, 132, 0.12);
+        border-color: #086784;
       }
 
       #${OVERLAY_ID}[data-wip-theme="dark"] .wip-card a {
         color: #ffa600;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 166, 0, 0.55);
+      }
+
+      #${OVERLAY_ID}[data-wip-theme="dark"] .wip-card a:hover,
+      #${OVERLAY_ID}[data-wip-theme="dark"] .wip-card a:focus-visible {
+        background: rgba(255, 166, 0, 0.14);
+        border-color: #ffa600;
       }
     `;
     document.head.appendChild(style);
@@ -107,6 +139,7 @@
     const overlay = document.getElementById(OVERLAY_ID);
     if (!overlay) return;
     overlay.dataset.wipTheme = isDarkTheme() ? "dark" : "light";
+    window.rorabinaGlassNavTypography?.syncAllNavTypography?.();
   }
 
   function mountOverlay() {
@@ -134,10 +167,14 @@
     document.body.appendChild(overlay);
     syncTheme();
 
+    if (typeof window.rorabinaDarkMode?.onChange === "function") {
+      window.rorabinaDarkMode.onChange(syncTheme);
+    }
+
     const observer = new MutationObserver(syncTheme);
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["class", "data-theme"],
+      attributeFilter: ["class", "data-theme", "data-rorabina-theme-resolved"],
     });
     observer.observe(document.body, {
       attributes: true,
