@@ -39,23 +39,23 @@
       box-shadow: none !important;
     }
 
-    /* Real translucent glass with a gentle edge-adaptive scrim for legibility */
+    /* Adopt the same frosted glass surface as the popovers on both nav bars */
     .glass-nav-pill::before {
       content: "" !important;
       position: absolute !important;
       inset: 0 !important;
       border-radius: 0 !important;
-      background:
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.10)) !important;
-      backdrop-filter: blur(16px) saturate(155%) !important;
-      -webkit-backdrop-filter: blur(16px) saturate(155%) !important;
+      background: rgba(237, 239, 235, 0.72) !important;
+      backdrop-filter: blur(20px) saturate(165%) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(165%) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
       z-index: -1 !important;
       pointer-events: none !important;
     }
 
     html.rorabina-dark-active .glass-nav-pill::before {
-      background:
-        linear-gradient(to bottom, rgba(15, 23, 42, 0.42), rgba(15, 23, 42, 0.22)) !important;
+      background: rgba(15, 23, 42, 0.68) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
     }
 
     .glass-nav-pill .navbar-collapse,
@@ -77,12 +77,16 @@
       margin: 0 !important;
       border-radius: 0 !important;
       border: none !important;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.26) !important;
+      border-bottom: 1px solid rgba(35, 35, 35, 0.14) !important;
       padding-top: env(safe-area-inset-top, 0px) !important;
       z-index: 1030 !important;
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
+    }
+
+    html.rorabina-dark-active #${TOP_BAR_ID} {
+      border-bottom-color: rgba(237, 239, 235, 0.22) !important;
     }
 
     #${TOP_BAR_ID} .split-brand-group,
@@ -117,7 +121,7 @@
       margin: 0 !important;
       border-radius: 0 !important;
       border: none !important;
-      border-top: 1px solid rgba(255, 255, 255, 0.26) !important;
+      border-top: 1px solid rgba(35, 35, 35, 0.14) !important;
       padding-bottom: env(safe-area-inset-bottom, 0px) !important;
       z-index: 1030 !important;
       display: flex !important;
@@ -125,14 +129,8 @@
       justify-content: center !important;
     }
 
-    #${BOTTOM_BAR_ID}::before {
-      background:
-        linear-gradient(to top, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.12)) !important;
-    }
-
-    html.rorabina-dark-active #${BOTTOM_BAR_ID}::before {
-      background:
-        linear-gradient(to top, rgba(15, 23, 42, 0.50), rgba(15, 23, 42, 0.24)) !important;
+    html.rorabina-dark-active #${BOTTOM_BAR_ID} {
+      border-top-color: rgba(237, 239, 235, 0.22) !important;
     }
 
     #${TOP_BAR_ID},
@@ -264,7 +262,7 @@
       opacity: 1 !important;
     }
 
-    /* True glass popovers: translucent tint + specular border + blur */
+    /* Glass popovers: translucent tint + specular border + blur */
     .glass-nav-pill .dropdown-menu,
     .split-more-dropdown,
     .split-item-popover,
@@ -272,8 +270,8 @@
     .rorabina-glass-popover {
       padding: 12px 16px !important;
       border-radius: 8px !important;
-      background: rgba(255, 255, 255, 0.42) !important;
-      background-color: rgba(255, 255, 255, 0.42) !important;
+      background: rgba(237, 239, 235, 0.72) !important;
+      background-color: rgba(237, 239, 235, 0.72) !important;
       color: #232323 !important;
       backdrop-filter: blur(20px) saturate(165%) !important;
       -webkit-backdrop-filter: blur(20px) saturate(165%) !important;
@@ -289,8 +287,8 @@
     }
 
     html.rorabina-dark-active :is(.glass-nav-pill .dropdown-menu, .split-more-dropdown, .split-item-popover, .split-download-dropdown, .rorabina-glass-popover) {
-      background: rgba(15, 23, 42, 0.56) !important;
-      background-color: rgba(15, 23, 42, 0.56) !important;
+      background: rgba(15, 23, 42, 0.68) !important;
+      background-color: rgba(15, 23, 42, 0.68) !important;
       color: #edefeb !important;
       border-color: rgba(237, 239, 235, 0.26) !important;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
