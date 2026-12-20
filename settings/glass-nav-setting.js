@@ -259,6 +259,46 @@
       opacity: 1 !important;
     }
 
+    /* Embla carousel arrows inherit the nav-bar glass theme */
+    .embla__button,
+    button.embla__button.embla__button--prev,
+    button.embla__button.embla__button--next {
+      background: rgba(8, 103, 132, 0.72) !important;
+      background-color: rgba(8, 103, 132, 0.72) !important;
+      color: #edefeb !important;
+      border: 1px solid rgba(237, 239, 235, 0.28) !important;
+      backdrop-filter: blur(18px) saturate(165%) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28) !important;
+      opacity: 1 !important;
+    }
+
+    html.rorabina-dark-active :is(.embla__button, button.embla__button.embla__button--prev, button.embla__button.embla__button--next) {
+      background: rgba(15, 23, 42, 0.76) !important;
+      background-color: rgba(15, 23, 42, 0.76) !important;
+      color: #edefeb !important;
+      border-color: rgba(237, 239, 235, 0.24) !important;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48) !important;
+    }
+
+    .embla__button:is(:hover, :focus-visible) {
+      background: rgba(8, 103, 132, 0.88) !important;
+      background-color: rgba(8, 103, 132, 0.88) !important;
+      color: #edefeb !important;
+    }
+
+    html.rorabina-dark-active .embla__button:is(:hover, :focus-visible) {
+      background: rgba(15, 23, 42, 0.9) !important;
+      background-color: rgba(15, 23, 42, 0.9) !important;
+      color: #edefeb !important;
+    }
+
+    .embla__button :is(span, [class*="mobi"], [class*="mbr-iconfont"], svg) {
+      color: currentColor !important;
+      fill: currentColor !important;
+      stroke: currentColor !important;
+    }
+
     /* Glass popovers: translucent tint + shadow + blur */
     .glass-nav-pill .dropdown-menu,
     .split-more-dropdown,
