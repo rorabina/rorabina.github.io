@@ -36,10 +36,9 @@
       background-color: transparent !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
-      box-shadow: none !important;
+      border: none !important;
     }
 
-    /* Adopt the same frosted glass surface as the popovers on both nav bars */
     .glass-nav-pill::before {
       content: "" !important;
       position: absolute !important;
@@ -48,14 +47,12 @@
       background: rgba(237, 239, 235, 0.72) !important;
       backdrop-filter: blur(20px) saturate(165%) !important;
       -webkit-backdrop-filter: blur(20px) saturate(165%) !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
       z-index: -1 !important;
       pointer-events: none !important;
     }
 
     html.rorabina-dark-active .glass-nav-pill::before {
       background: rgba(15, 23, 42, 0.68) !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
     }
 
     .glass-nav-pill .navbar-collapse,
@@ -77,7 +74,7 @@
       margin: 0 !important;
       border-radius: 0 !important;
       border: none !important;
-      border-bottom: 1px solid rgba(35, 35, 35, 0.14) !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
       padding-top: env(safe-area-inset-top, 0px) !important;
       z-index: 1030 !important;
       display: flex !important;
@@ -86,7 +83,7 @@
     }
 
     html.rorabina-dark-active #${TOP_BAR_ID} {
-      border-bottom-color: rgba(237, 239, 235, 0.22) !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34) !important;
     }
 
     #${TOP_BAR_ID} .split-brand-group,
@@ -121,7 +118,7 @@
       margin: 0 !important;
       border-radius: 0 !important;
       border: none !important;
-      border-top: 1px solid rgba(35, 35, 35, 0.14) !important;
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.12) !important;
       padding-bottom: env(safe-area-inset-bottom, 0px) !important;
       z-index: 1030 !important;
       display: flex !important;
@@ -130,7 +127,7 @@
     }
 
     html.rorabina-dark-active #${BOTTOM_BAR_ID} {
-      border-top-color: rgba(237, 239, 235, 0.22) !important;
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.34) !important;
     }
 
     #${TOP_BAR_ID},
@@ -262,7 +259,7 @@
       opacity: 1 !important;
     }
 
-    /* Glass popovers: translucent tint + specular border + blur */
+    /* Glass popovers: translucent tint + shadow + blur */
     .glass-nav-pill .dropdown-menu,
     .split-more-dropdown,
     .split-item-popover,
@@ -276,7 +273,7 @@
       backdrop-filter: blur(20px) saturate(165%) !important;
       -webkit-backdrop-filter: blur(20px) saturate(165%) !important;
       border: 1px solid rgba(255, 255, 255, 0.45) !important;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22) !important;
       font-family: var(--rorabina-nav-font, inherit) !important;
       max-height: calc(100dvh - 150px) !important;
       overflow-y: auto !important;
@@ -291,7 +288,7 @@
       background-color: rgba(15, 23, 42, 0.68) !important;
       color: #edefeb !important;
       border-color: rgba(237, 239, 235, 0.26) !important;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42) !important;
     }
 
     :is(.glass-nav-pill .dropdown-menu, .split-more-dropdown, .split-item-popover, .split-download-dropdown, .rorabina-glass-popover)
