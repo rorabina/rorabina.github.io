@@ -172,32 +172,32 @@
       }
 
       .rorabina-dm-radio {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex: 0 0 16px;
-        width: 16px;
-        height: 16px;
+        position: relative;
+        display: block;
+        flex: 0 0 18px;
+        width: 18px;
+        height: 18px;
         padding: 0;
-        border-radius: 999px;
-        border: 1.5px solid currentColor;
+        border-radius: 50%;
+        border: 2px solid currentColor;
         background: transparent;
         box-sizing: border-box;
-        line-height: 0;
       }
 
       .rorabina-dm-radio::after {
         content: '';
-        display: block;
-        width: 0;
-        height: 0;
-        border-radius: 999px;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
         background: #ffa600;
+        transform: translate(-50%, -50%) scale(0);
       }
 
       .rorabina-dm-option.is-selected .rorabina-dm-radio::after {
-        width: 8px;
-        height: 8px;
+        transform: translate(-50%, -50%) scale(1);
       }
     `;
     if (!existing) (document.head || document.documentElement).appendChild(style);

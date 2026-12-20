@@ -109,7 +109,7 @@
         });
         const dmTitle = darkDropdown.querySelector('.rorabina-dm-title');
         if (dmTitle) {
-          copyTypography(sampleLink, dmTitle, sampleDropItem, { overrideColor: '#ffa600' });
+          copyTypography(sampleLink, dmTitle, sampleDropItem, { overrideColor: ink });
           dmTitle.style.setProperty('font-weight', '700', 'important');
         }
       }

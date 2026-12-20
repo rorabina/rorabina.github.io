@@ -39,16 +39,21 @@
       box-shadow: none !important;
     }
 
+    /* Crisp frosted scrim behind nav bars (never blurs the text itself) */
     .glass-nav-pill::before {
       content: "" !important;
       position: absolute !important;
       inset: 0 !important;
       border-radius: 0 !important;
-      background: rgba(255, 255, 255, 0.03) !important;
+      background: rgba(237, 239, 235, 0.78) !important;
       backdrop-filter: blur(14px) saturate(140%) !important;
       -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
       z-index: -1 !important;
       pointer-events: none !important;
+    }
+
+    html.rorabina-dark-active .glass-nav-pill::before {
+      background: rgba(15, 23, 42, 0.74) !important;
     }
 
     .glass-nav-pill .navbar-collapse,
@@ -70,12 +75,16 @@
       margin: 0 !important;
       border-radius: 0 !important;
       border: none !important;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.24) !important;
+      border-bottom: 1px solid rgba(35, 35, 35, 0.14) !important;
       padding-top: env(safe-area-inset-top, 0px) !important;
       z-index: 1030 !important;
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
+    }
+
+    html.rorabina-dark-active #${TOP_BAR_ID} {
+      border-bottom-color: rgba(237, 239, 235, 0.2) !important;
     }
 
     #${TOP_BAR_ID} .split-brand-group,
@@ -110,12 +119,16 @@
       margin: 0 !important;
       border-radius: 0 !important;
       border: none !important;
-      border-top: 1px solid rgba(255, 255, 255, 0.24) !important;
+      border-top: 1px solid rgba(35, 35, 35, 0.14) !important;
       padding-bottom: env(safe-area-inset-bottom, 0px) !important;
       z-index: 1030 !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
+    }
+
+    html.rorabina-dark-active #${BOTTOM_BAR_ID} {
+      border-top-color: rgba(237, 239, 235, 0.2) !important;
     }
 
     #${TOP_BAR_ID},
@@ -131,6 +144,8 @@
     #${TOP_BAR_ID} :is(.split-brand-group, .split-brand-text, .split-nav-item, .split-item-icon, .split-item-text, svg, [class*="mobi"], [class*="mbr-iconfont"], [class*="fa"]),
     #${BOTTOM_BAR_ID} :is(.split-nav-item, .split-item-icon, .split-item-text, svg, [class*="mobi"], [class*="mbr-iconfont"], [class*="fa"]) {
       color: currentColor !important;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
     }
 
     #${TOP_BAR_ID} svg,
@@ -252,11 +267,12 @@
     .rorabina-glass-popover {
       padding: 12px 16px !important;
       border-radius: 8px !important;
-      background: rgba(255, 255, 255, 0.06) !important;
-      background-color: rgba(255, 255, 255, 0.06) !important;
+      background: rgba(237, 239, 235, 0.9) !important;
+      background-color: rgba(237, 239, 235, 0.9) !important;
+      color: #232323 !important;
       backdrop-filter: blur(16px) saturate(145%) !important;
       -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      border: 1px solid rgba(35, 35, 35, 0.16) !important;
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18) !important;
       font-family: var(--rorabina-nav-font, inherit) !important;
       max-height: calc(100dvh - 150px) !important;
@@ -265,6 +281,13 @@
       -webkit-overflow-scrolling: touch !important;
       overscroll-behavior: contain !important;
       z-index: 1060 !important;
+    }
+
+    html.rorabina-dark-active :is(.glass-nav-pill .dropdown-menu, .split-more-dropdown, .split-item-popover, .split-download-dropdown, .rorabina-glass-popover) {
+      background: rgba(15, 23, 42, 0.88) !important;
+      background-color: rgba(15, 23, 42, 0.88) !important;
+      color: #edefeb !important;
+      border-color: rgba(237, 239, 235, 0.24) !important;
     }
 
     :is(.glass-nav-pill .dropdown-menu, .split-more-dropdown, .split-item-popover, .split-download-dropdown, .rorabina-glass-popover)
@@ -525,10 +548,8 @@
     const popRect = dropdownEl.getBoundingClientRect();
     const popWidth = Math.min(popRect.width, Math.max(0, vw - margin * 2));
 
-    // Align right edge of popover with right edge of icon (sits to the left of the icon)
     let desiredLeft = triggerRect.right - popWidth;
 
-    // Only when cut off on the left, align to the left edge of the first bottom icon (Home)
     if (desiredLeft < margin) {
       const firstBottomItem = bottomBar?.querySelector('.split-bottom-nav > :first-child');
       if (firstBottomItem) {
