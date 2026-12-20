@@ -146,20 +146,17 @@
         transition: background-color 110ms ease, border-color 110ms ease !important;
       }
 
-      /* Selected item: subtle indicator without locking out hover */
       .rorabina-dm-option.is-selected {
         background: rgba(255, 255, 255, 0.08) !important;
         border-color: rgba(255, 255, 255, 0.16) !important;
       }
 
-      /* Faint responsive select bar follows the pointer */
       .rorabina-dm-option:hover,
       .rorabina-dm-option:focus-visible {
         background: rgba(255, 255, 255, 0.18) !important;
         border-color: rgba(255, 255, 255, 0.32) !important;
       }
 
-      /* When hovering/focusing any option, dim the non-hovered selected bar so the pointer leads */
       .rorabina-dm-options:has(.rorabina-dm-option:hover) .rorabina-dm-option.is-selected:not(:hover) {
         background: transparent !important;
         border-color: transparent !important;
@@ -192,7 +189,7 @@
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        background: #ffa600;
+        background: currentColor;
         transform: translate(-50%, -50%) scale(0);
       }
 
