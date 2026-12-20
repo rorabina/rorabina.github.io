@@ -22,21 +22,6 @@
     return false;
   }
 
-  function isDarkTheme() {
-    const root = document.documentElement;
-    const body = document.body;
-    const resolved = root.getAttribute("data-rorabina-theme-resolved");
-    if (resolved === "dark") return true;
-    if (resolved === "light") return false;
-    return (
-      root.classList.contains("rorabina-dark-active") ||
-      root.dataset.theme === "dark" ||
-      body.dataset.theme === "dark" ||
-      body.classList.contains("dark-mode") ||
-      root.classList.contains("dark-mode")
-    );
-  }
-
   function injectStyles() {
     if (document.getElementById(STYLE_ID)) return;
 
@@ -57,94 +42,109 @@
         pointer-events: none;
       }
 
-      #${OVERLAY_ID} .wip-card {
+      #${OVERLAY_ID} .wip-card.rorabina-glass-popover {
         width: min(440px, 100%);
-        padding: 28px 24px;
-        border-radius: 8px;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 24px 22px !important;
+        border-radius: 8px !important;
         text-align: center;
         pointer-events: auto;
-        font-family: var(--rorabina-nav-font, inherit);
-        background: rgba(247, 247, 247, 0.78);
-        color: #111827;
-        border: 1px solid rgba(15, 23, 42, 0.18);
-        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
-        backdrop-filter: blur(16px) saturate(145%);
-        -webkit-backdrop-filter: blur(16px) saturate(145%);
+        background: rgba(255, 255, 255, 0.08) !important;
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        color: #edefeb !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28) !important;
+        backdrop-filter: blur(16px) saturate(145%) !important;
+        -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
+        font-family: var(--rorabina-nav-font, inherit) !important;
+        font-size: var(--rorabina-nav-font-size, 0.95rem) !important;
+        letter-spacing: var(--rorabina-nav-letter-spacing, normal) !important;
       }
 
-      #${OVERLAY_ID}[data-wip-theme="dark"] .wip-card {
-        background: rgba(15, 23, 42, 0.82);
-        color: #edefeb;
-        border: 1px solid rgba(255, 255, 255, 0.24);
-        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      #${OVERLAY_ID} .wip-title {
+        margin: 0 0 8px;
+        font-family: var(--rorabina-nav-font, inherit) !important;
+        font-size: calc(var(--rorabina-nav-font-size, 0.95rem) * 1.15) !important;
+        font-weight: 700 !important;
+        letter-spacing: var(--rorabina-nav-letter-spacing, normal) !important;
+        line-height: 1.3;
+        color: #edefeb !important;
       }
 
-      #${OVERLAY_ID} .wip-card h2 {
-        margin: 0 0 10px;
-        font-family: var(--rorabina-nav-font, inherit);
-        font-size: calc(var(--rorabina-nav-font-size, 1rem) * 1.45);
-        font-weight: 700;
-        letter-spacing: var(--rorabina-nav-letter-spacing, inherit);
-        line-height: 1.25;
+      #${OVERLAY_ID} .wip-body {
+        margin: 0 0 18px;
+        font-family: var(--rorabina-nav-font, inherit) !important;
+        font-size: var(--rorabina-nav-font-size, 0.95rem) !important;
+        font-weight: 400 !important;
+        letter-spacing: var(--rorabina-nav-letter-spacing, normal) !important;
+        line-height: 1.5;
+        color: rgba(237, 239, 235, 0.9) !important;
       }
 
-      #${OVERLAY_ID} .wip-card p {
-        margin: 0 0 20px;
-        font-family: var(--rorabina-nav-font, inherit);
-        font-size: var(--rorabina-nav-font-size, 1rem);
-        letter-spacing: var(--rorabina-nav-letter-spacing, inherit);
-        line-height: 1.55;
-        opacity: 0.94;
-      }
-
-      #${OVERLAY_ID} .wip-card a {
+      #${OVERLAY_ID} .wip-action {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         padding: 8px 16px;
-        border-radius: 8px;
-        text-decoration: none;
-        font-family: var(--rorabina-nav-font, inherit);
-        font-size: var(--rorabina-nav-font-size, 0.95rem);
-        font-weight: 600;
-        letter-spacing: var(--rorabina-nav-letter-spacing, inherit);
-        color: #086784;
-        background: rgba(255, 255, 255, 0.35);
-        border: 1px solid rgba(8, 103, 132, 0.45);
+        border-radius: 8px !important;
+        text-decoration: none !important;
+        font-family: var(--rorabina-nav-font, inherit) !important;
+        font-size: var(--rorabina-nav-font-size, 0.95rem) !important;
+        font-weight: 600 !important;
+        letter-spacing: var(--rorabina-nav-letter-spacing, normal) !important;
+        color: #edefeb !important;
+        background: rgba(255, 255, 255, 0.12) !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
         transition: background-color 120ms ease, border-color 120ms ease;
       }
 
-      #${OVERLAY_ID} .wip-card a:hover,
-      #${OVERLAY_ID} .wip-card a:focus-visible {
-        background: rgba(8, 103, 132, 0.12);
-        border-color: #086784;
-      }
-
-      #${OVERLAY_ID}[data-wip-theme="dark"] .wip-card a {
-        color: #ffa600;
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 166, 0, 0.55);
-      }
-
-      #${OVERLAY_ID}[data-wip-theme="dark"] .wip-card a:hover,
-      #${OVERLAY_ID}[data-wip-theme="dark"] .wip-card a:focus-visible {
-        background: rgba(255, 166, 0, 0.14);
-        border-color: #ffa600;
+      #${OVERLAY_ID} .wip-action:hover,
+      #${OVERLAY_ID} .wip-action:focus-visible {
+        background: rgba(255, 255, 255, 0.2) !important;
+        border-color: rgba(255, 255, 255, 0.45) !important;
       }
     `;
     document.head.appendChild(style);
   }
 
-  function syncTheme() {
-    const overlay = document.getElementById(OVERLAY_ID);
-    if (!overlay) return;
-    overlay.dataset.wipTheme = isDarkTheme() ? "dark" : "light";
+  function syncPopupTypography() {
+    const card = document.querySelector(`#${OVERLAY_ID} .wip-card`);
+    if (!card) return;
+
     window.rorabinaGlassNavTypography?.syncAllNavTypography?.();
+
+    const sample =
+      document.querySelector("#split-download-dropdown, .split-download-dropdown, .rorabina-glass-popover:not(.wip-card)") ||
+      document.querySelector("nav.navbar .nav-link");
+    if (!sample) return;
+
+    const cs = window.getComputedStyle(sample);
+    const title = card.querySelector(".wip-title");
+    const body = card.querySelector(".wip-body");
+    const action = card.querySelector(".wip-action");
+
+    if (cs.fontFamily) {
+      card.style.setProperty("font-family", cs.fontFamily, "important");
+      if (title) title.style.setProperty("font-family", cs.fontFamily, "important");
+      if (body) body.style.setProperty("font-family", cs.fontFamily, "important");
+      if (action) action.style.setProperty("font-family", cs.fontFamily, "important");
+    }
+    if (cs.letterSpacing) {
+      card.style.setProperty("letter-spacing", cs.letterSpacing, "important");
+      if (title) title.style.setProperty("letter-spacing", cs.letterSpacing, "important");
+      if (body) body.style.setProperty("letter-spacing", cs.letterSpacing, "important");
+      if (action) action.style.setProperty("letter-spacing", cs.letterSpacing, "important");
+    }
+    if (cs.fontSize) {
+      body?.style.setProperty("font-size", cs.fontSize, "important");
+      action?.style.setProperty("font-size", cs.fontSize, "important");
+    }
   }
 
   function mountOverlay() {
     if (document.getElementById(OVERLAY_ID)) {
-      syncTheme();
+      syncPopupTypography();
       return;
     }
 
@@ -157,29 +157,18 @@
     overlay.setAttribute("aria-label", "Work in Progress Notice");
 
     overlay.innerHTML = `
-      <div class="wip-card">
-        <h2>Coming Soon</h2>
-        <p><strong>ʳᵒrabina</strong> <em>is actively updating this page.</em></p>
-        <a href="index.html">Back to Home</a>
+      <div class="wip-card rorabina-glass-popover">
+        <div class="wip-title">Coming Soon</div>
+        <p class="wip-body"><strong>ʳᵒrabina</strong> <em>is actively updating this page.</em></p>
+        <a class="wip-action" href="index.html">Back to Home</a>
       </div>
     `;
 
     document.body.appendChild(overlay);
-    syncTheme();
+    syncPopupTypography();
 
-    if (typeof window.rorabinaDarkMode?.onChange === "function") {
-      window.rorabinaDarkMode.onChange(syncTheme);
-    }
-
-    const observer = new MutationObserver(syncTheme);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class", "data-theme", "data-rorabina-theme-resolved"],
-    });
-    observer.observe(document.body, {
-      attributes: true,
-      attributeFilter: ["class", "data-theme", "style"],
-    });
+    window.addEventListener("load", syncPopupTypography, { once: true });
+    setTimeout(syncPopupTypography, 250);
   }
 
   function init() {
