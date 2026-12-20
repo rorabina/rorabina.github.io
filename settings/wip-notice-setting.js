@@ -2,6 +2,7 @@
   const MARKER = "NULL4";
   const STYLE_ID = "rorabina-wip-notice-style";
   const OVERLAY_ID = "rorabina-wip-overlay";
+  const DOWNLOAD_BLUE = "#2d7cf6";
 
   function findAndHideMarkerBlock() {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -20,6 +21,14 @@
       }
     }
     return false;
+  }
+
+  function isDarkTheme() {
+    const root = document.documentElement;
+    const resolved = root.getAttribute("data-rorabina-theme-resolved");
+    if (resolved === "dark") return true;
+    if (resolved === "light") return false;
+    return root.classList.contains("rorabina-dark-active");
   }
 
   function injectStyles() {
@@ -50,16 +59,22 @@
         border-radius: 8px !important;
         text-align: center;
         pointer-events: auto;
-        background: rgba(255, 255, 255, 0.08) !important;
-        background-color: rgba(255, 255, 255, 0.08) !important;
-        color: #edefeb !important;
-        border: 1px solid rgba(255, 255, 255, 0.28) !important;
-        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28) !important;
+        background: rgba(247, 247, 247, 0.78) !important;
+        color: #232323 !important;
+        border: 1px solid rgba(35, 35, 35, 0.18) !important;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18) !important;
         backdrop-filter: blur(16px) saturate(145%) !important;
         -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
         font-family: var(--rorabina-nav-font, inherit) !important;
         font-size: var(--rorabina-nav-font-size, 0.95rem) !important;
         letter-spacing: var(--rorabina-nav-letter-spacing, normal) !important;
+      }
+
+      #${OVERLAY_ID}[data-wip-theme="dark"] .wip-card.rorabina-glass-popover {
+        background: rgba(15, 23, 42, 0.78) !important;
+        color: #edefeb !important;
+        border: 1px solid rgba(237, 239, 235, 0.24) !important;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45) !important;
       }
 
       #${OVERLAY_ID} .wip-title {
@@ -69,7 +84,7 @@
         font-weight: 700 !important;
         letter-spacing: var(--rorabina-nav-letter-spacing, normal) !important;
         line-height: 1.3;
-        color: #edefeb !important;
+        color: inherit !important;
       }
 
       #${OVERLAY_ID} .wip-body {
@@ -79,7 +94,7 @@
         font-weight: 400 !important;
         letter-spacing: var(--rorabina-nav-letter-spacing, normal) !important;
         line-height: 1.5;
-        color: rgba(237, 239, 235, 0.9) !important;
+        color: inherit !important;
       }
 
       #${OVERLAY_ID} .wip-action {
@@ -93,25 +108,26 @@
         font-size: var(--rorabina-nav-font-size, 0.95rem) !important;
         font-weight: 600 !important;
         letter-spacing: var(--rorabina-nav-letter-spacing, normal) !important;
-        color: #edefeb !important;
-        background: rgba(255, 255, 255, 0.12) !important;
-        border: 1px solid rgba(255, 255, 255, 0.28) !important;
-        transition: background-color 120ms ease, border-color 120ms ease;
+        color: #ffffff !important;
+        background: ${DOWNLOAD_BLUE} !important;
+        border: 1px solid ${DOWNLOAD_BLUE} !important;
+        transition: opacity 120ms ease, filter 120ms ease;
       }
 
       #${OVERLAY_ID} .wip-action:hover,
       #${OVERLAY_ID} .wip-action:focus-visible {
-        background: rgba(255, 255, 255, 0.2) !important;
-        border-color: rgba(255, 255, 255, 0.45) !important;
+        filter: brightness(1.08);
       }
     `;
     document.head.appendChild(style);
   }
 
-  function syncPopupTypography() {
-    const card = document.querySelector(`#${OVERLAY_ID} .wip-card`);
-    if (!card) return;
+  function syncThemeAndTypography() {
+    const overlay = document.getElementById(OVERLAY_ID);
+    const card = overlay?.querySelector(".wip-card");
+    if (!overlay || !card) return;
 
+    overlay.dataset.wipTheme = isDarkTheme() ? "dark" : "light";
     window.rorabinaGlassNavTypography?.syncAllNavTypography?.();
 
     const sample =
@@ -125,16 +141,14 @@
     const action = card.querySelector(".wip-action");
 
     if (cs.fontFamily) {
-      card.style.setProperty("font-family", cs.fontFamily, "important");
-      if (title) title.style.setProperty("font-family", cs.fontFamily, "important");
-      if (body) body.style.setProperty("font-family", cs.fontFamily, "important");
-      if (action) action.style.setProperty("font-family", cs.fontFamily, "important");
+      [card, title, body, action].forEach((el) => {
+        el?.style.setProperty("font-family", cs.fontFamily, "important");
+      });
     }
     if (cs.letterSpacing) {
-      card.style.setProperty("letter-spacing", cs.letterSpacing, "important");
-      if (title) title.style.setProperty("letter-spacing", cs.letterSpacing, "important");
-      if (body) body.style.setProperty("letter-spacing", cs.letterSpacing, "important");
-      if (action) action.style.setProperty("letter-spacing", cs.letterSpacing, "important");
+      [card, title, body, action].forEach((el) => {
+        el?.style.setProperty("letter-spacing", cs.letterSpacing, "important");
+      });
     }
     if (cs.fontSize) {
       body?.style.setProperty("font-size", cs.fontSize, "important");
@@ -144,7 +158,7 @@
 
   function mountOverlay() {
     if (document.getElementById(OVERLAY_ID)) {
-      syncPopupTypography();
+      syncThemeAndTypography();
       return;
     }
 
@@ -159,16 +173,22 @@
     overlay.innerHTML = `
       <div class="wip-card rorabina-glass-popover">
         <div class="wip-title">Coming Soon</div>
-        <p class="wip-body"><strong>ʳᵒrabina</strong> <em>is actively updating this page.</em></p>
+        <p class="wip-body"><strong>ʳᵒrabina</strong> is actively updating this page.</p>
         <a class="wip-action" href="index.html">Back to Home</a>
       </div>
     `;
 
     document.body.appendChild(overlay);
-    syncPopupTypography();
+    syncThemeAndTypography();
 
-    window.addEventListener("load", syncPopupTypography, { once: true });
-    setTimeout(syncPopupTypography, 250);
+    if (typeof window.rorabinaDarkMode?.onChange === "function") {
+      window.rorabinaDarkMode.onChange(syncThemeAndTypography);
+    }
+
+    new MutationObserver(syncThemeAndTypography).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "data-rorabina-theme-resolved"],
+    });
   }
 
   function init() {
