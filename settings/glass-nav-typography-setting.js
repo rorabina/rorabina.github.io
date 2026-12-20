@@ -99,14 +99,13 @@
       });
       applyInkToBar(topBar, ink);
 
-      // Keep popovers on their own glass typography/ink instead of forcing nav ink
       const downloadDropdown = topBar.querySelector('#split-download-dropdown');
-      if (downloadDropdown) copyTypography(sampleDropItem || sampleLink, downloadDropdown, sampleLink, { overrideColor: '#edefeb' });
+      if (downloadDropdown) copyTypography(sampleDropItem || sampleLink, downloadDropdown, sampleLink, { overrideColor: ink });
       const darkDropdown = topBar.querySelector('#split-dark-mode-dropdown');
       if (darkDropdown) {
-        copyTypography(sampleDropItem || sampleLink, darkDropdown, sampleLink, { overrideColor: '#edefeb' });
+        copyTypography(sampleDropItem || sampleLink, darkDropdown, sampleLink, { overrideColor: ink });
         darkDropdown.querySelectorAll('.rorabina-dm-option').forEach((opt) => {
-          copyTypography(sampleDropItem || sampleLink, opt, sampleLink, { overrideColor: '#edefeb' });
+          copyTypography(sampleDropItem || sampleLink, opt, sampleLink, { overrideColor: ink });
         });
         const dmTitle = darkDropdown.querySelector('.rorabina-dm-title');
         if (dmTitle) {
@@ -130,7 +129,7 @@
       applyInkToBar(bottomBar, ink);
       window.rorabinaGlassNav?.enforceShortBottomBar?.(bottomBar);
       bottomBar.querySelectorAll('.split-more-dropdown a, .split-item-popover a').forEach((el) => {
-        copyTypography(sampleDropItem, el, sampleLink, { overrideColor: '#edefeb' });
+        copyTypography(sampleDropItem, el, sampleLink, { overrideColor: ink });
       });
     }
   }
