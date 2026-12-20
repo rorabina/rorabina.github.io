@@ -85,6 +85,13 @@ if ("serviceWorker" in navigator) {
         .pwa-ready-text {
           font-weight: 400 !important;
         }
+        #split-download-dropdown .pwa-popover-box,
+        #pwa-cache-status .pwa-popover-box,
+        #split-download-dropdown .pwa-desc,
+        #pwa-cache-status .pwa-desc {
+          font-size: var(--rorabina-body-font-size, var(--rorabina-nav-font-size, 1rem)) !important;
+          line-height: 1.45 !important;
+        }
       `;
       (document.head || document.documentElement).appendChild(style);
     }
