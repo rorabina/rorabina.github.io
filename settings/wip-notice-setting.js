@@ -66,7 +66,7 @@
         backdrop-filter: blur(16px) saturate(145%) !important;
         -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
         font-family: var(--rorabina-nav-font, inherit) !important;
-        font-size: var(--rorabina-nav-font-size, 0.95rem) !important;
+        font-size: var(--rorabina-body-font-size, var(--rorabina-nav-font-size, 0.95rem)) !important;
         letter-spacing: var(--rorabina-nav-letter-spacing, normal) !important;
       }
 
@@ -80,17 +80,17 @@
       #${OVERLAY_ID} .wip-title {
         margin: 0 0 8px;
         font-family: var(--rorabina-nav-font, inherit) !important;
-        font-size: calc(var(--rorabina-nav-font-size, 0.95rem) * 1.15) !important;
+        font-size: var(--rorabina-body-font-size, var(--rorabina-nav-font-size, 0.95rem)) !important;
         font-weight: 700 !important;
         letter-spacing: var(--rorabina-nav-letter-spacing, normal) !important;
-        line-height: 1.3;
+        line-height: 1.35;
         color: inherit !important;
       }
 
       #${OVERLAY_ID} .wip-body {
         margin: 0 0 18px;
         font-family: var(--rorabina-nav-font, inherit) !important;
-        font-size: var(--rorabina-nav-font-size, 0.95rem) !important;
+        font-size: var(--rorabina-body-font-size, var(--rorabina-nav-font-size, 0.95rem)) !important;
         font-weight: 400 !important;
         letter-spacing: var(--rorabina-nav-letter-spacing, normal) !important;
         line-height: 1.5;
@@ -105,7 +105,7 @@
         border-radius: 8px !important;
         text-decoration: none !important;
         font-family: var(--rorabina-nav-font, inherit) !important;
-        font-size: var(--rorabina-nav-font-size, 0.95rem) !important;
+        font-size: var(--rorabina-body-font-size, var(--rorabina-nav-font-size, 0.95rem)) !important;
         font-weight: 600 !important;
         letter-spacing: var(--rorabina-nav-letter-spacing, normal) !important;
         color: #ffffff !important;
@@ -122,6 +122,14 @@
     document.head.appendChild(style);
   }
 
+  function resolveBodyFontSize(sample) {
+    const rootVal = document.documentElement.style.getPropertyValue("--rorabina-body-font-size")?.trim();
+    if (rootVal) return rootVal;
+    const bodyCs = document.body ? window.getComputedStyle(document.body) : null;
+    if (bodyCs?.fontSize) return bodyCs.fontSize;
+    return sample ? window.getComputedStyle(sample).fontSize : "";
+  }
+
   function syncThemeAndTypography() {
     const overlay = document.getElementById(OVERLAY_ID);
     const card = overlay?.querySelector(".wip-card");
@@ -133,26 +141,28 @@
     const sample =
       document.querySelector("#split-download-dropdown, .split-download-dropdown, .rorabina-glass-popover:not(.wip-card)") ||
       document.querySelector("nav.navbar .nav-link");
-    if (!sample) return;
+    const bodyFontSize = resolveBodyFontSize(sample);
+    if (!sample && !bodyFontSize) return;
 
-    const cs = window.getComputedStyle(sample);
+    const cs = sample ? window.getComputedStyle(sample) : null;
     const title = card.querySelector(".wip-title");
     const body = card.querySelector(".wip-body");
     const action = card.querySelector(".wip-action");
 
-    if (cs.fontFamily) {
+    if (cs?.fontFamily) {
       [card, title, body, action].forEach((el) => {
         el?.style.setProperty("font-family", cs.fontFamily, "important");
       });
     }
-    if (cs.letterSpacing) {
+    if (cs?.letterSpacing) {
       [card, title, body, action].forEach((el) => {
         el?.style.setProperty("letter-spacing", cs.letterSpacing, "important");
       });
     }
-    if (cs.fontSize) {
-      body?.style.setProperty("font-size", cs.fontSize, "important");
-      action?.style.setProperty("font-size", cs.fontSize, "important");
+    if (bodyFontSize) {
+      [title, body, action].forEach((el) => {
+        el?.style.setProperty("font-size", bodyFontSize, "important");
+      });
     }
   }
 

@@ -25,7 +25,7 @@
 
   function copyTypography(source, target, fallbackSource, options = {}) {
     if (!target) return;
-    const { overrideColor = null } = options;
+    const { overrideColor = null, overrideFontSize = null } = options;
     const p = source ? window.getComputedStyle(source) : null;
     const f = fallbackSource ? window.getComputedStyle(fallbackSource) : null;
     const resolvedColor =
@@ -33,7 +33,7 @@
 
     const props = [
       ['fontFamily', p?.fontFamily || f?.fontFamily],
-      ['fontSize', p?.fontSize || f?.fontSize],
+      ['fontSize', overrideFontSize || p?.fontSize || f?.fontSize],
       ['fontWeight', p?.fontWeight || f?.fontWeight],
       ['fontStyle', p?.fontStyle || f?.fontStyle],
       ['letterSpacing', p?.letterSpacing || f?.letterSpacing],
@@ -67,13 +67,21 @@
     if (!sampleEl) return;
     try {
       const computed = window.getComputedStyle(sampleEl);
+      const bodyComputed = document.body ? window.getComputedStyle(document.body) : null;
       const rootStyle = document.documentElement.style;
       if (computed?.fontFamily) rootStyle.setProperty('--rorabina-nav-font', computed.fontFamily);
       if (computed?.fontSize) rootStyle.setProperty('--rorabina-nav-font-size', computed.fontSize);
       if (computed?.fontWeight) rootStyle.setProperty('--rorabina-nav-font-weight', computed.fontWeight);
       if (computed?.letterSpacing) rootStyle.setProperty('--rorabina-nav-letter-spacing', computed.letterSpacing);
+      if (bodyComputed?.fontSize) rootStyle.setProperty('--rorabina-body-font-size', bodyComputed.fontSize);
       rootStyle.setProperty('--rorabina-nav-ink', ink);
     } catch (_) {}
+  }
+
+  function getBrandHeadingSize(sampleLink) {
+    const basePx = parseFloat(window.getComputedStyle(sampleLink || document.body).fontSize) || 16;
+    const scaledPx = Math.round(basePx * 1.45);
+    return `${Math.max(20, Math.min(30, scaledPx))}px`;
   }
 
   function syncAllNavTypography() {
@@ -86,6 +94,7 @@
     const topBar = document.getElementById(TOP_BAR_ID);
     const bottomBar = document.getElementById(BOTTOM_BAR_ID);
     const ink = getNavInkColor();
+    const brandFontSize = getBrandHeadingSize(sampleLink);
 
     syncNavFontToken(sampleLink, ink);
 
@@ -93,14 +102,25 @@
       const brandGroup = topBar.querySelector('.split-brand-group');
       const brandLabel = topBar.querySelector('.split-brand-text');
       if (brandGroup) copyTypography(sampleLink, brandGroup, brandTextSource, { overrideColor: ink });
-      if (brandLabel) copyTypography(sampleLink, brandLabel, brandTextSource, { overrideColor: ink });
+      if (brandLabel) {
+        copyTypography(sampleLink, brandLabel, brandTextSource, {
+          overrideColor: ink,
+          overrideFontSize: brandFontSize
+        });
+      }
       topBar.querySelectorAll('.split-nav-item').forEach((el) => {
         copyTypography(sampleLink, el, brandTextSource, { overrideColor: ink });
       });
       applyInkToBar(topBar, ink);
 
       const downloadDropdown = topBar.querySelector('#split-download-dropdown');
-      if (downloadDropdown) copyTypography(sampleDropItem || sampleLink, downloadDropdown, sampleLink, { overrideColor: ink });
+      if (downloadDropdown) {
+        copyTypography(sampleDropItem || sampleLink, downloadDropdown, sampleLink, { overrideColor: ink });
+        downloadDropdown.querySelectorAll('p, .split-dl-copy, .split-dl-desc').forEach((el) => {
+          el.style.setProperty('font-size', 'var(--rorabina-body-font-size, 1rem)', 'important');
+          el.style.setProperty('line-height', '1.45', 'important');
+        });
+      }
       const darkDropdown = topBar.querySelector('#split-dark-mode-dropdown');
       if (darkDropdown) {
         copyTypography(sampleDropItem || sampleLink, darkDropdown, sampleLink, { overrideColor: ink });
