@@ -2,7 +2,8 @@
   const MARKER = "NULL4";
   const STYLE_ID = "rorabina-wip-notice-style";
   const OVERLAY_ID = "rorabina-wip-overlay";
-  const DOWNLOAD_BLUE = "#2d7cf6";
+  const ACTION_TEAL = "#086784";
+  const ACTION_TEAL_HOVER = "#0d84a8";
 
   function findAndHideMarkerBlock() {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -97,7 +98,8 @@
         color: inherit !important;
       }
 
-      #${OVERLAY_ID} .wip-action {
+      #${OVERLAY_ID} .wip-action,
+      html.rorabina-dark-active #${OVERLAY_ID} .wip-action {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -108,15 +110,19 @@
         font-size: var(--rorabina-body-font-size, var(--rorabina-nav-font-size, 0.95rem)) !important;
         font-weight: 600 !important;
         letter-spacing: var(--rorabina-nav-letter-spacing, normal) !important;
-        color: #ffffff !important;
-        background: ${DOWNLOAD_BLUE} !important;
-        border: 1px solid ${DOWNLOAD_BLUE} !important;
-        transition: opacity 120ms ease, filter 120ms ease;
+        color: #edefeb !important;
+        background: ${ACTION_TEAL} !important;
+        background-color: ${ACTION_TEAL} !important;
+        border: 1px solid rgba(8, 103, 132, 0.85) !important;
+        transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
       }
 
-      #${OVERLAY_ID} .wip-action:hover,
-      #${OVERLAY_ID} .wip-action:focus-visible {
-        filter: brightness(1.08);
+      #${OVERLAY_ID} .wip-action:is(:hover, :focus-visible),
+      html.rorabina-dark-active #${OVERLAY_ID} .wip-action:is(:hover, :focus-visible) {
+        background: ${ACTION_TEAL_HOVER} !important;
+        background-color: ${ACTION_TEAL_HOVER} !important;
+        border-color: ${ACTION_TEAL_HOVER} !important;
+        color: #edefeb !important;
       }
     `;
     document.head.appendChild(style);
