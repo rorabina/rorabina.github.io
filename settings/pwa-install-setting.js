@@ -42,6 +42,7 @@
         line-height: 1.2 !important;
         box-shadow: none !important;
         text-shadow: none !important;
+        transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease !important;
       }
 
       /* Close button: no custom fill color applied here; keep legible contrast */
@@ -55,9 +56,21 @@
         border: 1px solid rgba(35, 35, 35, 0.25) !important;
       }
 
+      html:not(.rorabina-dark-active) #${POPUP_ID} .rorabina-install-close:is(:hover, :focus-visible) {
+        background: rgba(35, 35, 35, 0.08) !important;
+        background-color: rgba(35, 35, 35, 0.08) !important;
+        border-color: rgba(35, 35, 35, 0.42) !important;
+      }
+
       html.rorabina-dark-active #${POPUP_ID} .rorabina-install-close {
         color: #edefeb !important;
         border: 1px solid rgba(237, 239, 235, 0.35) !important;
+      }
+
+      html.rorabina-dark-active #${POPUP_ID} .rorabina-install-close:is(:hover, :focus-visible) {
+        background: rgba(237, 239, 235, 0.12) !important;
+        background-color: rgba(237, 239, 235, 0.12) !important;
+        border-color: rgba(237, 239, 235, 0.6) !important;
       }
 
       /* Primary platform CTA: maintain light-mode #086784 fill in both light & dark modes */
@@ -70,6 +83,17 @@
         background-image: none !important;
         color: #edefeb !important;
         border: 1px solid rgba(8, 103, 132, 0.85) !important;
+      }
+
+      #${POPUP_ID} .rorabina-install-cta:is(:hover, :focus-visible),
+      #${POPUP_ID} button.rorabina-install-cta.btn.btn-primary:is(:hover, :focus-visible),
+      html.rorabina-dark-active #${POPUP_ID} .rorabina-install-cta:is(:hover, :focus-visible),
+      html.rorabina-dark-active #${POPUP_ID} button.rorabina-install-cta.btn.btn-primary:is(:hover, :focus-visible) {
+        background: #065269 !important;
+        background-color: #065269 !important;
+        background-image: none !important;
+        border-color: #065269 !important;
+        color: #edefeb !important;
       }
 
       #${POPUP_ID} .rorabina-install-actions :is(span, [class*="mobi"], [class*="mbr-iconfont"], svg) {
