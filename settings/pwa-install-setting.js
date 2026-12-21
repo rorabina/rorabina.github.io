@@ -5,12 +5,52 @@
 
   const POPUP_ID = 'rorabina-install-popup';
   const BACKDROP_ID = 'rorabina-install-backdrop';
+  const STYLE_ID = 'rorabina-install-popup-styles';
   let deferredPrompt = null;
 
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
   });
+
+  function ensurePopupStyles() {
+    if (document.getElementById(STYLE_ID)) return;
+    const style = document.createElement('style');
+    style.id = STYLE_ID;
+    style.textContent = `
+      #${POPUP_ID} .rorabina-install-actions {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        justify-content: flex-end !important;
+        align-items: center !important;
+      }
+
+      #${POPUP_ID} .rorabina-install-actions .btn,
+      #${POPUP_ID} .rorabina-install-actions button {
+        margin: 0 !important;
+        padding: 8px 14px !important;
+        min-width: 0 !important;
+        width: auto !important;
+        flex: 0 0 auto !important;
+        border-radius: 8px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 8px !important;
+      }
+
+      #${POPUP_ID} .rorabina-install-actions span,
+      #${POPUP_ID} .rorabina-install-actions [class*="mobi"],
+      #${POPUP_ID} .rorabina-install-actions [class*="mbr-iconfont"],
+      #${POPUP_ID} .rorabina-install-actions svg {
+        margin: 0 !important;
+        padding: 0 !important;
+        line-height: 1 !important;
+      }
+    `;
+    (document.head || document.documentElement).appendChild(style);
+  }
 
   function isAndroidDevice() {
     const ua = navigator.userAgent || '';
@@ -57,6 +97,7 @@
   }
 
   function showGlassPopup({ title, message, actionBtn = null, onAction = null }) {
+    ensurePopupStyles();
     closePopup();
 
     const backdrop = document.createElement('div');
@@ -95,13 +136,13 @@
     body.style.cssText = 'margin: 0 0 16px 0; font-size: 0.95rem; line-height: 1.45;';
 
     const actions = document.createElement('div');
-    actions.style.cssText = 'display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center;';
+    actions.className = 'rorabina-install-actions';
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.textContent = 'Close';
     closeBtn.className = 'btn btn-sm';
-    closeBtn.style.cssText = 'padding: 8px 16px; min-width: 0; border-radius: 8px; cursor: pointer;';
+    closeBtn.style.cursor = 'pointer';
     closeBtn.addEventListener('click', closePopup);
     actions.appendChild(closeBtn);
 
@@ -109,26 +150,15 @@
       const cta = document.createElement('button');
       cta.type = 'button';
       cta.className = 'btn btn-primary btn-sm';
-      cta.style.cssText = [
-        'padding: 8px 16px',
-        'min-width: 0',
-        'border-radius: 8px',
-        'cursor: pointer',
-        'display: inline-flex',
-        'align-items: center',
-        'justify-content: center',
-        'gap: 8px'
-      ].join(';');
+      cta.style.cursor = 'pointer';
 
       const labelSpan = document.createElement('span');
       labelSpan.textContent = actionBtn.label;
-      labelSpan.style.cssText = 'margin: 0; padding: 0; line-height: 1;';
-
       cta.appendChild(labelSpan);
+
       if (actionBtn.iconHtml) {
         const iconWrapper = document.createElement('span');
         iconWrapper.innerHTML = actionBtn.iconHtml;
-        iconWrapper.style.cssText = 'display: inline-flex; align-items: center; margin: 0; padding: 0; line-height: 1;';
         cta.appendChild(iconWrapper);
       }
 
