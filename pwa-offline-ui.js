@@ -27,9 +27,10 @@
       .pwa-pill{flex-shrink:0;white-space:nowrap;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);padding:1px 6px;border-radius:6px;font-weight:600;color:inherit}
       .pwa-btns{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:flex-end;align-items:center;gap:8px;margin-top:2px}
       .pwa-btn{flex-shrink:0;border-radius:999px;padding:6px 14px;font-size:.85em;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;transition:background-color .16s ease,border-color .16s ease,color .16s ease}
-      .pwa-no{background:transparent !important;background-color:transparent !important;border:1px solid currentColor;color:inherit;opacity:.85}
-      .pwa-no:is(:hover,:focus-visible){background:rgba(237,239,235,.14) !important;background-color:rgba(237,239,235,.14) !important;opacity:1}
-      html:not(.rorabina-dark-active) .pwa-no:is(:hover,:focus-visible){background:rgba(255,255,255,.28) !important;background-color:rgba(255,255,255,.28) !important}
+      .pwa-no{background:transparent !important;background-color:transparent !important;border:1px solid rgba(35,35,35,.25) !important;color:inherit}
+      html.rorabina-dark-active .pwa-no{border:1px solid rgba(237,239,235,.35) !important}
+      .pwa-no:is(:hover,:focus-visible){background:rgba(255,255,255,.28) !important;background-color:rgba(255,255,255,.28) !important;border-color:rgba(35,35,35,.35) !important}
+      html.rorabina-dark-active .pwa-no:is(:hover,:focus-visible){background:rgba(237,239,235,.14) !important;background-color:rgba(237,239,235,.14) !important;border-color:rgba(237,239,235,.55) !important}
       .pwa-yes,#pwa-refresh-btn,
       html.rorabina-dark-active .pwa-yes,
       html.rorabina-dark-active #pwa-refresh-btn{background:#086784 !important;background-color:#086784 !important;border:1px solid rgba(8,103,132,.85) !important;color:#edefeb !important}
