@@ -6,9 +6,9 @@
   const WRAPPER_ID = 'split-dark-mode-wrapper';
 
   const NAV_EXCLUSION_SELECTOR =
-    ':not(nav):not(nav *):not([class*="menu"]):not([class*="menu"] *):not(#split-top-nav-bar):not(#split-top-nav-bar *):not(#split-bottom-nav-bar):not(#split-bottom-nav-bar *):not(#glass-top-nav-pill):not(#glass-top-nav-pill *):not(#glass-bottom-nav-pill):not(#glass-bottom-nav-pill *):not(#rorabina-top-glass-bar):not(#rorabina-top-glass-bar *):not(#rorabina-bottom-glass-bar):not(#rorabina-bottom-glass-bar *)';
+    ':not(nav):not(nav *):not([class*="menu"]):not([class*="menu"] *):not(#split-top-nav-bar):not(#split-top-nav-bar *):not(#split-bottom-nav-bar):not(#split-bottom-nav-bar *):not(#glass-top-nav-pill):not(#glass-top-nav-pill *):not(#glass-bottom-nav-pill):not(#glass-bottom-nav-pill *):not(#rorabina-top-glass-bar):not(#rorabina-top-glass-bar *):not(#rorabina-bottom-glass-bar):not(#rorabina-bottom-glass-bar *):not(#rorabina-install-popup):not(#rorabina-install-popup *)';
 
-  const BUTTON_SELECTOR = `a.btn, .mbr-section-btn > a, .mbr-section-btn > button, button:not(.split-nav-item):not(.rorabina-dm-option):not(.split-dl-no):not(.split-dl-yes):not(.embla__button)${NAV_EXCLUSION_SELECTOR}`;
+  const BUTTON_SELECTOR = `a.btn, .mbr-section-btn > a, .mbr-section-btn > button, button:not(.split-nav-item):not(.rorabina-dm-option):not(.split-dl-no):not(.split-dl-yes):not(.embla__button):not(.rorabina-install-cta)${NAV_EXCLUSION_SELECTOR}`;
 
   function hasBackgroundImage(el) {
     if (!el) return false;
@@ -273,42 +273,3 @@
       markSectionsAndIgnoredBlocks();
     });
   }
-
-  function observeBodySections() {
-    if (bodyObserver || !document.body) return;
-    bodyObserver = new MutationObserver((mutations) => {
-      if (mutations.some((m) => m.addedNodes && m.addedNodes.length > 0)) {
-        scheduleDomResync();
-      }
-    });
-    bodyObserver.observe(document.body, { childList: true, subtree: true });
-  }
-
-  function syncRules() {
-    injectDarkModeStyles();
-    markSectionsAndIgnoredBlocks();
-    observeBodySections();
-  }
-
-  syncRules();
-
-  if (typeof core.onChange === 'function') {
-    core.onChange(() => {
-      injectDarkModeStyles();
-      markSectionsAndIgnoredBlocks();
-    });
-  }
-
-  new MutationObserver(() => {
-    injectDarkModeStyles();
-    clearInlineLinkUnderlines();
-  }).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['class', 'data-rorabina-theme-pref', 'data-rorabina-theme-resolved']
-  });
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', syncRules, { once: true });
-  }
-  window.addEventListener('load', syncRules, { once: true });
-})();
