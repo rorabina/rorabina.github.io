@@ -55,20 +55,31 @@
         --rorabina-popup-cta-text: #edefeb;
       }
 
-      /* 1. Uniform Page Buttons (including single-button WIP "Back to Home") */
-      :is(${PAGE_BUTTON_SELECTOR}) {
+      /* 1. Uniform Page Buttons (geometry + subtle outline + translucent hover) */
+      :is(${PAGE_BUTTON_SELECTOR}),
+      html.rorabina-dark-active :is(${PAGE_BUTTON_SELECTOR}) {
+        padding: 8px 16px !important;
+        border-radius: 8px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 8px !important;
+        line-height: 1.2 !important;
         background: transparent !important;
         background-color: transparent !important;
         background-image: none !important;
-        color: var(--rorabina-btn-text-light) !important;
-        border: 1px solid var(--rorabina-btn-border-light) !important;
         box-shadow: none !important;
         text-shadow: none !important;
         text-decoration: none !important;
         transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
       }
 
-      :is(${PAGE_BUTTON_SELECTOR}):is(:hover, :focus-visible) {
+      :is(${PAGE_BUTTON_SELECTOR}) {
+        color: var(--rorabina-btn-text-light) !important;
+        border: 1px solid var(--rorabina-btn-border-light) !important;
+      }
+
+      :is(${PAGE_BUTTON_SELECTOR}):is(:hover, :focus-visible, :active) {
         background: var(--rorabina-btn-hover-bg-light) !important;
         background-color: var(--rorabina-btn-hover-bg-light) !important;
         border-color: var(--rorabina-btn-hover-border-light) !important;
@@ -77,17 +88,11 @@
       }
 
       html.rorabina-dark-active :is(${PAGE_BUTTON_SELECTOR}) {
-        background: transparent !important;
-        background-color: transparent !important;
-        background-image: none !important;
         color: var(--rorabina-btn-text-dark) !important;
         border: 1px solid var(--rorabina-btn-border-dark) !important;
-        box-shadow: none !important;
-        text-shadow: none !important;
-        text-decoration: none !important;
       }
 
-      html.rorabina-dark-active :is(${PAGE_BUTTON_SELECTOR}):is(:hover, :focus-visible) {
+      html.rorabina-dark-active :is(${PAGE_BUTTON_SELECTOR}):is(:hover, :focus-visible, :active) {
         background: var(--rorabina-btn-hover-bg-dark) !important;
         background-color: var(--rorabina-btn-hover-bg-dark) !important;
         border-color: var(--rorabina-btn-hover-border-dark) !important;
@@ -106,18 +111,22 @@
       }
 
       /* 2. Secondary / Dismiss Popup Buttons (Close, No) */
-      :is(${SECONDARY_POPUP_SELECTOR}) {
+      :is(${SECONDARY_POPUP_SELECTOR}),
+      html.rorabina-dark-active :is(${SECONDARY_POPUP_SELECTOR}) {
         background: transparent !important;
         background-color: transparent !important;
         background-image: none !important;
-        color: var(--rorabina-btn-text-light) !important;
-        border: 1px solid var(--rorabina-btn-border-light) !important;
         box-shadow: none !important;
         text-shadow: none !important;
         transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
       }
 
-      :is(${SECONDARY_POPUP_SELECTOR}):is(:hover, :focus-visible) {
+      :is(${SECONDARY_POPUP_SELECTOR}) {
+        color: var(--rorabina-btn-text-light) !important;
+        border: 1px solid var(--rorabina-btn-border-light) !important;
+      }
+
+      :is(${SECONDARY_POPUP_SELECTOR}):is(:hover, :focus-visible, :active) {
         background: var(--rorabina-btn-hover-bg-light) !important;
         background-color: var(--rorabina-btn-hover-bg-light) !important;
         border-color: var(--rorabina-btn-hover-border-light) !important;
@@ -125,14 +134,11 @@
       }
 
       html.rorabina-dark-active :is(${SECONDARY_POPUP_SELECTOR}) {
-        background: transparent !important;
-        background-color: transparent !important;
-        background-image: none !important;
         color: var(--rorabina-btn-text-dark) !important;
         border: 1px solid var(--rorabina-btn-border-dark) !important;
       }
 
-      html.rorabina-dark-active :is(${SECONDARY_POPUP_SELECTOR}):is(:hover, :focus-visible) {
+      html.rorabina-dark-active :is(${SECONDARY_POPUP_SELECTOR}):is(:hover, :focus-visible, :active) {
         background: var(--rorabina-btn-hover-bg-dark) !important;
         background-color: var(--rorabina-btn-hover-bg-dark) !important;
         border-color: var(--rorabina-btn-hover-border-dark) !important;
@@ -152,8 +158,8 @@
         transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
       }
 
-      :is(${MULTI_POPUP_CTA_SELECTOR}):is(:hover, :focus-visible),
-      html.rorabina-dark-active :is(${MULTI_POPUP_CTA_SELECTOR}):is(:hover, :focus-visible) {
+      :is(${MULTI_POPUP_CTA_SELECTOR}):is(:hover, :focus-visible, :active),
+      html.rorabina-dark-active :is(${MULTI_POPUP_CTA_SELECTOR}):is(:hover, :focus-visible, :active) {
         background: var(--rorabina-popup-cta-hover-bg) !important;
         background-color: var(--rorabina-popup-cta-hover-bg) !important;
         border-color: var(--rorabina-popup-cta-hover-bg) !important;

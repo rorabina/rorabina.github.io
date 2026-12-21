@@ -8,7 +8,12 @@
   const NAV_EXCLUSION_SELECTOR =
     ':not(nav):not(nav *):not([class*="menu"]):not([class*="menu"] *):not(#split-top-nav-bar):not(#split-top-nav-bar *):not(#split-bottom-nav-bar):not(#split-bottom-nav-bar *):not(#glass-top-nav-pill):not(#glass-top-nav-pill *):not(#glass-bottom-nav-pill):not(#glass-bottom-nav-pill *):not(#rorabina-top-glass-bar):not(#rorabina-top-glass-bar *):not(#rorabina-bottom-glass-bar):not(#rorabina-bottom-glass-bar *):not(#rorabina-install-popup):not(#rorabina-install-popup *)';
 
-  const BUTTON_SELECTOR = `a.btn, .mbr-section-btn > a, .mbr-section-btn > button, button:not(.split-nav-item):not(.rorabina-dm-option):not(.split-dl-no):not(.split-dl-yes):not(.embla__button):not(.rorabina-install-cta)${NAV_EXCLUSION_SELECTOR}`;
+  const BUTTON_SELECTOR =
+    `a.btn:not(.btn-android):not(.btn-windows):not(.wip-action):not(.rorabina-install-close):not(.rorabina-install-cta), ` +
+    `.mbr-section-btn > a:not(.btn-android):not(.btn-windows):not(.wip-action):not(.rorabina-install-close):not(.rorabina-install-cta), ` +
+    `.mbr-section-btn > button:not(.btn-android):not(.btn-windows):not(.wip-action):not(.rorabina-install-close):not(.rorabina-install-cta), ` +
+    `button:not(.split-nav-item):not(.rorabina-dm-option):not(.split-dl-no):not(.split-dl-yes):not(.embla__button):not(.rorabina-install-cta):not(.rorabina-install-close):not(.pwa-yes):not(.pwa-no):not(#pwa-refresh-btn):not(.btn-android):not(.btn-windows):not(#android-install-btn):not(#windows-install-btn)${NAV_EXCLUSION_SELECTOR}`;
+
   const LINK_EXCLUSION = ':not(.btn):not(.mbr-section-btn):not(.wip-action)';
 
   function hasBackgroundImage(el) {
@@ -138,44 +143,46 @@
         background-color: #000000 !important;
       }
 
-      /* Transparent button background, #edefeb outline/text/icons, and no shadows in dark mode */
-      html.${DARK_CLASS} :is(${BUTTON_SELECTOR}) {
-        background: transparent !important;
-        background-color: transparent !important;
-        background-image: none !important;
-        border: 1px solid #edefeb !important;
-        outline: none !important;
-        box-shadow: none !important;
-        text-shadow: none !important;
-        color: #edefeb !important;
-      }
+      /* Base dark-mode button fallback (yields to settings/button-appearance-setting.js) */
+      @layer rorabina-base {
+        html.${DARK_CLASS} :is(${BUTTON_SELECTOR}) {
+          background: transparent !important;
+          background-color: transparent !important;
+          background-image: none !important;
+          border: 1px solid rgba(237, 239, 235, 0.35) !important;
+          outline: none !important;
+          box-shadow: none !important;
+          text-shadow: none !important;
+          color: #edefeb !important;
+        }
 
-      html.${DARK_CLASS} :is(${BUTTON_SELECTOR})::before,
-      html.${DARK_CLASS} :is(${BUTTON_SELECTOR})::after {
-        content: none !important;
-        display: none !important;
-      }
+        html.${DARK_CLASS} :is(${BUTTON_SELECTOR})::before,
+        html.${DARK_CLASS} :is(${BUTTON_SELECTOR})::after {
+          content: none !important;
+          display: none !important;
+        }
 
-      html.${DARK_CLASS} :is(${BUTTON_SELECTOR}) *,
-      html.${DARK_CLASS} :is(${BUTTON_SELECTOR}) [class*="mobi"],
-      html.${DARK_CLASS} :is(${BUTTON_SELECTOR}) [class*="mbr-iconfont"],
-      html.${DARK_CLASS} :is(${BUTTON_SELECTOR}) svg {
-        color: #edefeb !important;
-        fill: #edefeb !important;
-        stroke: #edefeb !important;
-        box-shadow: none !important;
-        text-shadow: none !important;
-      }
+        html.${DARK_CLASS} :is(${BUTTON_SELECTOR}) *,
+        html.${DARK_CLASS} :is(${BUTTON_SELECTOR}) [class*="mobi"],
+        html.${DARK_CLASS} :is(${BUTTON_SELECTOR}) [class*="mbr-iconfont"],
+        html.${DARK_CLASS} :is(${BUTTON_SELECTOR}) svg {
+          color: currentColor !important;
+          fill: currentColor !important;
+          stroke: currentColor !important;
+          box-shadow: none !important;
+          text-shadow: none !important;
+        }
 
-      html.${DARK_CLASS} :is(${BUTTON_SELECTOR}):is(:hover, :focus, :active) {
-        background: transparent !important;
-        background-color: transparent !important;
-        background-image: none !important;
-        border-color: #edefeb !important;
-        outline: none !important;
-        box-shadow: none !important;
-        text-shadow: none !important;
-        color: #edefeb !important;
+        html.${DARK_CLASS} :is(${BUTTON_SELECTOR}):is(:hover, :focus, :active) {
+          background: rgba(237, 239, 235, 0.14) !important;
+          background-color: rgba(237, 239, 235, 0.14) !important;
+          background-image: none !important;
+          border-color: rgba(237, 239, 235, 0.55) !important;
+          outline: none !important;
+          box-shadow: none !important;
+          text-shadow: none !important;
+          color: #edefeb !important;
+        }
       }
 
       /* Title 1 (.display-1) and Title 2 (.display-2) inside H1 are set to #ffa600 in dark mode */
