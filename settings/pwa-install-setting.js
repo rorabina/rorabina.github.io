@@ -44,27 +44,32 @@
         text-shadow: none !important;
       }
 
-      /* Close button: no custom fill color applied here */
+      /* Close button: no custom fill color applied here; keep legible contrast */
       #${POPUP_ID} .rorabina-install-close {
         background: transparent !important;
         background-color: transparent !important;
       }
 
-      /* Primary platform CTA: keep fill in both light & dark modes */
-      html:not(.rorabina-dark-active) #${POPUP_ID} .rorabina-install-cta,
-      html:not(.rorabina-dark-active) #${POPUP_ID} button.rorabina-install-cta.btn.btn-primary {
-        background: #086784 !important;
-        background-color: #086784 !important;
-        color: #edefeb !important;
-        border: 1px solid rgba(8, 103, 132, 0.85) !important;
+      html:not(.rorabina-dark-active) #${POPUP_ID} .rorabina-install-close {
+        color: #232323 !important;
+        border: 1px solid rgba(35, 35, 35, 0.25) !important;
       }
 
+      html.rorabina-dark-active #${POPUP_ID} .rorabina-install-close {
+        color: #edefeb !important;
+        border: 1px solid rgba(237, 239, 235, 0.35) !important;
+      }
+
+      /* Primary platform CTA: maintain light-mode #086784 fill in both light & dark modes */
+      #${POPUP_ID} .rorabina-install-cta,
+      #${POPUP_ID} button.rorabina-install-cta.btn.btn-primary,
       html.rorabina-dark-active #${POPUP_ID} .rorabina-install-cta,
       html.rorabina-dark-active #${POPUP_ID} button.rorabina-install-cta.btn.btn-primary {
-        background: #2563eb !important;
-        background-color: #2563eb !important;
+        background: #086784 !important;
+        background-color: #086784 !important;
+        background-image: none !important;
         color: #edefeb !important;
-        border: 1px solid rgba(37, 99, 235, 0.9) !important;
+        border: 1px solid rgba(8, 103, 132, 0.85) !important;
       }
 
       #${POPUP_ID} .rorabina-install-actions :is(span, [class*="mobi"], [class*="mbr-iconfont"], svg) {
