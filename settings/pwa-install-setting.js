@@ -42,10 +42,10 @@
         line-height: 1.2 !important;
         box-shadow: none !important;
         text-shadow: none !important;
-        transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease !important;
+        transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
       }
 
-      /* Close button: no custom fill color applied here; keep legible contrast */
+      /* Close button: no custom base fill; darken on hover/focus in both themes */
       #${POPUP_ID} .rorabina-install-close {
         background: transparent !important;
         background-color: transparent !important;
@@ -57,8 +57,8 @@
       }
 
       html:not(.rorabina-dark-active) #${POPUP_ID} .rorabina-install-close:is(:hover, :focus-visible) {
-        background: rgba(35, 35, 35, 0.08) !important;
-        background-color: rgba(35, 35, 35, 0.08) !important;
+        background: rgba(0, 0, 0, 0.14) !important;
+        background-color: rgba(0, 0, 0, 0.14) !important;
         border-color: rgba(35, 35, 35, 0.42) !important;
       }
 
@@ -68,12 +68,12 @@
       }
 
       html.rorabina-dark-active #${POPUP_ID} .rorabina-install-close:is(:hover, :focus-visible) {
-        background: rgba(237, 239, 235, 0.12) !important;
-        background-color: rgba(237, 239, 235, 0.12) !important;
-        border-color: rgba(237, 239, 235, 0.6) !important;
+        background: rgba(0, 0, 0, 0.28) !important;
+        background-color: rgba(0, 0, 0, 0.28) !important;
+        border-color: rgba(237, 239, 235, 0.55) !important;
       }
 
-      /* Primary platform CTA: maintain light-mode #086784 fill in both light & dark modes */
+      /* Primary platform CTA: keep #086784 base and darken to #065269 on hover/focus in both themes */
       #${POPUP_ID} .rorabina-install-cta,
       #${POPUP_ID} button.rorabina-install-cta.btn.btn-primary,
       html.rorabina-dark-active #${POPUP_ID} .rorabina-install-cta,
