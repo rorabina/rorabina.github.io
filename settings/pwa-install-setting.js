@@ -29,7 +29,7 @@
       #${POPUP_ID} .rorabina-install-actions .btn,
       #${POPUP_ID} .rorabina-install-actions button {
         margin: 0 !important;
-        padding: 8px 14px !important;
+        padding: 8px 16px !important;
         min-width: 0 !important;
         width: auto !important;
         flex: 0 0 auto !important;
@@ -38,15 +38,49 @@
         align-items: center !important;
         justify-content: center !important;
         gap: 8px !important;
+        font-weight: 600 !important;
+        line-height: 1.2 !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
       }
 
-      #${POPUP_ID} .rorabina-install-actions span,
-      #${POPUP_ID} .rorabina-install-actions [class*="mobi"],
-      #${POPUP_ID} .rorabina-install-actions [class*="mbr-iconfont"],
-      #${POPUP_ID} .rorabina-install-actions svg {
+      /* Close button: subtle translucent fill matching Dedicated App Feature */
+      html:not(.rorabina-dark-active) #${POPUP_ID} .rorabina-install-close {
+        background: rgba(35, 35, 35, 0.08) !important;
+        background-color: rgba(35, 35, 35, 0.08) !important;
+        color: #232323 !important;
+        border: 1px solid rgba(35, 35, 35, 0.14) !important;
+      }
+
+      html.rorabina-dark-active #${POPUP_ID} .rorabina-install-close {
+        background: rgba(237, 239, 235, 0.12) !important;
+        background-color: rgba(237, 239, 235, 0.12) !important;
+        color: #edefeb !important;
+        border: 1px solid rgba(237, 239, 235, 0.18) !important;
+      }
+
+      /* Primary platform CTA: keep fill in both light & dark modes */
+      html:not(.rorabina-dark-active) #${POPUP_ID} .rorabina-install-cta {
+        background: #086784 !important;
+        background-color: #086784 !important;
+        color: #edefeb !important;
+        border: 1px solid rgba(8, 103, 132, 0.85) !important;
+      }
+
+      html.rorabina-dark-active #${POPUP_ID} .rorabina-install-cta {
+        background: #2563eb !important;
+        background-color: #2563eb !important;
+        color: #edefeb !important;
+        border: 1px solid rgba(37, 99, 235, 0.9) !important;
+      }
+
+      #${POPUP_ID} .rorabina-install-actions :is(span, [class*="mobi"], [class*="mbr-iconfont"], svg) {
         margin: 0 !important;
         padding: 0 !important;
         line-height: 1 !important;
+        color: currentColor !important;
+        fill: currentColor !important;
+        stroke: currentColor !important;
       }
     `;
     (document.head || document.documentElement).appendChild(style);
@@ -141,7 +175,7 @@
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.textContent = 'Close';
-    closeBtn.className = 'btn btn-sm';
+    closeBtn.className = 'btn btn-sm rorabina-install-close';
     closeBtn.style.cursor = 'pointer';
     closeBtn.addEventListener('click', closePopup);
     actions.appendChild(closeBtn);
@@ -149,7 +183,7 @@
     if (actionBtn) {
       const cta = document.createElement('button');
       cta.type = 'button';
-      cta.className = 'btn btn-primary btn-sm';
+      cta.className = 'btn btn-primary btn-sm rorabina-install-cta';
       cta.style.cursor = 'pointer';
 
       const labelSpan = document.createElement('span');
