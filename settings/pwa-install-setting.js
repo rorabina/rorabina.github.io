@@ -45,7 +45,7 @@
         transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
       }
 
-      /* Close button: no custom base fill; darken on hover/focus in both themes */
+      /* Close button: no custom base fill; lighten on hover/focus in both themes */
       #${POPUP_ID} .rorabina-install-close {
         background: transparent !important;
         background-color: transparent !important;
@@ -57,9 +57,9 @@
       }
 
       html:not(.rorabina-dark-active) #${POPUP_ID} .rorabina-install-close:is(:hover, :focus-visible) {
-        background: rgba(0, 0, 0, 0.14) !important;
-        background-color: rgba(0, 0, 0, 0.14) !important;
-        border-color: rgba(35, 35, 35, 0.42) !important;
+        background: rgba(255, 255, 255, 0.28) !important;
+        background-color: rgba(255, 255, 255, 0.28) !important;
+        border-color: rgba(35, 35, 35, 0.35) !important;
       }
 
       html.rorabina-dark-active #${POPUP_ID} .rorabina-install-close {
@@ -68,12 +68,12 @@
       }
 
       html.rorabina-dark-active #${POPUP_ID} .rorabina-install-close:is(:hover, :focus-visible) {
-        background: rgba(0, 0, 0, 0.28) !important;
-        background-color: rgba(0, 0, 0, 0.28) !important;
+        background: rgba(237, 239, 235, 0.14) !important;
+        background-color: rgba(237, 239, 235, 0.14) !important;
         border-color: rgba(237, 239, 235, 0.55) !important;
       }
 
-      /* Primary platform CTA: keep #086784 base and darken to #065269 on hover/focus in both themes */
+      /* Primary platform CTA: keep #086784 base and lighten to #0d84a8 on hover/focus in both themes */
       #${POPUP_ID} .rorabina-install-cta,
       #${POPUP_ID} button.rorabina-install-cta.btn.btn-primary,
       html.rorabina-dark-active #${POPUP_ID} .rorabina-install-cta,
@@ -89,10 +89,10 @@
       #${POPUP_ID} button.rorabina-install-cta.btn.btn-primary:is(:hover, :focus-visible),
       html.rorabina-dark-active #${POPUP_ID} .rorabina-install-cta:is(:hover, :focus-visible),
       html.rorabina-dark-active #${POPUP_ID} button.rorabina-install-cta.btn.btn-primary:is(:hover, :focus-visible) {
-        background: #065269 !important;
-        background-color: #065269 !important;
+        background: #0d84a8 !important;
+        background-color: #0d84a8 !important;
         background-image: none !important;
-        border-color: #065269 !important;
+        border-color: #0d84a8 !important;
         color: #edefeb !important;
       }
 
