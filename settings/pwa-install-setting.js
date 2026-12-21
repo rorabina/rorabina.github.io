@@ -44,19 +44,19 @@
         text-shadow: none !important;
       }
 
-      /* Close button: subtle translucent fill matching Dedicated App Feature */
+      /* Close button: match Dedicated App Feature subtle fill in both themes */
       html:not(.rorabina-dark-active) #${POPUP_ID} .rorabina-install-close {
-        background: rgba(35, 35, 35, 0.08) !important;
-        background-color: rgba(35, 35, 35, 0.08) !important;
+        background: rgba(255, 255, 255, 0.35) !important;
+        background-color: rgba(255, 255, 255, 0.35) !important;
         color: #232323 !important;
-        border: 1px solid rgba(35, 35, 35, 0.14) !important;
+        border: 1px solid rgba(35, 35, 35, 0.12) !important;
       }
 
       html.rorabina-dark-active #${POPUP_ID} .rorabina-install-close {
-        background: rgba(237, 239, 235, 0.12) !important;
-        background-color: rgba(237, 239, 235, 0.12) !important;
+        background: rgba(148, 163, 184, 0.22) !important;
+        background-color: rgba(148, 163, 184, 0.22) !important;
         color: #edefeb !important;
-        border: 1px solid rgba(237, 239, 235, 0.18) !important;
+        border: 1px solid rgba(237, 239, 235, 0.2) !important;
       }
 
       /* Primary platform CTA: keep fill in both light & dark modes */
