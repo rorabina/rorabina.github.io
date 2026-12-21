@@ -38,6 +38,7 @@
   function clearInlineLinkUnderlines() {
     try {
       document.querySelectorAll(`a:not(.btn):not(.mbr-section-btn)${NAV_EXCLUSION_SELECTOR}`).forEach((link) => {
+        if (link.matches(':hover, :focus-visible')) return;
         const targets = [link, ...link.querySelectorAll('*')];
         targets.forEach((node) => {
           if (node.style?.textDecoration) node.style.textDecoration = 'none';
@@ -201,22 +202,28 @@
         color: #edefeb !important;
       }
 
-      /* Hyperlinks match dark-mode body text (#edefeb) with clean hover/focus states */
+      /* Hyperlinks use #2aa1c0 in dark mode, adding an underline on hover/focus without shifting color */
       html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn)${NAV_EXCLUSION_SELECTOR},
       html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn) *${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section.display-7 a:hover,
-      html.${DARK_CLASS} section.display-7 a:hover *,
-      html.${DARK_CLASS} section.display-7 a:active,
-      html.${DARK_CLASS} section.display-7 a:active *,
-      html.${DARK_CLASS} section.display-7 a:focus,
-      html.${DARK_CLASS} section.display-7 a:focus * {
-        color: #edefeb !important;
+      html.${DARK_CLASS} section.display-7 a,
+      html.${DARK_CLASS} section.display-7 a * {
+        color: #2aa1c0 !important;
         text-decoration: none !important;
         text-decoration-line: none !important;
         text-decoration-skip-ink: none !important;
         border-bottom: none !important;
         box-shadow: none !important;
         transition: none !important;
+      }
+
+      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):is(:hover, :focus-visible)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):is(:hover, :focus-visible) *${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section.display-7 a:is(:hover, :focus-visible),
+      html.${DARK_CLASS} section.display-7 a:is(:hover, :focus-visible) * {
+        color: #2aa1c0 !important;
+        text-decoration: underline !important;
+        text-decoration-line: underline !important;
+        text-underline-offset: 3px;
       }
 
       html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):is(:hover, :active, :focus)::after${NAV_EXCLUSION_SELECTOR} {
