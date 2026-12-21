@@ -9,6 +9,7 @@
     ':not(nav):not(nav *):not([class*="menu"]):not([class*="menu"] *):not(#split-top-nav-bar):not(#split-top-nav-bar *):not(#split-bottom-nav-bar):not(#split-bottom-nav-bar *):not(#glass-top-nav-pill):not(#glass-top-nav-pill *):not(#glass-bottom-nav-pill):not(#glass-bottom-nav-pill *):not(#rorabina-top-glass-bar):not(#rorabina-top-glass-bar *):not(#rorabina-bottom-glass-bar):not(#rorabina-bottom-glass-bar *):not(#rorabina-install-popup):not(#rorabina-install-popup *)';
 
   const BUTTON_SELECTOR = `a.btn, .mbr-section-btn > a, .mbr-section-btn > button, button:not(.split-nav-item):not(.rorabina-dm-option):not(.split-dl-no):not(.split-dl-yes):not(.embla__button):not(.rorabina-install-cta)${NAV_EXCLUSION_SELECTOR}`;
+  const LINK_EXCLUSION = ':not(.btn):not(.mbr-section-btn):not(.wip-action)';
 
   function hasBackgroundImage(el) {
     if (!el) return false;
@@ -37,7 +38,7 @@
 
   function clearInlineLinkUnderlines() {
     try {
-      document.querySelectorAll(`a:not(.btn):not(.mbr-section-btn)${NAV_EXCLUSION_SELECTOR}`).forEach((link) => {
+      document.querySelectorAll(`a${LINK_EXCLUSION}${NAV_EXCLUSION_SELECTOR}`).forEach((link) => {
         if (link.matches(':hover, :focus-visible')) return;
         const targets = [link, ...link.querySelectorAll('*')];
         targets.forEach((node) => {
@@ -203,10 +204,10 @@
       }
 
       /* Hyperlinks use #2aa1c0 in dark mode, adding an underline on hover/focus without shifting color */
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn) *${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section.display-7 a,
-      html.${DARK_CLASS} section.display-7 a * {
+      html.${DARK_CLASS} a${LINK_EXCLUSION}${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} a${LINK_EXCLUSION} *${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section.display-7 a:not(.wip-action),
+      html.${DARK_CLASS} section.display-7 a:not(.wip-action) * {
         color: #2aa1c0 !important;
         text-decoration: none !important;
         text-decoration-line: none !important;
@@ -216,17 +217,17 @@
         transition: none !important;
       }
 
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):is(:hover, :focus-visible)${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):is(:hover, :focus-visible) *${NAV_EXCLUSION_SELECTOR},
-      html.${DARK_CLASS} section.display-7 a:is(:hover, :focus-visible),
-      html.${DARK_CLASS} section.display-7 a:is(:hover, :focus-visible) * {
+      html.${DARK_CLASS} a${LINK_EXCLUSION}:is(:hover, :focus-visible)${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} a${LINK_EXCLUSION}:is(:hover, :focus-visible) *${NAV_EXCLUSION_SELECTOR},
+      html.${DARK_CLASS} section.display-7 a:not(.wip-action):is(:hover, :focus-visible),
+      html.${DARK_CLASS} section.display-7 a:not(.wip-action):is(:hover, :focus-visible) * {
         color: #2aa1c0 !important;
         text-decoration: underline !important;
         text-decoration-line: underline !important;
         text-underline-offset: 3px;
       }
 
-      html.${DARK_CLASS} a:not(.btn):not(.mbr-section-btn):is(:hover, :active, :focus)::after${NAV_EXCLUSION_SELECTOR} {
+      html.${DARK_CLASS} a${LINK_EXCLUSION}:is(:hover, :active, :focus)::after${NAV_EXCLUSION_SELECTOR} {
         content: none !important;
         display: none !important;
         border: none !important;
