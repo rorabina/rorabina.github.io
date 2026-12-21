@@ -41,7 +41,11 @@
     const iconEl = match?.querySelector('span[class*="mobi"], span[class*="mbr-iconfont"], i, svg');
     if (iconEl) {
       const clone = iconEl.cloneNode(true);
-      clone.style.marginRight = '8px';
+      clone.style.margin = '0';
+      clone.style.padding = '0';
+      clone.style.display = 'inline-flex';
+      clone.style.alignItems = 'center';
+      clone.style.lineHeight = '1';
       return clone.outerHTML;
     }
     return '';
@@ -91,13 +95,13 @@
     body.style.cssText = 'margin: 0 0 16px 0; font-size: 0.95rem; line-height: 1.45;';
 
     const actions = document.createElement('div');
-    actions.style.cssText = 'display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; align-items: center;';
+    actions.style.cssText = 'display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center;';
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.textContent = 'Close';
     closeBtn.className = 'btn btn-sm';
-    closeBtn.style.cssText = 'padding: 7px 14px; border-radius: 8px; cursor: pointer;';
+    closeBtn.style.cssText = 'padding: 8px 16px; min-width: 0; border-radius: 8px; cursor: pointer;';
     closeBtn.addEventListener('click', closePopup);
     actions.appendChild(closeBtn);
 
@@ -105,8 +109,29 @@
       const cta = document.createElement('button');
       cta.type = 'button';
       cta.className = 'btn btn-primary btn-sm';
-      cta.style.cssText = 'padding: 7px 14px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center;';
-      cta.innerHTML = `${actionBtn.iconHtml || ''}${actionBtn.label}`;
+      cta.style.cssText = [
+        'padding: 8px 16px',
+        'min-width: 0',
+        'border-radius: 8px',
+        'cursor: pointer',
+        'display: inline-flex',
+        'align-items: center',
+        'justify-content: center',
+        'gap: 8px'
+      ].join(';');
+
+      const labelSpan = document.createElement('span');
+      labelSpan.textContent = actionBtn.label;
+      labelSpan.style.cssText = 'margin: 0; padding: 0; line-height: 1;';
+
+      cta.appendChild(labelSpan);
+      if (actionBtn.iconHtml) {
+        const iconWrapper = document.createElement('span');
+        iconWrapper.innerHTML = actionBtn.iconHtml;
+        iconWrapper.style.cssText = 'display: inline-flex; align-items: center; margin: 0; padding: 0; line-height: 1;';
+        cta.appendChild(iconWrapper);
+      }
+
       cta.addEventListener('click', async () => {
         if (typeof onAction === 'function') {
           await onAction();
