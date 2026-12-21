@@ -273,3 +273,42 @@
       markSectionsAndIgnoredBlocks();
     });
   }
+
+  function observeBodySections() {
+    if (bodyObserver || !document.body) return;
+    bodyObserver = new MutationObserver((mutations) => {
+      if (mutations.some((m) => m.addedNodes && m.addedNodes.length > 0)) {
+        scheduleDomResync();
+      }
+    });
+    bodyObserver.observe(document.body, { childList: true, subtree: true });
+  }
+
+  function syncRules() {
+    injectDarkModeStyles();
+    markSectionsAndIgnoredBlocks();
+    observeBodySections();
+  }
+
+  syncRules();
+
+  if (typeof core.onChange === 'function') {
+    core.onChange(() => {
+      injectDarkModeStyles();
+      markSectionsAndIgnoredBlocks();
+    });
+  }
+
+  new MutationObserver(() => {
+    injectDarkModeStyles();
+    clearInlineLinkUnderlines();
+  }).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class', 'data-rorabina-theme-pref', 'data-rorabina-theme-resolved']
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncRules, { once: true });
+  }
+  window.addEventListener('load', syncRules, { once: true });
+})();
