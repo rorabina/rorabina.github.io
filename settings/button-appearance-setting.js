@@ -55,15 +55,17 @@
         --rorabina-popup-cta-text: #edefeb;
       }
 
-      /* 1. Uniform Page Buttons (geometry + subtle outline + translucent hover) */
+      /* 1. Uniform Page Buttons (geometry, tight text-icon gap, subtle outline, translucent hover) */
       :is(${PAGE_BUTTON_SELECTOR}),
       html.rorabina-dark-active :is(${PAGE_BUTTON_SELECTOR}) {
         padding: 8px 16px !important;
+        min-width: 0 !important;
+        width: auto !important;
         border-radius: 8px !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
-        gap: 8px !important;
+        gap: 6px !important;
         line-height: 1.2 !important;
         background: transparent !important;
         background-color: transparent !important;
@@ -100,9 +102,16 @@
         text-decoration: none !important;
       }
 
-      /* Preserve brand / Mobirise / SVG icons inside page buttons */
+      /* Preserve brand / Mobirise / SVG icons inside page buttons and normalize spacing */
       :is(${PAGE_BUTTON_SELECTOR}) :is(span, i, [class*="mobi"], [class*="mbr-iconfont"], [class*="fa"], svg),
       html.rorabina-dark-active :is(${PAGE_BUTTON_SELECTOR}) :is(span, i, [class*="mobi"], [class*="mbr-iconfont"], [class*="fa"], svg) {
+        margin: 0 !important;
+        padding: 0 !important;
+        flex: 0 0 auto !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        line-height: 1 !important;
         color: currentColor !important;
         fill: currentColor !important;
         stroke: currentColor !important;
