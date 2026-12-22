@@ -62,7 +62,7 @@
         pointer-events: auto;
         background: rgba(247, 247, 247, 0.78) !important;
         color: #232323 !important;
-        border: 1px solid rgba(35, 35, 35, 0.18) !important;
+        border: 1px solid rgba(255, 255, 255, 0.65) !important;
         box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18) !important;
         backdrop-filter: blur(16px) saturate(145%) !important;
         -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
