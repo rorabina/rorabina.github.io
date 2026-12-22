@@ -115,9 +115,9 @@
         --rorabina-btn-text-dark: #edefeb;
 
         --rorabina-img-btn-text: #edefeb;
-        --rorabina-img-btn-border: rgba(237, 239, 235, 0.55);
-        --rorabina-img-btn-hover-bg: rgba(237, 239, 235, 0.16);
-        --rorabina-img-btn-hover-border: rgba(237, 239, 235, 0.85);
+        --rorabina-img-btn-border: rgba(237, 239, 235, 0.35);
+        --rorabina-img-btn-hover-bg: rgba(237, 239, 235, 0.14);
+        --rorabina-img-btn-hover-border: rgba(237, 239, 235, 0.55);
 
         --rorabina-popup-cta-bg: #086784;
         --rorabina-popup-cta-border: rgba(8, 103, 132, 0.85);
@@ -148,7 +148,9 @@
 
       :is(${PAGE_BUTTON_SELECTOR}) {
         color: var(--rorabina-btn-text-light) !important;
-        border: 1px solid var(--rorabina-btn-border-light) !important;
+        border-width: 1px !important;
+        border-style: solid !important;
+        border-color: var(--rorabina-btn-border-light) !important;
       }
 
       :is(${PAGE_BUTTON_SELECTOR}):is(:hover, :focus-visible, :active) {
@@ -161,7 +163,9 @@
 
       html.rorabina-dark-active :is(${PAGE_BUTTON_SELECTOR}) {
         color: var(--rorabina-btn-text-dark) !important;
-        border: 1px solid var(--rorabina-btn-border-dark) !important;
+        border-width: 1px !important;
+        border-style: solid !important;
+        border-color: var(--rorabina-btn-border-dark) !important;
       }
 
       html.rorabina-dark-active :is(${PAGE_BUTTON_SELECTOR}):is(:hover, :focus-visible, :active) {
@@ -172,14 +176,16 @@
         text-decoration: none !important;
       }
 
-      /* 2. Background-Image Sections/Cards: Hollow #edefeb buttons with hover lift in BOTH themes */
+      /* 2. Background-Image Sections/Cards: Match dark-mode page button outline thickness */
       :is(${IMAGE_BUTTON_SELECTOR}),
       html.rorabina-dark-active :is(${IMAGE_BUTTON_SELECTOR}) {
         background: transparent !important;
         background-color: transparent !important;
         background-image: none !important;
         color: var(--rorabina-img-btn-text) !important;
-        border: 1px solid var(--rorabina-img-btn-border) !important;
+        border-width: 1px !important;
+        border-style: solid !important;
+        border-color: var(--rorabina-img-btn-border) !important;
         outline: none !important;
         box-shadow: none !important;
         text-shadow: none !important;
@@ -234,7 +240,9 @@
 
       :is(${SECONDARY_POPUP_SELECTOR}) {
         color: var(--rorabina-btn-text-light) !important;
-        border: 1px solid var(--rorabina-btn-border-light) !important;
+        border-width: 1px !important;
+        border-style: solid !important;
+        border-color: var(--rorabina-btn-border-light) !important;
       }
 
       :is(${SECONDARY_POPUP_SELECTOR}):is(:hover, :focus-visible, :active) {
@@ -246,7 +254,9 @@
 
       html.rorabina-dark-active :is(${SECONDARY_POPUP_SELECTOR}) {
         color: var(--rorabina-btn-text-dark) !important;
-        border: 1px solid var(--rorabina-btn-border-dark) !important;
+        border-width: 1px !important;
+        border-style: solid !important;
+        border-color: var(--rorabina-btn-border-dark) !important;
       }
 
       html.rorabina-dark-active :is(${SECONDARY_POPUP_SELECTOR}):is(:hover, :focus-visible, :active) {
@@ -263,7 +273,9 @@
         background-color: var(--rorabina-popup-cta-bg) !important;
         background-image: none !important;
         color: var(--rorabina-popup-cta-text) !important;
-        border: 1px solid var(--rorabina-popup-cta-border) !important;
+        border-width: 1px !important;
+        border-style: solid !important;
+        border-color: var(--rorabina-popup-cta-border) !important;
         box-shadow: none !important;
         text-shadow: none !important;
         transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
