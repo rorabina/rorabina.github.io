@@ -4,18 +4,17 @@
   window.__rorabinaRoundedCornersBound = true;
 
   const STYLE_ID = 'rorabina-rounded-corners-styles';
-  const POPUP_RADIUS = '16px';
-  const VIDEO_BLOCK_RADIUS = '16px';
+  const POPUP_RADIUS = '12px';
+  const VIDEO_BLOCK_RADIUS = '12px';
 
   const NAV_EXCLUSION =
     ':not(nav):not(nav *):not([class*="menu"]):not([class*="menu"] *):not(#split-top-nav-bar):not(#split-top-nav-bar *):not(#split-bottom-nav-bar):not(#split-bottom-nav-bar *):not(#glass-top-nav-pill):not(#glass-top-nav-pill *):not(#glass-bottom-nav-pill):not(#glass-bottom-nav-pill *):not(#rorabina-top-glass-bar):not(#rorabina-top-glass-bar *):not(#rorabina-bottom-glass-bar):not(#rorabina-bottom-glass-bar *)';
 
+  // Keep WIP modal and offline-download popover on their own existing radius
   const POPUP_SELECTOR = [
     '#split-download-dropdown',
     '#split-download-dropdown.rorabina-glass-popover',
-    '#rorabina-install-popup',
-    '.pwa-popover-box',
-    '.rorabina-glass-popover'
+    '.rorabina-glass-popover:not(#rorabina-wip-overlay *):not(#rorabina-install-popup *)'
   ].join(', ');
 
   const CARD_BLOCK_SELECTOR = [
@@ -52,7 +51,7 @@
         --rorabina-video-radius: ${VIDEO_BLOCK_RADIUS};
       }
 
-      /* Match popup corner radius across cards, wrappers, and media */
+      /* Match bottom-nav popup corner radius across cards, wrappers, and media */
       :is(${POPUP_SELECTOR}),
       :is(${CARD_BLOCK_SELECTOR}) {
         border-radius: var(--rorabina-card-radius) !important;
@@ -62,7 +61,7 @@
         overflow: hidden !important;
       }
 
-      /* Keep YouTube / video blocks explicitly synced to the setting radius */
+      /* Keep YouTube / video blocks synced to the setting radius */
       :is(${VIDEO_BLOCK_SELECTOR}) {
         border-radius: var(--rorabina-video-radius) !important;
         overflow: hidden !important;
