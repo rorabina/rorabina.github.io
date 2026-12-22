@@ -1,0 +1,94 @@
+// Standalone Web Setting: Centralized Rounded Corners (Cards, Media & Video Blocks)
+(function applyRoundedCornersSetting() {
+  if (window.__rorabinaRoundedCornersBound) return;
+  window.__rorabinaRoundedCornersBound = true;
+
+  const STYLE_ID = 'rorabina-rounded-corners-styles';
+  const POPUP_RADIUS = '16px';
+  const VIDEO_BLOCK_RADIUS = '16px';
+
+  const NAV_EXCLUSION =
+    ':not(nav):not(nav *):not([class*="menu"]):not([class*="menu"] *):not(#split-top-nav-bar):not(#split-top-nav-bar *):not(#split-bottom-nav-bar):not(#split-bottom-nav-bar *):not(#glass-top-nav-pill):not(#glass-top-nav-pill *):not(#glass-bottom-nav-pill):not(#glass-bottom-nav-pill *):not(#rorabina-top-glass-bar):not(#rorabina-top-glass-bar *):not(#rorabina-bottom-glass-bar):not(#rorabina-bottom-glass-bar *)';
+
+  const POPUP_SELECTOR = [
+    '#split-download-dropdown',
+    '#split-download-dropdown.rorabina-glass-popover',
+    '#rorabina-install-popup',
+    '.pwa-popover-box',
+    '.rorabina-glass-popover'
+  ].join(', ');
+
+  const CARD_BLOCK_SELECTOR = [
+    `.item-wrapper${NAV_EXCLUSION}`,
+    `.card-wrapper${NAV_EXCLUSION}`,
+    `.card${NAV_EXCLUSION}`,
+    `.content-wrapper${NAV_EXCLUSION}`,
+    `.embla__viewport${NAV_EXCLUSION}`,
+    `.embla__slide > div${NAV_EXCLUSION}`,
+    `.carousel-item > div${NAV_EXCLUSION}`,
+    `.image-wrapper img${NAV_EXCLUSION}`,
+    `.mbr-figure img${NAV_EXCLUSION}`
+  ].join(', ');
+
+  const VIDEO_BLOCK_SELECTOR = [
+    '.video-block',
+    '.video-block .mbr-figure',
+    '.video-block .mbr-media',
+    '.video-block .embed-responsive',
+    '.video-block .ratio',
+    '.video-block iframe',
+    '.video-block video'
+  ].join(', ');
+
+  function injectStyles() {
+    const existing = document.getElementById(STYLE_ID);
+    const style = existing || document.createElement('style');
+    style.id = STYLE_ID;
+
+    style.textContent = `
+      :root {
+        --rorabina-popup-radius: ${POPUP_RADIUS};
+        --rorabina-card-radius: ${POPUP_RADIUS};
+        --rorabina-video-radius: ${VIDEO_BLOCK_RADIUS};
+      }
+
+      /* Match popup corner radius across cards, wrappers, and media */
+      :is(${POPUP_SELECTOR}),
+      :is(${CARD_BLOCK_SELECTOR}) {
+        border-radius: var(--rorabina-card-radius) !important;
+      }
+
+      :is(${CARD_BLOCK_SELECTOR}):is(.item-wrapper, .card-wrapper, .card, .embla__viewport, .image-wrapper, .mbr-figure) {
+        overflow: hidden !important;
+      }
+
+      /* Keep YouTube / video blocks explicitly synced to the setting radius */
+      :is(${VIDEO_BLOCK_SELECTOR}) {
+        border-radius: var(--rorabina-video-radius) !important;
+        overflow: hidden !important;
+      }
+    `;
+
+    if (!existing) {
+      (document.head || document.documentElement).appendChild(style);
+    } else if (document.head && existing.parentElement === document.head && document.head.lastElementChild !== existing) {
+      document.head.appendChild(existing);
+    }
+  }
+
+  injectStyles();
+
+  const observer = new MutationObserver(() => {
+    injectStyles();
+  });
+
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class', 'data-rorabina-theme-resolved']
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', injectStyles, { once: true });
+  }
+  window.addEventListener('load', injectStyles, { once: true });
+})();
