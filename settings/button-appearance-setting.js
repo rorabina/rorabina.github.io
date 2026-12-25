@@ -210,7 +210,7 @@
         text-decoration: none !important;
       }
 
-      /* Preserve brand / Mobirise / SVG icons inside page & image-section buttons */
+      /* Preserve brand / Mobirise / SVG icons inside page & image-section buttons at 14x14 */
       :is(${PAGE_BUTTON_SELECTOR}, ${IMAGE_BUTTON_SELECTOR}) :is(span, i, [class*="mobi"], [class*="mbr-iconfont"], [class*="fa"], svg),
       html.rorabina-dark-active :is(${PAGE_BUTTON_SELECTOR}, ${IMAGE_BUTTON_SELECTOR}) :is(span, i, [class*="mobi"], [class*="mbr-iconfont"], [class*="fa"], svg) {
         margin: 0 !important;
@@ -219,6 +219,9 @@
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
+        width: 14px !important;
+        height: 14px !important;
+        font-size: 14px !important;
         line-height: 1 !important;
         color: currentColor !important;
         fill: currentColor !important;
