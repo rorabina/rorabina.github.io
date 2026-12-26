@@ -1,7 +1,7 @@
 /**
  * Rorabina Precision Animated Header Setting
  * - Targets the hero title inside #header15-kb / section.header15 on the homepage.
- * - Preserves an extra empty-line gap above the title so it stays clear of the top nav bar.
+ * - Preserves a subtle top clearance above the title so it stays clear of the top nav bar.
  * - Follows natural line wrapping (single line on wide screens, multi-line on narrow screens).
  * - Preserves Mobirise's original font styling and bold vs. non-bold chunk styling across both sentences.
  * - Keeps the "Explore More" section heading centered across viewports.
@@ -32,9 +32,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const computedStyle = window.getComputedStyle(headerElement);
     const fontSizePx = parseFloat(computedStyle.fontSize) || 32;
     const lineHeightPx = parseFloat(computedStyle.lineHeight) || fontSizePx * 1.2;
-    // Equivalent to one empty line above the title so it stays well clear of the top nav bar
-    const oneLineGapPx = Math.round(lineHeightPx);
-    headerElement.style.setProperty("margin-top", `${oneLineGapPx}px`, "important");
+    // Trim from a full line (1.0x) to a subtle buffer (0.35x) so it doesn't look like an extra line
+    const clearancePx = Math.round(lineHeightPx * 0.35);
+    headerElement.style.setProperty("margin-top", `${clearancePx}px`, "important");
   }
 
   if (!document.getElementById("rorabina-word-fade-style")) {
