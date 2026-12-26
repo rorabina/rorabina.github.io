@@ -314,7 +314,7 @@
     if (darkModeItem) {
       const darkLabel = darkModeItem.text || 'Appearance';
       const darkBtn = createTriggerEl(
-        darkModeItem.sourceEl?.tagName === 'BUTTON' ? 'button' : 'a',
+        'button',
         'split-dark-mode-btn',
         darkLabel,
         darkLabel,
@@ -322,7 +322,6 @@
         sampleLink,
         darkModeItem.iconHtml || '<span class="split-item-icon">◐</span>'
       );
-      if (darkBtn.tagName === 'A') darkBtn.href = darkModeItem.href;
       darkBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();

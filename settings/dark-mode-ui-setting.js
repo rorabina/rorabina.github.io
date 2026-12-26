@@ -250,12 +250,33 @@
     });
   }
 
+  function ensureButtonElement(el) {
+    if (!el || el.tagName === 'BUTTON') {
+      if (el && !el.getAttribute('type')) el.setAttribute('type', 'button');
+      return el;
+    }
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    Array.from(el.attributes).forEach((attr) => {
+      if (attr.name === 'href' || attr.name === 'type') return;
+      button.setAttribute(attr.name, attr.value);
+    });
+    while (el.firstChild) {
+      button.appendChild(el.firstChild);
+    }
+    el.replaceWith(button);
+    return button;
+  }
+
   function attachToExistingDarkIcon() {
     bindOtherPopoverTriggers();
     const topBar = document.getElementById('split-top-nav-bar');
     const topRight = topBar?.querySelector('.split-top-right');
-    const existingBtn = document.getElementById(EXISTING_BTN_ID);
+    let existingBtn = document.getElementById(EXISTING_BTN_ID);
     if (!topRight || !existingBtn) return;
+
+    existingBtn = ensureButtonElement(existingBtn);
 
     let wrapper = document.getElementById(WRAPPER_ID);
     if (!wrapper) {
@@ -274,9 +295,6 @@
     }
 
     const isCurrentlyOpen = wrapper.classList.contains('is-open');
-    if (existingBtn.tagName === 'A' && existingBtn.getAttribute('href') !== '#') {
-      existingBtn.setAttribute('href', '#');
-    }
     existingBtn.setAttribute('aria-expanded', String(isCurrentlyOpen));
 
     let dropdown = document.getElementById(DROPDOWN_ID);
