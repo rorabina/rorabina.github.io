@@ -4,6 +4,7 @@
   const OVERLAY_ID = "rorabina-wip-overlay";
   const ACTION_TEAL = "#086784";
   const ACTION_TEAL_HOVER = "#0d84a8";
+  const NAV_SAFE_SELECTOR = "#split-top-nav-bar, #split-bottom-nav-bar";
 
   function findAndHideMarkerBlock() {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -38,18 +39,29 @@
     const style = document.createElement("style");
     style.id = STYLE_ID;
     style.textContent = `
+      html.rorabina-wip-active,
+      html.rorabina-wip-active body {
+        overflow: hidden !important;
+        overscroll-behavior: none !important;
+      }
+
+      html.rorabina-wip-active :is(video, iframe, embed, object) {
+        pointer-events: none !important;
+      }
+
       #${OVERLAY_ID} {
         position: fixed;
         inset: 0;
-        z-index: 1020;
+        z-index: 1040;
         display: flex;
         align-items: center;
         justify-content: center;
         padding: 24px;
-        background: transparent;
+        background: rgba(0, 0, 0, 0.28);
         backdrop-filter: blur(12px) saturate(135%);
         -webkit-backdrop-filter: blur(12px) saturate(135%);
-        pointer-events: none;
+        pointer-events: auto;
+        touch-action: none;
       }
 
       #${OVERLAY_ID} .wip-card.rorabina-glass-popover {
@@ -60,6 +72,7 @@
         border-radius: 8px !important;
         text-align: center;
         pointer-events: auto;
+        touch-action: auto;
         background: rgba(247, 247, 247, 0.78) !important;
         color: #232323 !important;
         border: 1px solid rgba(255, 255, 255, 0.65) !important;
@@ -128,6 +141,68 @@
     document.head.appendChild(style);
   }
 
+  function lockBackgroundMediaAndElements(overlay) {
+    document.documentElement.classList.add("rorabina-wip-active");
+
+    Array.from(document.body.children).forEach((child) => {
+      if (child === overlay || child.matches(NAV_SAFE_SELECTOR)) return;
+      if ("inert" in child && !child.hasAttribute("data-wip-inert-applied")) {
+        child.inert = true;
+        child.setAttribute("data-wip-inert-applied", "true");
+      }
+    });
+
+    document.querySelectorAll("video").forEach((video) => {
+      try {
+        video.pause();
+        video.muted = true;
+        if (video.hasAttribute("controls")) {
+          video.dataset.wipHadControls = "true";
+          video.removeAttribute("controls");
+        }
+      } catch (_) {}
+    });
+  }
+
+  function bindBackgroundInteractionGuard(overlay) {
+    if (document.documentElement.dataset.rorabinaWipGuardBound) return;
+    document.documentElement.dataset.rorabinaWipGuardBound = "true";
+
+    const blockEvent = (event) => {
+      if (!document.documentElement.classList.contains("rorabina-wip-active")) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      if (overlay.contains(target) || target.closest(NAV_SAFE_SELECTOR)) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      if (typeof event.stopImmediatePropagation === "function") {
+        event.stopImmediatePropagation();
+      }
+    };
+
+    ["pointerdown", "mousedown", "touchstart", "click", "dblclick", "contextmenu"].forEach((type) => {
+      document.addEventListener(type, blockEvent, { capture: true, passive: false });
+    });
+
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (!document.documentElement.classList.contains("rorabina-wip-active")) return;
+        const active = document.activeElement;
+        if (active && (overlay.contains(active) || active.closest(NAV_SAFE_SELECTOR))) {
+          if (event.key === "Escape") event.preventDefault();
+          return;
+        }
+        if (["Enter", " ", "Spacebar", "ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(event.key)) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      },
+      { capture: true }
+    );
+  }
+
   function resolveBodyFontSize(sample) {
     const rootVal = document.documentElement.style.getPropertyValue("--rorabina-body-font-size")?.trim();
     if (rootVal) return rootVal;
@@ -173,17 +248,19 @@
   }
 
   function mountOverlay() {
-    if (document.getElementById(OVERLAY_ID)) {
+    let overlay = document.getElementById(OVERLAY_ID);
+    if (overlay) {
       syncThemeAndTypography();
+      lockBackgroundMediaAndElements(overlay);
       return;
     }
 
     injectStyles();
 
-    const overlay = document.createElement("div");
+    overlay = document.createElement("div");
     overlay.id = OVERLAY_ID;
     overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "false");
+    overlay.setAttribute("aria-modal", "true");
     overlay.setAttribute("aria-label", "Work in Progress Notice");
 
     overlay.innerHTML = `
@@ -195,13 +272,18 @@
     `;
 
     document.body.appendChild(overlay);
+    bindBackgroundInteractionGuard(overlay);
+    lockBackgroundMediaAndElements(overlay);
     syncThemeAndTypography();
 
     if (typeof window.rorabinaDarkMode?.onChange === "function") {
       window.rorabinaDarkMode.onChange(syncThemeAndTypography);
     }
 
-    new MutationObserver(syncThemeAndTypography).observe(document.documentElement, {
+    new MutationObserver(() => {
+      syncThemeAndTypography();
+      lockBackgroundMediaAndElements(overlay);
+    }).observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["class", "data-rorabina-theme-resolved"],
     });
