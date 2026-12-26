@@ -10,7 +10,6 @@
   const NAV_EXCLUSION =
     ':not(nav):not(nav *):not([class*="menu"]):not([class*="menu"] *):not(#split-top-nav-bar):not(#split-top-nav-bar *):not(#split-bottom-nav-bar):not(#split-bottom-nav-bar *):not(#glass-top-nav-pill):not(#glass-top-nav-pill *):not(#glass-bottom-nav-pill):not(#glass-bottom-nav-pill *):not(#rorabina-top-glass-bar):not(#rorabina-top-glass-bar *):not(#rorabina-bottom-glass-bar):not(#rorabina-bottom-glass-bar *)';
 
-  // Match bottom-nav popups and WIP card (8px) while keeping install popup untouched if needed
   const POPUP_SELECTOR = [
     '#split-download-dropdown',
     '#split-download-dropdown.rorabina-glass-popover',
@@ -43,15 +42,8 @@
     `.mbr-figure${NAV_EXCLUSION}`
   ].join(', ');
 
-  const CAROUSEL_IMAGE_SELECTOR = [
-    `.embla__slide img${NAV_EXCLUSION}`,
-    `.embla__slide .image-wrapper${NAV_EXCLUSION}`,
-    `.embla__slide .mbr-figure${NAV_EXCLUSION}`,
-    `.embla__slide .item-img${NAV_EXCLUSION}`,
-    `.carousel-item img${NAV_EXCLUSION}`,
-    `.carousel-item .image-wrapper${NAV_EXCLUSION}`,
-    `.carousel-item .mbr-figure${NAV_EXCLUSION}`,
-    `.carousel-item .item-img${NAV_EXCLUSION}`
+  const CAROUSEL_MEDIA_FLAT_BOTTOM_SELECTOR = [
+    `:is(.embla__slide, .carousel-item) :is(img, picture, .item-img, .image-wrapper, .mbr-figure, .item-box > a, .card-box > a)${NAV_EXCLUSION}`
   ].join(', ');
 
   const OVERFLOW_CONTAINER_SELECTOR = [
@@ -85,7 +77,6 @@
         --rorabina-video-radius: ${VIDEO_BLOCK_RADIUS};
       }
 
-      /* Match WIP & bottom-nav popup corner radius across popups, cards, and media */
       :is(${POPUP_SELECTOR}),
       html.rorabina-dark-active :is(${POPUP_SELECTOR}),
       :is(${CARD_BLOCK_SELECTOR}),
@@ -93,16 +84,15 @@
         border-radius: var(--rorabina-card-radius) !important;
       }
 
-      /* Ensure images inside cards have even 8px rounding without vertical clipping */
       :is(${CARD_IMAGE_SELECTOR}),
       html.rorabina-dark-active :is(${CARD_IMAGE_SELECTOR}) {
         border-radius: var(--rorabina-card-radius) !important;
         max-height: none !important;
       }
 
-      /* Remove bottom rounded corners on carousel card images to match standard cards */
-      :is(${CAROUSEL_IMAGE_SELECTOR}),
-      html.rorabina-dark-active :is(${CAROUSEL_IMAGE_SELECTOR}) {
+      /* Flatten bottom corners on carousel card media to match standard cards */
+      :is(${CAROUSEL_MEDIA_FLAT_BOTTOM_SELECTOR}),
+      html.rorabina-dark-active :is(${CAROUSEL_MEDIA_FLAT_BOTTOM_SELECTOR}) {
         border-bottom-left-radius: 0 !important;
         border-bottom-right-radius: 0 !important;
       }
@@ -112,7 +102,6 @@
         overflow: hidden !important;
       }
 
-      /* Keep YouTube / video blocks synced to the setting radius */
       :is(${VIDEO_BLOCK_SELECTOR}),
       html.rorabina-dark-active :is(${VIDEO_BLOCK_SELECTOR}) {
         border-radius: var(--rorabina-video-radius) !important;
