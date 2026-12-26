@@ -30,7 +30,7 @@
 
   const SLIDE_SHELL_SELECTOR = `:is(${DARK_CARD_SECTION_SELECTOR}) :is(.embla__slide, .carousel-item)${NAV_EXCLUSION}${POPUP_EXCLUSION}`;
 
-  const INNER_IMAGE_SELECTOR = `:is(${DARK_CARD_SECTION_SELECTOR}) :is(img, .image-wrapper, .mbr-figure, .item-img)${NAV_EXCLUSION}${POPUP_EXCLUSION}`;
+  const INNER_IMAGE_SELECTOR = `:is(${DARK_CARD_SECTION_SELECTOR}) :is(img, picture, .image-wrapper, .mbr-figure, .item-img, .item-wrapper > a, .card > a, .card-wrapper > a, .embla__slide img, .carousel-item img)${NAV_EXCLUSION}${POPUP_EXCLUSION}`;
 
   const CAROUSEL_VIEWPORT_SELECTOR = `:is(${DARK_CARD_SECTION_SELECTOR}) .embla__viewport${NAV_EXCLUSION}`;
 
@@ -64,18 +64,20 @@
         outline: var(--rorabina-card-outline-width) solid var(--rorabina-btn-border-light, rgba(35, 35, 35, 0.25)) !important;
         outline-offset: var(--rorabina-card-outline-offset) !important;
         border-radius: var(--rorabina-card-outline-radius) !important;
+        overflow: hidden !important;
       }
 
       html.rorabina-dark-active :is(${OUTLINE_TARGET_SELECTOR}) {
         outline-color: var(--rorabina-btn-border-dark, rgba(237, 239, 235, 0.35)) !important;
       }
 
-      /* Strip outlines/borders/shadows from images & media wrappers inside cards */
+      /* Strip outlines, borders, shadows, and separate radii from images/wrappers inside cards */
       :is(${INNER_IMAGE_SELECTOR}),
       html.rorabina-dark-active :is(${INNER_IMAGE_SELECTOR}) {
         outline: none !important;
         outline-offset: 0 !important;
         border: none !important;
+        border-radius: 0 !important;
         box-shadow: none !important;
       }
     `;
