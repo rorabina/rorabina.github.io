@@ -274,8 +274,8 @@
     }
 
     const isCurrentlyOpen = wrapper.classList.contains('is-open');
-    if (existingBtn.tagName === 'A' && (!existingBtn.getAttribute('href') || existingBtn.getAttribute('href') === '#')) {
-      existingBtn.setAttribute('href', 'javascript:void(0)');
+    if (existingBtn.tagName === 'A' && existingBtn.getAttribute('href') !== '#') {
+      existingBtn.setAttribute('href', '#');
     }
     existingBtn.setAttribute('aria-expanded', String(isCurrentlyOpen));
 
