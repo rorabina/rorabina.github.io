@@ -249,6 +249,12 @@
         background: #000000 !important;
       }
 
+      html.${DARK_CLASS} :is(section[id^="features017"], section[id^="contacts01"], section[id^="features"]:not([id^="features012"]):not([id^="features12"]):not([id^="features038"]):not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]), section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"])) :is(.card, .card-wrapper, .item-wrapper, .content-wrapper, .embla__slide > div, .carousel-item > div) {
+        background-color: #000000 !important;
+        background: #000000 !important;
+        color: #edefeb !important;
+      }
+
       html.${DARK_CLASS} :is(section[id^="features"]:not([id^="features038"]):not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"]), section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"])) :is(.card-text, .item-text, .card-price, .price-text) {
         color: #edefeb !important;
       }
