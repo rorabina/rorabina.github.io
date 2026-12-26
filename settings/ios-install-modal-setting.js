@@ -18,6 +18,59 @@
 
   let lastTriggerEl = null;
 
+  function isDarkTheme() {
+    const root = document.documentElement;
+    const resolved = root.getAttribute('data-rorabina-theme-resolved');
+    if (resolved === 'dark') return true;
+    if (resolved === 'light') return false;
+    return root.classList.contains('rorabina-dark-active');
+  }
+
+  function resolveBodyFontSize(sample) {
+    const rootVal = document.documentElement.style.getPropertyValue('--rorabina-body-font-size')?.trim();
+    if (rootVal) return rootVal;
+    const bodyCs = document.body ? window.getComputedStyle(document.body) : null;
+    if (bodyCs?.fontSize) return bodyCs.fontSize;
+    return sample ? window.getComputedStyle(sample).fontSize : '';
+  }
+
+  function syncModalThemeAndTypography() {
+    const modal = document.getElementById(MODAL_ID);
+    if (!modal) return;
+
+    const dialog = modal.querySelector('.rorabina-ios-dialog');
+    if (!dialog) return;
+
+    modal.dataset.iosTheme = isDarkTheme() ? 'dark' : 'light';
+    window.rorabinaGlassNavTypography?.syncAllNavTypography?.();
+
+    const sample =
+      document.querySelector('#split-download-dropdown, .split-download-dropdown, .rorabina-glass-popover:not(.rorabina-ios-dialog)') ||
+      document.querySelector('nav.navbar .nav-link');
+    const bodyFontSize = resolveBodyFontSize(sample);
+    const cs = sample ? window.getComputedStyle(sample) : null;
+
+    const title = dialog.querySelector('.rorabina-ios-title');
+    const steps = dialog.querySelector('.rorabina-ios-steps');
+    const closeBtn = dialog.querySelector('.rorabina-ios-close');
+
+    if (cs?.fontFamily) {
+      [dialog, title, steps, closeBtn].forEach((el) => {
+        el?.style.setProperty('font-family', cs.fontFamily, 'important');
+      });
+    }
+    if (cs?.letterSpacing) {
+      [dialog, title, steps, closeBtn].forEach((el) => {
+        el?.style.setProperty('letter-spacing', cs.letterSpacing, 'important');
+      });
+    }
+    if (bodyFontSize) {
+      [steps, closeBtn].forEach((el) => {
+        el?.style.setProperty('font-size', bodyFontSize, 'important');
+      });
+    }
+  }
+
   function injectStyles() {
     const existing = document.getElementById(STYLE_ID);
     const style = existing || document.createElement('style');
@@ -31,38 +84,44 @@
         display: none;
         align-items: center;
         justify-content: center;
-        padding: 20px;
-        background: rgba(0, 0, 0, 0.62);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
+        padding: 24px;
+        background: transparent;
+        backdrop-filter: blur(12px) saturate(135%);
+        -webkit-backdrop-filter: blur(12px) saturate(135%);
       }
 
       #${MODAL_ID}.is-open {
         display: flex;
       }
 
-      #${MODAL_ID} .rorabina-ios-dialog {
+      #${MODAL_ID} .rorabina-ios-dialog.rorabina-glass-popover {
         width: min(860px, 100%);
         max-height: min(88dvh, 760px);
         overflow: auto;
-        border-radius: var(--rorabina-popup-radius, 8px);
-        padding: 24px;
+        border-radius: var(--rorabina-popup-radius, 8px) !important;
+        padding: 24px 22px !important;
         box-sizing: border-box;
-        background: var(--rorabina-popup-bg, #edefeb);
-        color: var(--rorabina-btn-text-light, #232323);
-        border: 1px solid var(--rorabina-btn-border-light, rgba(35, 35, 35, 0.25));
-        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+        background: rgba(247, 247, 247, 0.78) !important;
+        color: #232323 !important;
+        border: 1px solid rgba(255, 255, 255, 0.65) !important;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18) !important;
+        backdrop-filter: blur(16px) saturate(145%) !important;
+        -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
+        font-family: var(--rorabina-nav-font, inherit) !important;
+        font-size: var(--rorabina-body-font-size, var(--rorabina-nav-font-size, 0.95rem)) !important;
+        letter-spacing: var(--rorabina-nav-letter-spacing, normal) !important;
       }
 
-      html.rorabina-dark-active #${MODAL_ID} .rorabina-ios-dialog {
-        background: var(--rorabina-popup-bg-dark, #000000);
-        color: var(--rorabina-btn-text-dark, #edefeb);
-        border-color: var(--rorabina-btn-border-dark, rgba(237, 239, 235, 0.35));
+      #${MODAL_ID}[data-ios-theme="dark"] .rorabina-ios-dialog.rorabina-glass-popover {
+        background: rgba(15, 23, 42, 0.78) !important;
+        color: #edefeb !important;
+        border: 1px solid rgba(237, 239, 235, 0.24) !important;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45) !important;
       }
 
       #${MODAL_ID} .rorabina-ios-header {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         justify-content: space-between;
         gap: 16px;
         margin-bottom: 18px;
@@ -70,20 +129,27 @@
 
       #${MODAL_ID} .rorabina-ios-title {
         margin: 0;
-        font-size: 1.2rem;
-        font-weight: 700;
-        line-height: 1.3;
+        font-family: var(--rorabina-nav-font, inherit) !important;
+        font-size: calc(var(--rorabina-body-font-size, var(--rorabina-nav-font-size, 0.95rem)) * 1.15) !important;
+        font-weight: 700 !important;
+        letter-spacing: var(--rorabina-nav-letter-spacing, normal) !important;
+        line-height: 1.35;
+        color: inherit !important;
       }
 
       #${MODAL_ID} .rorabina-ios-close {
-        padding: 8px 14px;
-        border-radius: 8px;
-        border: 1px solid currentColor;
-        background: transparent;
-        color: inherit;
-        font: inherit;
+        padding: 6px 14px !important;
+        border-radius: 8px !important;
+        border: 1px solid currentColor !important;
+        background: transparent !important;
+        color: inherit !important;
+        font-family: var(--rorabina-nav-font, inherit) !important;
+        font-size: var(--rorabina-body-font-size, var(--rorabina-nav-font-size, 0.95rem)) !important;
+        font-weight: 600 !important;
+        line-height: 1.25;
         cursor: pointer;
         flex: 0 0 auto;
+        margin-left: auto;
       }
 
       #${MODAL_ID} .rorabina-ios-body {
@@ -104,10 +170,11 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 12px;
-        border-radius: 8px;
-        background: #ffffff;
-        border: 1px solid rgba(35, 35, 35, 0.16);
+        padding: 0;
+        margin: 0;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
       }
 
       #${MODAL_ID} .rorabina-ios-qr {
@@ -115,7 +182,10 @@
         width: 100%;
         max-width: 220px;
         height: auto;
-        border-radius: 4px;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
       }
 
       #${MODAL_ID} .rorabina-ios-steps {
@@ -124,7 +194,16 @@
         display: flex;
         flex-direction: column;
         gap: 10px;
+        font-family: var(--rorabina-nav-font, inherit) !important;
+        font-size: var(--rorabina-body-font-size, var(--rorabina-nav-font-size, 0.95rem)) !important;
+        font-weight: 400 !important;
+        letter-spacing: var(--rorabina-nav-letter-spacing, normal) !important;
         line-height: 1.5;
+        color: inherit !important;
+      }
+
+      #${MODAL_ID} .rorabina-ios-steps li {
+        font-weight: 400 !important;
       }
     `;
 
@@ -146,10 +225,10 @@
     const stepsHtml = IOS_STEPS.map((step) => `<li>${step}</li>`).join('');
 
     modal.innerHTML = `
-      <div class="rorabina-ios-dialog">
+      <div class="rorabina-ios-dialog rorabina-glass-popover">
         <div class="rorabina-ios-header">
           <h2 id="rorabina-ios-modal-title" class="rorabina-ios-title">For iOS Users (via Apple Safari)</h2>
-          <button type="button" class="rorabina-ios-close" data-ios-close>Close</button>
+          <button type="button" class="rorabina-ios-close" data-ios-close aria-label="Close iOS instructions">Close</button>
         </div>
         <div class="rorabina-ios-body">
           <div class="rorabina-ios-qr-wrap">
@@ -176,6 +255,17 @@
     });
 
     (document.body || document.documentElement).appendChild(modal);
+    syncModalThemeAndTypography();
+
+    if (typeof window.rorabinaDarkMode?.onChange === 'function') {
+      window.rorabinaDarkMode.onChange(syncModalThemeAndTypography);
+    }
+
+    new MutationObserver(syncModalThemeAndTypography).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class', 'data-rorabina-theme-resolved']
+    });
+
     return modal;
   }
 
@@ -183,6 +273,7 @@
     lastTriggerEl = triggerEl || document.activeElement;
     injectStyles();
     const modal = ensureModal();
+    syncModalThemeAndTypography();
     modal.classList.add('is-open');
     modal.querySelector('[data-ios-close]')?.focus();
   }
