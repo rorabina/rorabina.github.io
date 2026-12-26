@@ -4,8 +4,8 @@
   window.__rorabinaCardOutlineBound = true;
 
   const STYLE_ID = 'rorabina-card-outline-styles';
-  const OUTLINE_WIDTH = '1px';
-  const OUTLINE_OFFSET = '4px';
+  const OUTLINE_WIDTH = '2px';
+  const OUTLINE_OFFSET = '0px';
   const OUTLINE_RADIUS = '8px';
 
   const NAV_EXCLUSION =
@@ -38,16 +38,18 @@
         --rorabina-card-outline-width: ${OUTLINE_WIDTH};
         --rorabina-card-outline-offset: ${OUTLINE_OFFSET};
         --rorabina-card-outline-radius: ${OUTLINE_RADIUS};
+        --rorabina-card-outline-light: #232323;
+        --rorabina-card-outline-dark: #edefeb;
       }
 
       :is(${OUTLINE_TARGET_SELECTOR}) {
-        outline: var(--rorabina-card-outline-width) solid var(--rorabina-btn-border-light, rgba(35, 35, 35, 0.25)) !important;
+        outline: var(--rorabina-card-outline-width) solid var(--rorabina-card-outline-light) !important;
         outline-offset: var(--rorabina-card-outline-offset) !important;
         border-radius: var(--rorabina-card-outline-radius) !important;
       }
 
       html.rorabina-dark-active :is(${OUTLINE_TARGET_SELECTOR}) {
-        outline-color: var(--rorabina-btn-border-dark, rgba(237, 239, 235, 0.35)) !important;
+        outline-color: var(--rorabina-card-outline-dark) !important;
       }
     `;
 
