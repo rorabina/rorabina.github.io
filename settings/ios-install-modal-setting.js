@@ -84,10 +84,12 @@
         display: none;
         align-items: center;
         justify-content: center;
-        padding: 24px;
-        background: transparent;
-        backdrop-filter: blur(12px) saturate(135%);
-        -webkit-backdrop-filter: blur(12px) saturate(135%);
+        padding: 16px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        background: rgba(0, 0, 0, 0.35);
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
       }
 
       #${MODAL_ID}.is-open {
@@ -96,10 +98,12 @@
 
       #${MODAL_ID} .rorabina-ios-dialog.rorabina-glass-popover {
         width: min(860px, 100%);
-        max-height: min(88dvh, 760px);
-        overflow: auto;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        margin: auto;
         border-radius: var(--rorabina-popup-radius, 8px) !important;
-        padding: 24px 22px !important;
+        padding: 20px 18px !important;
         box-sizing: border-box;
         background: rgba(247, 247, 247, 0.78) !important;
         color: #232323 !important;
@@ -123,17 +127,17 @@
         display: flex;
         align-items: flex-start;
         justify-content: space-between;
-        gap: 16px;
-        margin-bottom: 18px;
+        gap: 12px;
+        margin-bottom: 14px;
       }
 
       #${MODAL_ID} .rorabina-ios-title {
         margin: 0;
         font-family: var(--rorabina-nav-font, inherit) !important;
-        font-size: calc(var(--rorabina-body-font-size, var(--rorabina-nav-font-size, 0.95rem)) * 1.15) !important;
+        font-size: calc(var(--rorabina-body-font-size, var(--rorabina-nav-font-size, 0.95rem)) * 1.12) !important;
         font-weight: 700 !important;
         letter-spacing: var(--rorabina-nav-letter-spacing, normal) !important;
-        line-height: 1.35;
+        line-height: 1.3;
         color: inherit !important;
       }
 
@@ -178,7 +182,7 @@
       #${MODAL_ID} .rorabina-ios-body {
         display: grid;
         grid-template-columns: 1fr;
-        gap: 20px;
+        gap: 14px;
         align-items: center;
       }
 
@@ -203,7 +207,7 @@
       #${MODAL_ID} .rorabina-ios-qr {
         display: block;
         width: 100%;
-        max-width: 220px;
+        max-width: 150px;
         height: auto;
         background: transparent !important;
         border: none !important;
@@ -211,17 +215,23 @@
         border-radius: 0 !important;
       }
 
+      @media (orientation: landscape) and (min-width: 720px) {
+        #${MODAL_ID} .rorabina-ios-qr {
+          max-width: 220px;
+        }
+      }
+
       #${MODAL_ID} .rorabina-ios-steps {
         margin: 0;
-        padding-left: 20px;
+        padding-left: 18px;
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 7px;
         font-family: var(--rorabina-nav-font, inherit) !important;
         font-size: var(--rorabina-body-font-size, var(--rorabina-nav-font-size, 0.95rem)) !important;
         font-weight: 400 !important;
         letter-spacing: var(--rorabina-nav-letter-spacing, normal) !important;
-        line-height: 1.5;
+        line-height: 1.4;
         color: inherit !important;
       }
 
