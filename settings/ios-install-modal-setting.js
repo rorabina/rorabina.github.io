@@ -5,7 +5,7 @@
 
   const STYLE_ID = 'rorabina-ios-install-modal-styles';
   const MODAL_ID = 'rorabina-ios-install-modal';
-  const QR_SRC = 'assets/images/assets/images/rorabina-qr-815x458.png';
+  const QR_SRC = 'assets/images/rorabina-qr-815x458.png';
 
   const IOS_STEPS = [
     'Scan the QR code using your Camera app or open Safari on your iPhone or iPad and go to rorabina.github.io.',
