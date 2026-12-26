@@ -4,7 +4,7 @@
   window.__rorabinaCardOutlineBound = true;
 
   const STYLE_ID = 'rorabina-card-outline-styles';
-  const OUTLINE_WIDTH = '2px';
+  const OUTLINE_WIDTH = '1px';
   const OUTLINE_OFFSET = '0px';
   const OUTLINE_RADIUS = '8px';
 
@@ -23,10 +23,12 @@
     'section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"])'
   ].join(', ');
 
-  const CARD_INNER_SELECTOR =
-    '.card, .card-wrapper, .item-wrapper, .content-wrapper, .embla__slide > div, .carousel-item > div';
+  const CARD_OUTER_SELECTOR =
+    '.card, .card-wrapper, .item-wrapper, .content-wrapper, .embla__slide, .carousel-item';
 
-  const OUTLINE_TARGET_SELECTOR = `:is(${DARK_CARD_SECTION_SELECTOR}) :is(${CARD_INNER_SELECTOR})${NAV_EXCLUSION}${POPUP_EXCLUSION}`;
+  const OUTLINE_TARGET_SELECTOR = `:is(${DARK_CARD_SECTION_SELECTOR}) :is(${CARD_OUTER_SELECTOR})${NAV_EXCLUSION}${POPUP_EXCLUSION}`;
+
+  const INNER_MEDIA_EXCLUSION_SELECTOR = `:is(${DARK_CARD_SECTION_SELECTOR}) :is(img, .image-wrapper, .mbr-figure, .item-img, .embla__slide > div, .carousel-item > div)${NAV_EXCLUSION}${POPUP_EXCLUSION}`;
 
   function injectStyles() {
     const existing = document.getElementById(STYLE_ID);
@@ -38,18 +40,23 @@
         --rorabina-card-outline-width: ${OUTLINE_WIDTH};
         --rorabina-card-outline-offset: ${OUTLINE_OFFSET};
         --rorabina-card-outline-radius: ${OUTLINE_RADIUS};
-        --rorabina-card-outline-light: #232323;
-        --rorabina-card-outline-dark: #edefeb;
       }
 
       :is(${OUTLINE_TARGET_SELECTOR}) {
-        outline: var(--rorabina-card-outline-width) solid var(--rorabina-card-outline-light) !important;
+        outline: var(--rorabina-card-outline-width) solid var(--rorabina-btn-border-light, rgba(35, 35, 35, 0.25)) !important;
         outline-offset: var(--rorabina-card-outline-offset) !important;
         border-radius: var(--rorabina-card-outline-radius) !important;
       }
 
       html.rorabina-dark-active :is(${OUTLINE_TARGET_SELECTOR}) {
-        outline-color: var(--rorabina-card-outline-dark) !important;
+        outline-color: var(--rorabina-btn-border-dark, rgba(237, 239, 235, 0.35)) !important;
+      }
+
+      /* Avoid double-outlining images or inner media wrappers inside cards/carousels */
+      :is(${INNER_MEDIA_EXCLUSION_SELECTOR}),
+      html.rorabina-dark-active :is(${INNER_MEDIA_EXCLUSION_SELECTOR}) {
+        outline: none !important;
+        outline-offset: 0 !important;
       }
     `;
 
