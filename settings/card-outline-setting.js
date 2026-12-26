@@ -1,4 +1,4 @@
-// Standalone Web Setting: Outer Card & Carousel Outline (Excludes Insights/Specializations Subcategories & Timeline)
+// Standalone Web Setting: Outer Card Outline (Independent of Dark-Mode Rules)
 (function applyCardOutlineSetting() {
   if (window.__rorabinaCardOutlineBound) return;
   window.__rorabinaCardOutlineBound = true;
@@ -8,57 +8,28 @@
   const OUTLINE_OFFSET = '4px';
   const OUTLINE_RADIUS = '8px';
 
-  const EXCLUDED_PAGE_PATTERNS = [
-    /\/timeline(?:\.html)?$/i,
-    /\/conscious-dining(?:\.html)?$/i,
-    /\/data-annotation(?:\.html)?$/i,
-    /\/insights(?:[-/]|$)/i,
-    /\/specializations(?:[-/]|$)/i,
-    /\/animal-welfare(?:\.html)?$/i,
-    /\/environmental-welfare(?:\.html)?$/i,
-    /\/social-welfare(?:\.html)?$/i,
-    /\/photography(?:\.html)?$/i,
-    /\/visual-artworks(?:\.html)?$/i,
-    /\/design-concepts(?:\.html)?$/i,
-    /\/web-dev(?:\.html)?$/i,
-    /\/defense-tech(?:\.html)?$/i,
-    /\/space-tech(?:\.html)?$/i,
-    /\/local-travels(?:\.html)?$/i
-  ];
-
-  function isExcludedPage() {
-    const path = (window.location.pathname || '').toLowerCase();
-    return EXCLUDED_PAGE_PATTERNS.some((rx) => rx.test(path));
-  }
-
   const NAV_EXCLUSION =
     ':not(nav):not(nav *):not([class*="menu"]):not([class*="menu"] *):not(#split-top-nav-bar):not(#split-top-nav-bar *):not(#split-bottom-nav-bar):not(#split-bottom-nav-bar *):not(#glass-top-nav-pill):not(#glass-top-nav-pill *):not(#glass-bottom-nav-pill):not(#glass-bottom-nav-pill *):not(#rorabina-top-glass-bar):not(#rorabina-top-glass-bar *):not(#rorabina-bottom-glass-bar):not(#rorabina-bottom-glass-bar *)';
-
-  const SECTION_EXCLUSION =
-    ':not([class*="features012"]):not([class*="features12"]):not(#features012-7k):not(#features012-7k *):not(#features012-a0):not(#features012-a0 *):not([class*="cid-vtQM66IzXo"]):not([class*="cid-vtQM66IzXo"] *):not([class*="cid-vuYE0hiXeb"]):not([class*="cid-vuYE0hiXeb"] *)';
 
   const POPUP_EXCLUSION =
     ':not(#split-download-dropdown):not(#split-dark-mode-dropdown):not(.split-more-dropdown):not(.rorabina-glass-popover):not(#rorabina-install-popup):not(#rorabina-install-popup *)';
 
-  const OUTLINE_TARGET_SELECTOR = [
-    `.embla__slide > div${NAV_EXCLUSION}${SECTION_EXCLUSION}${POPUP_EXCLUSION}`,
-    `.carousel-item > div${NAV_EXCLUSION}${SECTION_EXCLUSION}${POPUP_EXCLUSION}`,
-    `[class*="features04"] .item-wrapper${NAV_EXCLUSION}${SECTION_EXCLUSION}${POPUP_EXCLUSION}`,
-    `[class*="features04"] .card-wrapper${NAV_EXCLUSION}${SECTION_EXCLUSION}${POPUP_EXCLUSION}`,
-    `[class*="features04"] .card${NAV_EXCLUSION}${SECTION_EXCLUSION}${POPUP_EXCLUSION}`,
-    `.item-wrapper${NAV_EXCLUSION}${SECTION_EXCLUSION}${POPUP_EXCLUSION}`,
-    `.card-wrapper${NAV_EXCLUSION}${SECTION_EXCLUSION}${POPUP_EXCLUSION}`,
-    `.card${NAV_EXCLUSION}${SECTION_EXCLUSION}${POPUP_EXCLUSION}`,
-    `.content-wrapper${NAV_EXCLUSION}${SECTION_EXCLUSION}${POPUP_EXCLUSION}`
+  // Mirrors the exact sections that receive #0f172a cards in dark-mode-rules-setting.js,
+  // while excluding features012 (Timeline), features038, background-image sections, and ignored blocks.
+  const DARK_CARD_SECTION_SELECTOR = [
+    'section[id^="features017"]',
+    'section[id^="contacts01"]',
+    'section[id^="features"]:not([id^="features012"]):not([id^="features12"]):not([id^="features038"]):not([id^="features38"]):not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"])',
+    'section[id^="pricing"]:not([data-rorabina-has-bg-image="true"]):not([data-rorabina-ignore-dark="true"])'
   ].join(', ');
+
+  const CARD_INNER_SELECTOR =
+    '.card, .card-wrapper, .item-wrapper, .content-wrapper, .embla__slide > div, .carousel-item > div';
+
+  const OUTLINE_TARGET_SELECTOR = `:is(${DARK_CARD_SECTION_SELECTOR}) :is(${CARD_INNER_SELECTOR})${NAV_EXCLUSION}${POPUP_EXCLUSION}`;
 
   function injectStyles() {
     const existing = document.getElementById(STYLE_ID);
-    if (isExcludedPage()) {
-      if (existing) existing.remove();
-      return;
-    }
-
     const style = existing || document.createElement('style');
     style.id = STYLE_ID;
 
@@ -67,18 +38,16 @@
         --rorabina-card-outline-width: ${OUTLINE_WIDTH};
         --rorabina-card-outline-offset: ${OUTLINE_OFFSET};
         --rorabina-card-outline-radius: ${OUTLINE_RADIUS};
-        --rorabina-card-outline-light: rgba(35, 35, 35, 0.22);
-        --rorabina-card-outline-dark: rgba(237, 239, 235, 0.26);
       }
 
       :is(${OUTLINE_TARGET_SELECTOR}) {
-        outline: var(--rorabina-card-outline-width) solid var(--rorabina-card-outline-light) !important;
+        outline: var(--rorabina-card-outline-width) solid var(--rorabina-btn-border-light, rgba(35, 35, 35, 0.25)) !important;
         outline-offset: var(--rorabina-card-outline-offset) !important;
         border-radius: var(--rorabina-card-outline-radius) !important;
       }
 
       html.rorabina-dark-active :is(${OUTLINE_TARGET_SELECTOR}) {
-        outline-color: var(--rorabina-card-outline-dark) !important;
+        outline-color: var(--rorabina-btn-border-dark, rgba(237, 239, 235, 0.35)) !important;
       }
     `;
 
@@ -108,5 +77,4 @@
     document.addEventListener('DOMContentLoaded', injectStyles, { once: true });
   }
   window.addEventListener('load', injectStyles, { once: true });
-  window.addEventListener('popstate', injectStyles);
 })();
