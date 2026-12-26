@@ -140,8 +140,8 @@
       color: var(--rorabina-nav-ink, #edefeb) !important;
     }
 
-    #${TOP_BAR_ID} :is(.split-brand-group, .split-brand-text, .split-nav-item, .split-item-icon, .split-item-text, svg, [class*="mobi"], [class*="mbr-iconfont"], [class*="fa"]),
-    #${BOTTOM_BAR_ID} :is(.split-nav-item, .split-item-icon, .split-item-text, svg, [class*="mobi"], [class*="mbr-iconfont"], [class*="fa"]) {
+    #${TOP_BAR_ID} :is(.split-brand-group, .split-brand-text, .split-nav-item, .split-item-icon, .split-item-text, .split-caret-arrow, svg, [class*="mobi"], [class*="mbr-iconfont"], [class*="fa"]),
+    #${BOTTOM_BAR_ID} :is(.split-nav-item, .split-item-icon, .split-item-text, .split-caret-arrow, svg, [class*="mobi"], [class*="mbr-iconfont"], [class*="fa"]) {
       color: currentColor !important;
       -webkit-font-smoothing: antialiased;
       text-rendering: geometricPrecision;
@@ -195,22 +195,46 @@
       vertical-align: middle !important;
     }
 
+    /* Upward-inverted Mobirise-style dropdown arrow on Insights & Specializations */
+    #${BOTTOM_BAR_ID} .split-item-popover-wrapper .split-caret-arrow {
+      display: none !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 0;
+      height: 0;
+      margin-left: 1px;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid currentColor;
+      transform: rotate(180deg) !important;
+      transform-origin: center !important;
+      transition: transform 0.16s ease !important;
+    }
+
     /* Default: icons only on portrait / narrow viewports */
     #${BOTTOM_BAR_ID} .split-item-text {
       display: none !important;
     }
 
-    /* Show labels beside icons on desktop or landscape displays */
+    /* Show labels & upward dropdown arrows when text labels are visible */
     @media (min-width: 769px), (orientation: landscape) and (min-width: 641px) {
       #${BOTTOM_BAR_ID} .split-item-text {
         display: inline-flex !important;
         align-items: center !important;
         line-height: 1 !important;
       }
+
+      #${BOTTOM_BAR_ID} .split-item-popover-wrapper .split-caret-arrow {
+        display: inline-flex !important;
+      }
     }
 
     @media (orientation: portrait) and (max-width: 768px) {
       #${BOTTOM_BAR_ID} .split-item-text {
+        display: none !important;
+      }
+
+      #${BOTTOM_BAR_ID} .split-item-popover-wrapper .split-caret-arrow {
         display: none !important;
       }
     }
@@ -504,6 +528,14 @@
       }
     });
 
+    bottomBar.querySelectorAll('.split-item-popover-wrapper .split-caret-arrow').forEach((el) => {
+      if (showLabels) {
+        el.style.removeProperty('display');
+      } else {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+
     return true;
   }
 
@@ -589,20 +621,27 @@
     const popRect = dropdownEl.getBoundingClientRect();
     const popWidth = Math.min(popRect.width, Math.max(0, vw - margin * 2));
 
-    let desiredLeft = triggerRect.right - popWidth;
+    // Prefer centering on the trigger icon/button whenever there is enough room
+    const triggerCenter = triggerRect.left + triggerRect.width / 2;
+    let desiredLeft = triggerCenter - popWidth / 2;
 
-    if (desiredLeft < margin) {
-      const firstBottomItem = bottomBar?.querySelector('.split-bottom-nav > :first-child');
-      if (firstBottomItem) {
-        const firstRect = firstBottomItem.getBoundingClientRect();
-        desiredLeft = Math.max(margin, firstRect.left);
+    const fitsCentered = desiredLeft >= margin && desiredLeft + popWidth <= vw - margin;
+
+    if (!fitsCentered) {
+      // Fallback for narrow / portrait displays: align to the edge of the last item to prevent clipping
+      const bottomItems = bottomBar ? Array.from(bottomBar.querySelectorAll('.split-bottom-nav > *')) : [];
+      const firstItemRect = bottomItems[0]?.getBoundingClientRect();
+      const lastItemRect = bottomItems[bottomItems.length - 1]?.getBoundingClientRect();
+
+      if (triggerCenter <= vw / 2) {
+        desiredLeft = firstItemRect ? Math.max(margin, firstItemRect.left) : margin;
       } else {
-        desiredLeft = margin;
+        const rightAnchor = lastItemRect ? Math.min(vw - margin, lastItemRect.right) : vw - margin;
+        desiredLeft = rightAnchor - popWidth;
       }
-    }
 
-    if (desiredLeft + popWidth > vw - margin) {
-      desiredLeft = vw - margin - popWidth;
+      if (desiredLeft < margin) desiredLeft = margin;
+      if (desiredLeft + popWidth > vw - margin) desiredLeft = vw - margin - popWidth;
     }
 
     const offsetLeftPx = Math.round((desiredLeft - wrapperRect.left) / zoom);

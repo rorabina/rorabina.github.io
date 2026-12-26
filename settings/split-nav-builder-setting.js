@@ -368,7 +368,15 @@
 
       const itemWrapper = document.createElement('div');
       itemWrapper.className = 'split-item-popover-wrapper';
-      const triggerBtn = createTriggerEl('button', '', item.text, item.text, item.sourceEl, sampleLink, `${item.iconHtml}<span class="split-item-text">${item.text}</span>`);
+      const triggerBtn = createTriggerEl(
+        'button',
+        '',
+        item.text,
+        item.text,
+        item.sourceEl,
+        sampleLink,
+        `${item.iconHtml}<span class="split-item-text">${item.text}</span><span class="split-caret-arrow" aria-hidden="true"></span>`
+      );
       const itemPopover = document.createElement('div');
       itemPopover.className = 'split-item-popover';
       populateItemPopover(itemPopover, itemWrapper, triggerBtn, item, sampleLink, sampleDropItem);
