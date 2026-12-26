@@ -43,6 +43,15 @@
     `.mbr-figure${NAV_EXCLUSION}`
   ].join(', ');
 
+  const OVERFLOW_CONTAINER_SELECTOR = [
+    `.item-wrapper${NAV_EXCLUSION}`,
+    `.card-wrapper${NAV_EXCLUSION}`,
+    `.card${NAV_EXCLUSION}`,
+    `.embla__viewport${NAV_EXCLUSION}`,
+    `.image-wrapper${NAV_EXCLUSION}`,
+    `.mbr-figure${NAV_EXCLUSION}`
+  ].join(', ');
+
   const VIDEO_BLOCK_SELECTOR = [
     '.video-block',
     '.video-block .mbr-figure',
@@ -71,24 +80,17 @@
       :is(${CARD_BLOCK_SELECTOR}),
       html.rorabina-dark-active :is(${CARD_BLOCK_SELECTOR}) {
         border-radius: var(--rorabina-card-radius) !important;
-        border-top-left-radius: var(--rorabina-card-radius) !important;
-        border-top-right-radius: var(--rorabina-card-radius) !important;
-        border-bottom-left-radius: var(--rorabina-card-radius) !important;
-        border-bottom-right-radius: var(--rorabina-card-radius) !important;
       }
 
-      /* Ensure images inside cards have even 8px rounding on all four corners */
+      /* Ensure images inside cards have even 8px rounding without vertical clipping */
       :is(${CARD_IMAGE_SELECTOR}),
       html.rorabina-dark-active :is(${CARD_IMAGE_SELECTOR}) {
         border-radius: var(--rorabina-card-radius) !important;
-        border-top-left-radius: var(--rorabina-card-radius) !important;
-        border-top-right-radius: var(--rorabina-card-radius) !important;
-        border-bottom-left-radius: var(--rorabina-card-radius) !important;
-        border-bottom-right-radius: var(--rorabina-card-radius) !important;
-        overflow: hidden !important;
+        max-height: none !important;
       }
 
-      :is(${CARD_BLOCK_SELECTOR}):is(.item-wrapper, .card-wrapper, .card, .embla__viewport, .image-wrapper, .mbr-figure, .item-img) {
+      :is(${OVERFLOW_CONTAINER_SELECTOR}),
+      html.rorabina-dark-active :is(${OVERFLOW_CONTAINER_SELECTOR}) {
         overflow: hidden !important;
       }
 
