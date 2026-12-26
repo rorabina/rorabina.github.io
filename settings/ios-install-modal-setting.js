@@ -144,7 +144,7 @@
       #${MODAL_ID} .rorabina-ios-close {
         padding: 6px 14px !important;
         border-radius: 8px !important;
-        border: 1px solid currentColor !important;
+        border: 1px solid var(--rorabina-btn-border-light, rgba(35, 35, 35, 0.25)) !important;
         background: transparent !important;
         background-color: transparent !important;
         color: inherit !important;
@@ -158,6 +158,10 @@
         outline: none !important;
         box-shadow: none !important;
         transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+
+      #${MODAL_ID}[data-ios-theme="dark"] .rorabina-ios-close {
+        border-color: var(--rorabina-btn-border-dark, rgba(237, 239, 235, 0.35)) !important;
       }
 
       #${MODAL_ID} .rorabina-ios-close:focus,
