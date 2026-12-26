@@ -16649,6 +16649,120 @@ a {
     padding: 1rem;
   }
 }
+.cid-vESL6wYJue {
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+  background-color: #edefeb;
+}
+.cid-vESL6wYJue .row {
+  flex-direction: row-reverse;
+}
+.cid-vESL6wYJue .mbr-fallback-image.disabled {
+  display: none;
+}
+.cid-vESL6wYJue .mbr-fallback-image {
+  display: block;
+  background-size: cover;
+  background-position: center center;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+}
+.cid-vESL6wYJue .mbr-description {
+  text-align: left;
+}
+.cid-vESL6wYJue .item-wrapper {
+  background: #edefeb;
+  margin-bottom: 2rem;
+  padding: 2.25rem 2.25rem 1rem 2.25rem;
+}
+@media (max-width: 767px) {
+  .cid-vESL6wYJue .item-wrapper {
+    padding: 2rem 1.5rem 0.5rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+}
+@media (min-width: 992px) and (max-width: 1200px) {
+  .cid-vESL6wYJue .item-wrapper {
+    padding: 2rem 1.5rem 0.5rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+}
+.cid-vESL6wYJue .card-title,
+.cid-vESL6wYJue .iconfont-wrapper {
+  color: #000000;
+}
+.cid-vESL6wYJue .card-text {
+  color: #000000;
+}
+.cid-vESL6wYJue .mbr-section-title {
+  color: #232323;
+  text-align: center;
+}
+.cid-vESL6wYJue .mbr-text,
+.cid-vESL6wYJue .mbr-section-btn {
+  text-align: center;
+}
+.cid-vESL6wYJue .card-text,
+.cid-vESL6wYJue .item .mbr-section-btn {
+  text-align: left;
+}
+.cid-vESL6wYJue .counter-container ul {
+  margin: 0;
+  padding-left: 2.25rem;
+  list-style: none;
+}
+.cid-vESL6wYJue .counter-container ul li {
+  position: relative;
+  list-style: none;
+  margin-bottom: 2rem;
+}
+.cid-vESL6wYJue .counter-container ul li:before {
+  position: absolute;
+  left: -1.5em;
+  content: "";
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #232323;
+  background-color: #232323;
+  width: 0.5em;
+  height: 0.5em;
+  top: 0.4em;
+  border-radius: 50%;
+}
+.cid-vESL6wYJue .counter-container ol {
+  margin-bottom: 0;
+  padding-left: 2.25rem;
+  counter-reset: myCounter;
+}
+.cid-vESL6wYJue .counter-container ol li {
+  margin-bottom: 2rem;
+  list-style: none;
+  position: relative;
+}
+.cid-vESL6wYJue .counter-container ol li:before {
+  font-weight: 700;
+  position: absolute;
+  left: -1.5em;
+  counter-increment: myCounter;
+  content: counter(myCounter);
+  transition: all .2s;
+  color: #232323;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cid-vESL6wYJue .mbr-text UL {
+  text-align: left;
+}
+.cid-vESL6wYJue .mbr-text {
+  text-align: justify;
+}
+.cid-vESL6wYJue .mbr-subtitle {
+  text-align: center;
+}
 .cid-vD5DKSaCRF {
   background-image: url("../../../assets/images/1000035524-1920x1280.jpeg");
 }
