@@ -142,6 +142,7 @@
         border-radius: 8px !important;
         border: 1px solid currentColor !important;
         background: transparent !important;
+        background-color: transparent !important;
         color: inherit !important;
         font-family: var(--rorabina-nav-font, inherit) !important;
         font-size: var(--rorabina-body-font-size, var(--rorabina-nav-font-size, 0.95rem)) !important;
@@ -150,6 +151,28 @@
         cursor: pointer;
         flex: 0 0 auto;
         margin-left: auto;
+        outline: none !important;
+        box-shadow: none !important;
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+
+      #${MODAL_ID} .rorabina-ios-close:focus,
+      #${MODAL_ID} .rorabina-ios-close:focus-visible,
+      #${MODAL_ID} .rorabina-ios-close:active {
+        background: transparent !important;
+        background-color: transparent !important;
+        outline: none !important;
+        box-shadow: none !important;
+      }
+
+      #${MODAL_ID} .rorabina-ios-close:hover {
+        background: rgba(35, 35, 35, 0.12) !important;
+        background-color: rgba(35, 35, 35, 0.12) !important;
+      }
+
+      #${MODAL_ID}[data-ios-theme="dark"] .rorabina-ios-close:hover {
+        background: rgba(237, 239, 235, 0.14) !important;
+        background-color: rgba(237, 239, 235, 0.14) !important;
       }
 
       #${MODAL_ID} .rorabina-ios-body {
@@ -270,20 +293,24 @@
   }
 
   function openModal(triggerEl) {
-    lastTriggerEl = triggerEl || document.activeElement;
+    lastTriggerEl = triggerEl || null;
     injectStyles();
     const modal = ensureModal();
     syncModalThemeAndTypography();
     modal.classList.add('is-open');
-    modal.querySelector('[data-ios-close]')?.focus();
   }
 
   function closeModal() {
     const modal = document.getElementById(MODAL_ID);
     if (!modal || !modal.classList.contains('is-open')) return;
     modal.classList.remove('is-open');
-    if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
-      lastTriggerEl.focus();
+
+    const active = document.activeElement;
+    if (active && modal.contains(active) && typeof active.blur === 'function') {
+      active.blur();
+    }
+    if (lastTriggerEl && typeof lastTriggerEl.blur === 'function') {
+      lastTriggerEl.blur();
     }
     lastTriggerEl = null;
   }
