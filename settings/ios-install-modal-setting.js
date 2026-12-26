@@ -5,8 +5,7 @@
 
   const STYLE_ID = 'rorabina-ios-install-modal-styles';
   const MODAL_ID = 'rorabina-ios-install-modal';
-  const PRIMARY_QR_SRC = 'assets/images/rorabina-qr.png';
-  const FALLBACK_QR_SRC = 'assets/images/20261220-455-579x326.png';
+  const QR_SRC = 'assets/images/rorabina-qr.png';
 
   const IOS_STEPS = [
     'Scan the QR code using your Camera app or open Safari on your iPhone or iPad and go to rorabina.github.io.',
@@ -269,21 +268,12 @@
         </div>
         <div class="rorabina-ios-body">
           <div class="rorabina-ios-qr-wrap">
-            <img class="rorabina-ios-qr" src="${PRIMARY_QR_SRC}" alt="Rorabina QR Code">
+            <img class="rorabina-ios-qr" src="${QR_SRC}" alt="Rorabina QR Code">
           </div>
           <ol class="rorabina-ios-steps">${stepsHtml}</ol>
         </div>
       </div>
     `;
-
-    const img = modal.querySelector('.rorabina-ios-qr');
-    if (img) {
-      img.addEventListener('error', () => {
-        if (img.dataset.fallbackApplied) return;
-        img.dataset.fallbackApplied = 'true';
-        img.src = FALLBACK_QR_SRC;
-      });
-    }
 
     modal.addEventListener('click', (e) => {
       if (e.target === modal || e.target.closest('[data-ios-close]')) {
