@@ -52,7 +52,7 @@
       #${OVERLAY_ID} {
         position: fixed;
         inset: 0;
-        z-index: 1040;
+        z-index: 1020;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -61,10 +61,11 @@
         backdrop-filter: blur(12px) saturate(135%);
         -webkit-backdrop-filter: blur(12px) saturate(135%);
         pointer-events: auto;
-        touch-action: none;
       }
 
       #${OVERLAY_ID} .wip-card.rorabina-glass-popover {
+        position: relative;
+        z-index: 1;
         width: min(440px, 100%);
         max-height: none !important;
         overflow: visible !important;
@@ -72,7 +73,6 @@
         border-radius: 8px !important;
         text-align: center;
         pointer-events: auto;
-        touch-action: auto;
         background: rgba(247, 247, 247, 0.78) !important;
         color: #232323 !important;
         border: 1px solid rgba(255, 255, 255, 0.65) !important;
@@ -119,6 +119,8 @@
         padding: 8px 16px;
         border-radius: 8px !important;
         text-decoration: none !important;
+        cursor: pointer;
+        pointer-events: auto;
         font-family: var(--rorabina-nav-font, inherit) !important;
         font-size: var(--rorabina-body-font-size, var(--rorabina-nav-font-size, 0.95rem)) !important;
         font-weight: 600 !important;
@@ -141,25 +143,12 @@
     document.head.appendChild(style);
   }
 
-  function lockBackgroundMediaAndElements(overlay) {
-    document.documentElement.classList.add("rorabina-wip-active");
-
-    Array.from(document.body.children).forEach((child) => {
-      if (child === overlay || child.matches(NAV_SAFE_SELECTOR)) return;
-      if ("inert" in child && !child.hasAttribute("data-wip-inert-applied")) {
-        child.inert = true;
-        child.setAttribute("data-wip-inert-applied", "true");
-      }
-    });
-
+  function pauseBackgroundVideos() {
     document.querySelectorAll("video").forEach((video) => {
       try {
         video.pause();
         video.muted = true;
-        if (video.hasAttribute("controls")) {
-          video.dataset.wipHadControls = "true";
-          video.removeAttribute("controls");
-        }
+        video.removeAttribute("controls");
       } catch (_) {}
     });
   }
@@ -176,13 +165,10 @@
 
       event.preventDefault();
       event.stopPropagation();
-      if (typeof event.stopImmediatePropagation === "function") {
-        event.stopImmediatePropagation();
-      }
     };
 
-    ["pointerdown", "mousedown", "touchstart", "click", "dblclick", "contextmenu"].forEach((type) => {
-      document.addEventListener(type, blockEvent, { capture: true, passive: false });
+    ["pointerdown", "click", "auxclick", "contextmenu"].forEach((type) => {
+      document.addEventListener(type, blockEvent, { capture: true });
     });
 
     document.addEventListener(
@@ -190,11 +176,8 @@
       (event) => {
         if (!document.documentElement.classList.contains("rorabina-wip-active")) return;
         const active = document.activeElement;
-        if (active && (overlay.contains(active) || active.closest(NAV_SAFE_SELECTOR))) {
-          if (event.key === "Escape") event.preventDefault();
-          return;
-        }
-        if (["Enter", " ", "Spacebar", "ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(event.key)) {
+        if (active && (overlay.contains(active) || active.closest(NAV_SAFE_SELECTOR))) return;
+        if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
           event.preventDefault();
           event.stopPropagation();
         }
@@ -251,7 +234,6 @@
     let overlay = document.getElementById(OVERLAY_ID);
     if (overlay) {
       syncThemeAndTypography();
-      lockBackgroundMediaAndElements(overlay);
       return;
     }
 
@@ -271,19 +253,17 @@
       </div>
     `;
 
+    document.documentElement.classList.add("rorabina-wip-active");
     document.body.appendChild(overlay);
+    pauseBackgroundVideos();
     bindBackgroundInteractionGuard(overlay);
-    lockBackgroundMediaAndElements(overlay);
     syncThemeAndTypography();
 
     if (typeof window.rorabinaDarkMode?.onChange === "function") {
       window.rorabinaDarkMode.onChange(syncThemeAndTypography);
     }
 
-    new MutationObserver(() => {
-      syncThemeAndTypography();
-      lockBackgroundMediaAndElements(overlay);
-    }).observe(document.documentElement, {
+    new MutationObserver(syncThemeAndTypography).observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["class", "data-rorabina-theme-resolved"],
     });
