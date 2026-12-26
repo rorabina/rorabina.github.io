@@ -29,7 +29,18 @@
     `.embla__slide > div${NAV_EXCLUSION}`,
     `.carousel-item > div${NAV_EXCLUSION}`,
     `.image-wrapper img${NAV_EXCLUSION}`,
-    `.mbr-figure img${NAV_EXCLUSION}`
+    `.mbr-figure img${NAV_EXCLUSION}`,
+    `.item-img img${NAV_EXCLUSION}`,
+    `.card-img-top${NAV_EXCLUSION}`
+  ].join(', ');
+
+  const CARD_IMAGE_SELECTOR = [
+    `.item-wrapper img${NAV_EXCLUSION}`,
+    `.card-wrapper img${NAV_EXCLUSION}`,
+    `.card img${NAV_EXCLUSION}`,
+    `.item-img${NAV_EXCLUSION}`,
+    `.image-wrapper${NAV_EXCLUSION}`,
+    `.mbr-figure${NAV_EXCLUSION}`
   ].join(', ');
 
   const VIDEO_BLOCK_SELECTOR = [
@@ -60,9 +71,24 @@
       :is(${CARD_BLOCK_SELECTOR}),
       html.rorabina-dark-active :is(${CARD_BLOCK_SELECTOR}) {
         border-radius: var(--rorabina-card-radius) !important;
+        border-top-left-radius: var(--rorabina-card-radius) !important;
+        border-top-right-radius: var(--rorabina-card-radius) !important;
+        border-bottom-left-radius: var(--rorabina-card-radius) !important;
+        border-bottom-right-radius: var(--rorabina-card-radius) !important;
       }
 
-      :is(${CARD_BLOCK_SELECTOR}):is(.item-wrapper, .card-wrapper, .card, .embla__viewport, .image-wrapper, .mbr-figure) {
+      /* Ensure images inside cards have even 8px rounding on all four corners */
+      :is(${CARD_IMAGE_SELECTOR}),
+      html.rorabina-dark-active :is(${CARD_IMAGE_SELECTOR}) {
+        border-radius: var(--rorabina-card-radius) !important;
+        border-top-left-radius: var(--rorabina-card-radius) !important;
+        border-top-right-radius: var(--rorabina-card-radius) !important;
+        border-bottom-left-radius: var(--rorabina-card-radius) !important;
+        border-bottom-right-radius: var(--rorabina-card-radius) !important;
+        overflow: hidden !important;
+      }
+
+      :is(${CARD_BLOCK_SELECTOR}):is(.item-wrapper, .card-wrapper, .card, .embla__viewport, .image-wrapper, .mbr-figure, .item-img) {
         overflow: hidden !important;
       }
 
