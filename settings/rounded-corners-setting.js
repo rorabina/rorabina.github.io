@@ -43,6 +43,17 @@
     `.mbr-figure${NAV_EXCLUSION}`
   ].join(', ');
 
+  const CAROUSEL_IMAGE_SELECTOR = [
+    `.embla__slide img${NAV_EXCLUSION}`,
+    `.embla__slide .image-wrapper${NAV_EXCLUSION}`,
+    `.embla__slide .mbr-figure${NAV_EXCLUSION}`,
+    `.embla__slide .item-img${NAV_EXCLUSION}`,
+    `.carousel-item img${NAV_EXCLUSION}`,
+    `.carousel-item .image-wrapper${NAV_EXCLUSION}`,
+    `.carousel-item .mbr-figure${NAV_EXCLUSION}`,
+    `.carousel-item .item-img${NAV_EXCLUSION}`
+  ].join(', ');
+
   const OVERFLOW_CONTAINER_SELECTOR = [
     `.item-wrapper${NAV_EXCLUSION}`,
     `.card-wrapper${NAV_EXCLUSION}`,
@@ -87,6 +98,13 @@
       html.rorabina-dark-active :is(${CARD_IMAGE_SELECTOR}) {
         border-radius: var(--rorabina-card-radius) !important;
         max-height: none !important;
+      }
+
+      /* Remove bottom rounded corners on carousel card images to match standard cards */
+      :is(${CAROUSEL_IMAGE_SELECTOR}),
+      html.rorabina-dark-active :is(${CAROUSEL_IMAGE_SELECTOR}) {
+        border-bottom-left-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
       }
 
       :is(${OVERFLOW_CONTAINER_SELECTOR}),

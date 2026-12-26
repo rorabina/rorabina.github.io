@@ -14,8 +14,6 @@
   const POPUP_EXCLUSION =
     ':not(#split-download-dropdown):not(#split-dark-mode-dropdown):not(.split-more-dropdown):not(.rorabina-glass-popover):not(#rorabina-install-popup):not(#rorabina-install-popup *)';
 
-  // Mirrors the exact sections that receive #0f172a cards in dark-mode-rules-setting.js,
-  // while excluding features012 (Timeline), features038, background-image sections, and ignored blocks.
   const DARK_CARD_SECTION_SELECTOR = [
     'section[id^="features017"]',
     'section[id^="contacts01"]',
@@ -71,13 +69,14 @@
         outline-color: var(--rorabina-btn-border-dark, rgba(237, 239, 235, 0.35)) !important;
       }
 
-      /* Strip outlines, borders, shadows, and separate radii from images/wrappers inside cards */
+      /* Strip outlines, borders, shadows, and bottom radii from images/wrappers inside cards */
       :is(${INNER_IMAGE_SELECTOR}),
       html.rorabina-dark-active :is(${INNER_IMAGE_SELECTOR}) {
         outline: none !important;
         outline-offset: 0 !important;
         border: none !important;
-        border-radius: 0 !important;
+        border-bottom-left-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
         box-shadow: none !important;
       }
     `;
