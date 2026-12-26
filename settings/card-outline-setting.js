@@ -24,13 +24,13 @@
   ].join(', ');
 
   const CARD_OUTER_SELECTOR =
-    '.card, .card-wrapper, .item-wrapper, .content-wrapper';
+    '.card, .card-wrapper, .item-wrapper, .content-wrapper, .embla__slide > div, .carousel-item > div';
 
   const OUTLINE_TARGET_SELECTOR = `:is(${DARK_CARD_SECTION_SELECTOR}) :is(${CARD_OUTER_SELECTOR})${NAV_EXCLUSION}${POPUP_EXCLUSION}`;
 
-  const SLIDE_WRAPPER_EXCLUSION = `:is(${DARK_CARD_SECTION_SELECTOR}) :is(.embla__slide, .carousel-item)${NAV_EXCLUSION}${POPUP_EXCLUSION}`;
+  const SLIDE_SHELL_SELECTOR = `:is(${DARK_CARD_SECTION_SELECTOR}) :is(.embla__slide, .carousel-item)${NAV_EXCLUSION}${POPUP_EXCLUSION}`;
 
-  const INNER_MEDIA_EXCLUSION_SELECTOR = `:is(${DARK_CARD_SECTION_SELECTOR}) :is(img, .image-wrapper, .mbr-figure, .item-img, .embla__slide > div, .carousel-item > div)${NAV_EXCLUSION}${POPUP_EXCLUSION}`;
+  const INNER_IMAGE_SELECTOR = `:is(${DARK_CARD_SECTION_SELECTOR}) :is(img, .image-wrapper, .mbr-figure, .item-img)${NAV_EXCLUSION}${POPUP_EXCLUSION}`;
 
   const CAROUSEL_VIEWPORT_SELECTOR = `:is(${DARK_CARD_SECTION_SELECTOR}) .embla__viewport${NAV_EXCLUSION}`;
 
@@ -46,13 +46,20 @@
         --rorabina-card-outline-radius: ${OUTLINE_RADIUS};
       }
 
-      /* Give carousel viewports breathing room so bottom card outlines are not clipped */
+      /* Prevent bottom outline clipping inside Embla/carousel viewports */
       :is(${CAROUSEL_VIEWPORT_SELECTOR}) {
         padding-top: 2px !important;
         padding-bottom: 2px !important;
       }
 
-      /* Outline only the outer card (which frames the image inside it) */
+      /* Do not outline outer slide shells */
+      :is(${SLIDE_SHELL_SELECTOR}),
+      html.rorabina-dark-active :is(${SLIDE_SHELL_SELECTOR}) {
+        outline: none !important;
+        outline-offset: 0 !important;
+      }
+
+      /* Outline only the card (which frames the image inside it) */
       :is(${OUTLINE_TARGET_SELECTOR}) {
         outline: var(--rorabina-card-outline-width) solid var(--rorabina-btn-border-light, rgba(35, 35, 35, 0.25)) !important;
         outline-offset: var(--rorabina-card-outline-offset) !important;
@@ -63,16 +70,9 @@
         outline-color: var(--rorabina-btn-border-dark, rgba(237, 239, 235, 0.35)) !important;
       }
 
-      /* Do not outline slide shells directly */
-      :is(${SLIDE_WRAPPER_EXCLUSION}),
-      html.rorabina-dark-active :is(${SLIDE_WRAPPER_EXCLUSION}) {
-        outline: none !important;
-        outline-offset: 0 !important;
-      }
-
-      /* Prevent double outlines/borders on images and inner media wrappers inside cards */
-      :is(${INNER_MEDIA_EXCLUSION_SELECTOR}),
-      html.rorabina-dark-active :is(${INNER_MEDIA_EXCLUSION_SELECTOR}) {
+      /* Strip outlines/borders/shadows from images & media wrappers inside cards */
+      :is(${INNER_IMAGE_SELECTOR}),
+      html.rorabina-dark-active :is(${INNER_IMAGE_SELECTOR}) {
         outline: none !important;
         outline-offset: 0 !important;
         border: none !important;
